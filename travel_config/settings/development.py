@@ -13,6 +13,13 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
+if DEBUG and "test" not in sys.argv:
+    INSTALLED_APPS.append("debug_toolbar")
+
+if "debug_toolbar" in INSTALLED_APPS:
+    MIDDLEWARE += ["debug_toolbar.middleware.DebugToolbarMiddleware"]
+    INTERNAL_IPS = ["127.0.0.1"]
+
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
