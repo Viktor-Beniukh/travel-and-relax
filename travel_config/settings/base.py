@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
+    "apps.main.apps.MainConfig",
     "apps.users.apps.UsersConfig",
 ]
 
