@@ -1,0 +1,66 @@
+<!-- Review Modal window -->
+  <div class="modal fade" id="leaveReviewModal" tabindex="-1" aria-labelledby="leaveReviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="leaveReviewModalLabel">Leave Review</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body"
+             hx-get="{% url 'main:create_review' %}"
+             hx-target="#leaveReviewModal .modal-body"
+             hx-trigger="load">
+          {% include "apps/main/partials/create_review_form.html" %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function closeCreateReviewModal() {
+    const modalEl = document.getElementById('leaveReviewModal');
+    const modal = bootstrap.Modal.getInstance(modalEl);
+
+    if (modal) {
+      modal.hide();
+    }
+
+  }
+
+  if (!window.hasAttachedCreateReviewListeners) {
+    document.body.addEventListener('reviewCreated', function () {
+      closeCreateReviewModal();
+    });
+
+    document.body.addEventListener('showReviewMessage', function (event) {
+      const message = event.detail;
+
+      const toast = document.createElement('div');
+      toast.className = `toast align-items-center text-white bg-${message.level || 'success'} border-0 show shadow-lg mb-3`;
+      toast.setAttribute('role', 'alert');
+      toast.setAttribute('aria-live', 'assertive');
+      toast.setAttribute('aria-atomic', 'true');
+
+      toast.innerHTML = `
+        <div class="d-flex w-100 justify-content-between align-items-center">
+          <div class="toast-body text-center w-100">
+            ${message.text}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      `;
+
+      const container = document.getElementById('toast-container');
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 500);
+      }, 5000);
+    });
+
+    window.hasAttachedCreateReviewListeners = true;
+  }
+
+</script>
