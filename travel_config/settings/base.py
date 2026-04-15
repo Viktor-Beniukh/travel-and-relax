@@ -35,6 +35,8 @@ INSTALLED_APPS = [
 
     "django_htmx",
 
+    "phonenumber_field",
+
     "apps.main.apps.MainConfig",
     "apps.users.apps.UsersConfig",
 ]
@@ -101,6 +103,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTH_USER_MODEL = "users.User"
 
+LOGIN_URL = "/users/login/"
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
@@ -130,6 +134,8 @@ if not os.path.exists(MEDIA_ROOT):
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+EMAIL_RECIPIENT = os.getenv("EMAIL_RECIPIENT")
 
 # Logging
 LOGGING_DIR = BASE_DIR / "logs"
