@@ -55,8 +55,9 @@ class User(AbstractUser):
         return self.username
 
     @property
-    def full_name(self) -> str:
-        return f"{self.first_name} {self.last_name}"
+    def full_name(self):
+        full = f"{self.first_name} {self.last_name}".strip()
+        return full if full else self.username
 
 
 class Profile(models.Model):
