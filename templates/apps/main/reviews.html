@@ -14,9 +14,57 @@
       <h1 class="mb-0">Our Clients Say</h1>
     </div>
 
-    <div id="review-info-block">
-      {% include "apps/main/partials/review_static_info.html" %}
+    {% if reviews %}
+    <div id="review-info-block" hx-get="{% url 'main:reviews_partial' %}" hx-swap="innerHTML">
+      {% include "apps/main/partials/review_info_block.html" with reviews=reviews %}
     </div>
+    {% else %}
+      {% include "apps/main/partials/review_static_info.html" %}
+    {% endif %}
+
+    <div class="text-center mt-3">
+      {% if not request.user.is_authenticated %}
+        <p>
+          <b>(To leave a review you need to
+            <a href="{% url 'users:login' %}"
+               hx-get="{% url 'users:login' %}"
+               hx-target="#main-content"
+               hx-push-url="true"
+               hx-swap="innerHTML"
+               hx-on--after-swap="htmx:trigger('body', 'refreshNavbar')">
+              log in
+            </a>
+            or
+            <a href="{% url 'users:register' %}"
+               hx-get="{% url 'users:register' %}"
+               hx-target="#main-content"
+               hx-push-url="true"
+               hx-swap="innerHTML"
+               hx-on--after-swap="htmx:trigger('body', 'refreshNavbar')">
+              register
+            </a>
+            if you don't have an account yet)</b>
+        </p>
+      {% endif %}
+    </div>
+
   </div>
 </div>
 <!-- Testimonial End -->
+
+{% if request.user.is_authenticated %}
+  <!-- Button to open modal window -->
+  <div class="text-center mb-5">
+    <button type="button"
+            class="btn btn-primary p-2 text-uppercase w-25 text-white font-weight-bold rounded-pill"
+            data-bs-toggle="modal"
+            data-bs-target="#leaveReviewModal"
+            style="letter-spacing: 2px;">
+      <i class="bi bi-pencil-square me-1 fs-5"></i> Leave a Review
+    </button>
+  </div>
+
+{% endif %}
+
+<!-- Review Modal Window -->
+{% include "apps/main/includes/create_review_modal.html" %}
