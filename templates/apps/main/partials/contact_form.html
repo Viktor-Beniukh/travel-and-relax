@@ -1,0 +1,58 @@
+<div class="contact-form position-relative">
+  <div id="success-message-slot" class="{% if messages %}has-message{% endif %}">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-success text-center w-100 success-message"
+             role="alert">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <form method="post"
+        hx-post="{% url 'main:contact' %}"
+        hx-target="#contact-form-wrapper"
+        hx-swap="innerHTML"
+        novalidate>
+
+    <div class="row g-3">
+
+      <div class="col-md-6">
+        <div class="form-floating shadow-lg">
+          {{ form.name }}
+          {{ form.name.label_tag }}
+          <div class="errorlist">{{ form.name.errors }}</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-floating shadow-lg">
+          {{ form.email }}
+          {{ form.email.label_tag }}
+          <div class="errorlist">{{ form.email.errors }}</div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="form-floating shadow-lg">
+          {{ form.subject }}
+          {{ form.subject.label_tag }}
+          <div class="errorlist">{{ form.subject.errors }}</div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="form-floating shadow-lg">
+          {{ form.message }}
+          {{ form.message.label_tag }}
+          <div class="errorlist">{{ form.message.errors }}</div>
+        </div>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary w-100 py-3 text-uppercase"
+                type="submit"
+                style="letter-spacing: 2px;">
+          <i class="fa fa-paper-plane me-2 fs-5" aria-hidden="true"></i> Send Message
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

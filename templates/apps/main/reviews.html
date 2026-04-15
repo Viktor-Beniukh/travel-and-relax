@@ -1,0 +1,22 @@
+{% load static %}
+
+<title>{{ title }}</title>
+
+<!-- Page Header Start -->
+{% include "includes/header.html" %}
+<!-- Page Header End -->
+
+<!-- Testimonial Start -->
+<div class="container-fluid py-5">
+  <div class="container py-5">
+    <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+      <h5 class="text-primary text-uppercase section-title px-3" style="letter-spacing: 5px;">Testimonial</h5>
+      <h1 class="mb-0">Our Clients Say</h1>
+    </div>
+
+    <div id="review-info-block">
+      {% include "apps/main/partials/review_info.html" %}
+    </div>
+  </div>
+</div>
+<!-- Testimonial End -->
