@@ -1,0 +1,28 @@
+<div class="bg-white shadow-lg rounded-3 p-4 p-md-5 login-card">
+  <form hx-post="{% url 'users:edit_user' %}"
+        hx-target="#right-panel"
+        hx-swap="innerHTML"
+        method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <div class="row g-2 mb-3">
+      <div class="col">
+        <button class="btn btn-primary w-100 fw-normal">
+          <i class="fa fa-check me-1"></i> Save
+        </button>
+      </div>
+      <div class="col">
+        <a href="{% url 'users:profile' %}"
+           hx-get="{% url 'users:profile' %}"
+           hx-target="#main-content"
+           hx-push-url="true"
+           hx-swap="innerHTML"
+           class="btn btn-outline-dark w-100 fw-normal">
+          <i class="fa fa-times me-1"></i> Cancel
+        </a>
+      </div>
+    </div>
+
+  </form>
+</div>

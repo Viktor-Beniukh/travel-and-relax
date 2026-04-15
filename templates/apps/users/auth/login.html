@@ -1,0 +1,118 @@
+<title>{{ title }}</title>
+
+<!-- Page Header Start -->
+{% include "includes/header.html" %}
+<!-- Page Header End -->
+
+<!-- Login Start -->
+<div class="container-fluid contact bg-light py-5">
+  <div class="container py-5">
+    <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+      <h4 class="section-title px-3">Login</h4>
+      <h1 class="mb-0">Welcome Back</h1>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-10 col-lg-6 col-xl-5">
+        <div class="bg-white shadow-lg rounded-3 p-4 p-md-5 login-card">
+
+          <form hx-post="{% url 'users:login' %}"
+                hx-target="closest body"
+                hx-swap="outerHTML"
+                autocomplete="off"
+                novalidate>
+            {% csrf_token %}
+
+            {% if request.GET.next %}
+              <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
+
+            <!-- Email -->
+            <div class="mb-4">
+              <label for="id_email" class="form-label fw-semibold">Email*</label>
+              <div class="input-group login-input-group">
+                <span class="input-group-text bg-white border-end-0">
+                  <i class="fa fa-envelope"></i>
+                </span>
+                <input type="email"
+                       class="form-control border-start-0"
+                       id="id_email"
+                       value="{% if form.username.value %}{{ form.username.value }}{% endif %}"
+                       name="username"
+                       autocomplete="off"
+                       placeholder="Enter your email..."
+                       required>
+              </div>
+              {% if form.username.errors %}
+                <div class="text-danger small mt-2 text-start">
+                  {{ form.username.errors }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Password -->
+            <div class="mb-4">
+              <label for="id_password" class="form-label fw-semibold">Password*</label>
+              <div class="input-group login-input-group">
+                <span class="input-group-text bg-white border-end-0">
+                  <i class="fa fa-lock"></i>
+                </span>
+                <input type="password"
+                       class="form-control border-start-0"
+                       id="id_password"
+                       value="{% if form.password.value %}{{ form.password.value }}{% endif %}"
+                       name="password"
+                       autocomplete="off"
+                       placeholder="Enter your password..."
+                       required>
+                <button type="button"
+                        class="input-group-text bg-white border-start-0 password-toggle"
+                        data-target="id_password"
+                        aria-label="Show password">
+                  <i class="fa fa-eye"></i>
+                </button>
+              </div>
+              {% if form.password.errors %}
+                <div class="text-danger small mt-2 text-start">
+                  {{ form.password.errors }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Button -->
+            <button type="submit"
+                    class="btn btn-primary w-100 text-white text-uppercase fw-bold rounded-pill py-3 auth-submit-btn"
+                    style="letter-spacing: 2px;">
+              <i class="fa fa-sign-in-alt me-2"></i> Sign In
+            </button>
+          </form>
+
+          <!-- Links -->
+          <div class="mt-4 text-center small">
+            <a href="{% url 'users:reset_password' %}"
+               hx-get="{% url 'users:reset_password' %}"
+               hx-target="#main-content"
+               hx-push-url="true"
+               hx-swap="innerHTML"
+               class="text-decoration-none">
+              Forgot password?
+            </a>
+
+            <div class="my-3 text-muted">Don't have an account?</div>
+
+            <a href="{% url 'users:register' %}"
+               hx-get="{% url 'users:register' %}"
+               hx-target="#main-content"
+               hx-push-url="true"
+               hx-swap="innerHTML"
+               class="fw-semibold text-decoration-none">
+              Create account
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Login End -->

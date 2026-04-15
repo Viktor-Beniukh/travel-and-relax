@@ -1,0 +1,24 @@
+<!-- NAVBAR AVATAR UPDATE -->
+{% if profile.image %}
+  <img id="navbar-avatar"
+       src="{{ profile.image.url }}"
+       class="rounded-circle"
+       width="32"
+       height="32"
+       hx-swap-oob="true"
+       alt="My photo">
+{% else %}
+  <i id="navbar-avatar"
+     class="fa fa-user fa-lg profile-icon"
+     hx-swap-oob="true"></i>
+{% endif %}
+
+<!-- LEFT PANEL -->
+<div id="left-panel" hx-swap-oob="true">
+  {% include "apps/users/partials/profile_left.html" with profile=profile %}
+</div>
+
+<!-- RIGHT PANEL -->
+<div id="right-panel" hx-swap-oob="true">
+  {% include "apps/users/partials/profile_right.html" with profile=profile %}
+</div>
