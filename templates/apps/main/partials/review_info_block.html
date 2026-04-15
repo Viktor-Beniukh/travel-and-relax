@@ -1,0 +1,25 @@
+{% load static %}
+
+{% if reviews %}
+<div class="owl-carousel testimonial-carousel">
+  {% for review in reviews %}
+    <div class="testimonial-item">
+      <div class="d-flex align-items-center mb-3">
+        <img class="img-fluid me-2"
+             src="{% if review.user.profile and review.user.profile.image %}
+                     {{ review.user.profile.image.url }}
+                     {% else %}{% static 'img/default-profile-account.jpg' %}
+                     {% endif %}"
+             alt="">
+        <div class="ml-3">
+          <h4>{{ review.user.full_name }}</h4>
+          <i>Client</i>
+        </div>
+      </div>
+      <p class="mb-3">{{ review.content }}</p>
+    </div>
+  {% endfor %}
+</div>
+{% else %}
+<h5 class="text-center">There are no reviews yet, you can be the first!</h5>
+{% endif %}
