@@ -11,7 +11,6 @@ from django.core.mail import send_mail, BadHeaderError
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.template.loader import render_to_string
-from django.template.response import TemplateResponse
 from django.urls import reverse_lazy
 
 from apps.main.forms import ContactForm, ReviewForm
@@ -119,6 +118,16 @@ def reviews_view(request):
     )
 
 
+def reviews_partial_view(request):
+    reviews = get_cached_reviews()
+
+    return render(
+        request=request,
+        template_name="apps/main/partials/review_info_block.html",
+        context={"reviews": reviews}
+    )
+
+
 @login_required
 def create_review_view(request):
     form = ReviewForm(request.POST or None)
@@ -142,13 +151,11 @@ def create_review_view(request):
                 return response
 
             return redirect(reverse_lazy("main:reviews"))
-        else:
-            if request.htmx:
-                return render(
-                    request=request,
-                    template_name="apps/main/partials/create_review_form.html",
-                    context={"form": form}
-                )
+
+    template = (
+        "apps/main/partials/create_review_form.html" if request.htmx
+        else "apps/main/reviews.html"
+    )
 
     context = {
         "form": form,
@@ -156,15 +163,8 @@ def create_review_view(request):
         "page_name": "Reviews"
     }
 
-    if request.htmx:
-        return render(
-            request=request,
-            template_name="apps/main/partials/create_review_form.html",
-            context=context
-        )
-
     return render_with_htmx(
-        request=request, template_name="apps/main/reviews.html", context=context
+        request=request, template_name=template, context=context
     )
 
 
@@ -174,13 +174,3 @@ def navbar_partial_view(request):
 
 def message_partial_view(request):
     return render(request=request, template_name="includes/notifications.html")
-
-
-def reviews_partial_view(request):
-    reviews = get_cached_reviews()
-
-    return TemplateResponse(
-        request=request,
-        template="apps/main/partials/review_info_block.html",
-        context={"reviews": reviews}
-    )
