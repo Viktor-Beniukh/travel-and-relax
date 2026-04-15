@@ -767,6 +767,10 @@
   background: var(--bs-primary);
   border-color: var(--bs-primary);
 }
+
+.btn-review {
+  min-width: 300px;
+}
 /* Reviews End */
 
 /* Auth Button Start */
