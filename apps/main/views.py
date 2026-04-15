@@ -1,17 +1,21 @@
+import json
 import logging
 
 from smtplib import SMTPException
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ImproperlyConfigured
 from django.core.mail import send_mail, BadHeaderError
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.template.loader import render_to_string
 from django.template.response import TemplateResponse
+from django.urls import reverse_lazy
 
-from apps.main.forms import ContactForm
+from apps.main.forms import ContactForm, ReviewForm
+from apps.main.services.cached_reviews import get_cached_reviews
 from apps.main.services.htmx_utils import render_with_htmx
 
 logger = logging.getLogger(__name__)
@@ -102,10 +106,62 @@ def contact_view(request):
 
 
 def reviews_view(request):
+    reviews = get_cached_reviews()
+
     context = {
         "title": "Travel & Relax - Reviews",
         "page_name": "Reviews",
+        "reviews": reviews
     }
+
+    return render_with_htmx(
+        request=request, template_name="apps/main/reviews.html", context=context
+    )
+
+
+@login_required
+def create_review_view(request):
+    form = ReviewForm(request.POST or None)
+
+    if request.method == "POST":
+
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.user = request.user
+            review.save()
+
+            if request.htmx:
+                response = HttpResponse(status=204)
+                response["HX-Trigger"] = json.dumps({
+                    "reviewCreated": None,
+                    "showReviewMessage": {
+                        "level": "info",
+                        "text": "Review successfully added."
+                    }
+                })
+                return response
+
+            return redirect(reverse_lazy("main:reviews"))
+        else:
+            if request.htmx:
+                return render(
+                    request=request,
+                    template_name="apps/main/partials/create_review_form.html",
+                    context={"form": form}
+                )
+
+    context = {
+        "form": form,
+        "title": "Travel & Relax - Reviews",
+        "page_name": "Reviews"
+    }
+
+    if request.htmx:
+        return render(
+            request=request,
+            template_name="apps/main/partials/create_review_form.html",
+            context=context
+        )
 
     return render_with_htmx(
         request=request, template_name="apps/main/reviews.html", context=context
@@ -121,7 +177,10 @@ def message_partial_view(request):
 
 
 def reviews_partial_view(request):
+    reviews = get_cached_reviews()
 
     return TemplateResponse(
-        request=request, template="apps/main/partials/review_static_info.html", context={}
+        request=request,
+        template="apps/main/partials/review_info_block.html",
+        context={"reviews": reviews}
     )
