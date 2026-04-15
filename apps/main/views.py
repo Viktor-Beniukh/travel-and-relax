@@ -123,5 +123,5 @@ def message_partial_view(request):
 def reviews_partial_view(request):
 
     return TemplateResponse(
-        request=request, template="apps/main/partials/review_info.html", context={}
+        request=request, template="apps/main/partials/review_static_info.html", context={}
     )
