@@ -19,7 +19,7 @@
          hx-get="{% url 'main:reviews_partial' %}"
          hx-trigger="reviewCreated from:body"
          hx-swap="innerHTML">
-      {% include "apps/main/partials/review_info_block.html" with reviews=reviews %}
+      {% include "apps/main/partials/review_info_block.html" %}
     </div>
     {% else %}
       {% include "apps/main/partials/review_static_info.html" %}
