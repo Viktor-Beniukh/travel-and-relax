@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}{% endblock %}
+
+<!-- Navbar Start -->
+{% block navigation %}
+  <div id="navbar-container"
+       hx-get="{% url 'main:navbar_partial' %}"
+       hx-trigger="refreshNavbar from:body">
+    {% include "includes/navbar.html" %}
+  </div>
+{% endblock %}
+<!-- Navbar End -->
+
+<!-- Carousel Start -->
+{% block carousel %}{% endblock %}
+<!-- Carousel End -->
+
+<!-- Search Start -->
+{% block search %}{% endblock %}
+<!-- Search End -->
+
+<!-- Flash Messages Start -->
+{% block notification %}
+  <div id="message-container"
+       class="message-container"
+       hx-get="{% url 'main:message_partial' %}"
+       hx-trigger="refreshMessages from:body">
+    {% include "includes/notifications.html" %}
+  </div>
+{% endblock %}
+<!-- Flash Messages End -->
+
+<!-- Main Content Start -->
+{% block content %}{% endblock %}
+<!-- Main Content End -->
+
+<!-- Subscribe Start -->
+{% block subscribe %}
+  {% include "includes/subscribe.html" %}
+{% endblock %}
+<!-- Subscribe End -->
+
+<!-- Footer Start -->
+{% block footer %}
+  {% include "includes/footer.html" %}
+{% endblock %}
+<!-- Footer End -->
+
+<!-- Back to Top Start -->
+{% block backtop %}
+  <a href="#" class="btn btn-primary btn-primary-outline-0 btn-md-square back-to-top"><i class="fa fa-arrow-up"></i></a>
+{% endblock %}
+<!-- Back to Top End -->
+
+{% block toast %}
+  <div id="toast-container" class="position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1060;"></div>
+{% endblock %}
+
+<!-- Scripts Start -->
+{% block scripts %}
+  <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/apps/main/contact_message.js' %}"></script>
+  <script src="{% static 'js/apps/main/navbar.js' %}"></script>
+  <script src="{% static 'js/apps/main/carousel-init.js' %}"></script>
+  <script src="{% static 'js/apps/main/auto_dismiss.js' %}"></script>
+  <script src="{% static 'js/apps/users/password_toggle.js' %}"></script>
+  <script>
+
+    // When loading a page normally
+    document.addEventListener("DOMContentLoaded", function () {
+      setActiveNavLink();
+      dismissMessages();
+    });
+
+    // After HTMX transition
+    document.body.addEventListener("htmx:afterSwap", function (evt) {
+      if (evt.detail.target.id === "main-content") {
+        setActiveNavLink();
+        closeNavbarOnMobile();
+      }
+      dismissMessages()
+
+      if (evt.detail.target.id === "contact-form-wrapper") {
+        contactSuccessMessage()
+      }
+    });
+  </script>
+{% endblock %}
+<!-- Scripts End -->
