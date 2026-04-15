@@ -15,7 +15,12 @@ from django.urls import reverse_lazy
 from django.utils.http import urlsafe_base64_decode
 
 from apps.main.services.htmx_utils import render_with_htmx
-from apps.users.forms import UserRegisterForm, UserLoginForm, UserUpdateForm, ProfileUpdateForm
+from apps.users.forms import (
+    UserRegisterForm,
+    UserLoginForm,
+    UserUpdateForm,
+    ProfileUpdateForm
+)
 from apps.users.models import Profile
 from apps.users.services.success_url import get_success_url
 
