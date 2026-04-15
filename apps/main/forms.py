@@ -1,5 +1,7 @@
 from django import forms
 
+from apps.main.models import Review
+
 
 class ContactForm(forms.Form):
     name = forms.CharField(
@@ -54,3 +56,25 @@ class ContactForm(forms.Form):
                 self.fields[field].widget.attrs.update(
                     {"class": "form-control is-invalid"}
                 )
+
+
+class ReviewForm(forms.ModelForm):
+    content = forms.CharField(
+        widget=forms.Textarea(attrs={
+            "class": "form-control rounded-3",
+            "rows": 5,
+            "required": True
+        })
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields:
+            if self[field].errors:
+                self.fields[field].widget.attrs.update(
+                    {"class": "form-control is-invalid"}
+                )
+
+    class Meta:
+        model = Review
+        fields = ("content",)
