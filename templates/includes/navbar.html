@@ -1,0 +1,107 @@
+<nav class="navbar navbar-expand-lg navbar-light px-4 px-lg-5 py-3 py-lg-0 shadow-lg">
+  <a href="" class="navbar-brand p-0">
+    <h1 class="m-0"><i class="fa fa-map-marker-alt me-3"></i>Travel & Relax</h1>
+    <!-- <img src="img/logo.png" alt="Logo"> -->
+  </a>
+  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+    <span class="fa fa-bars"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarCollapse">
+    <div class="navbar-nav ms-auto py-0">
+      <a href="{% url 'main:home' %}"
+         hx-get="{% url 'main:home' %}"
+         hx-target="#main-content"
+         hx-push-url="true"
+         hx-swap="innerHTML"
+         class="nav-item nav-link main-nav-link">
+        Home
+      </a>
+      <a href="{% url 'main:about' %}"
+         hx-get="{% url 'main:about' %}"
+         hx-target="#main-content"
+         hx-push-url="true"
+         hx-swap="innerHTML"
+         class="nav-item nav-link main-nav-link">
+        About
+      </a>
+
+      <a href="{% url 'main:blog' %}"
+         hx-get="{% url 'main:blog' %}"
+         hx-target="#main-content"
+         hx-push-url="true"
+         hx-swap="innerHTML"
+         class="nav-item nav-link main-nav-link">
+        Blog
+      </a>
+      <a href="{% url 'main:reviews' %}"
+         hx-get="{% url 'main:reviews' %}"
+         hx-target="#main-content"
+         hx-push-url="true"
+         hx-swap="innerHTML"
+         class="nav-item nav-link main-nav-link">
+        Reviews
+      </a>
+      <a href="{% url 'main:contact' %}"
+         hx-get="{% url 'main:contact' %}"
+         hx-target="#main-content"
+         hx-push-url="true"
+         hx-swap="innerHTML"
+         class="nav-item nav-link main-nav-link me-3">
+        Contact
+      </a>
+    </div>
+    {% if request.user.is_authenticated %}
+      <div class="d-flex align-items-center gap-1">
+        {% if request.user.profile and request.user.profile.image %}
+          <img id="navbar-avatar"
+               src="{{ request.user.profile.image.url }}"
+               alt="My photo"
+               class="rounded-circle"
+               width="32"
+               height="32">
+        {% else %}
+          <i id="navbar-avatar" class="fa fa-user fa-lg profile-icon"></i>
+        {% endif %}
+        <a class="nav-item nav-link profile-name"
+           href="{% url 'users:profile' %}"
+           hx-get="{% url 'users:profile' %}"
+           hx-target="#main-content"
+           hx-push-url="true"
+           hx-swap="innerHTML">
+          <strong>Hello, <em>{{ request.user.username }}</em></strong>
+        </a>
+      </div>
+      <div class="d-flex flex-column flex-lg-row mt-3 mt-lg-0 auth-buttons">
+        <a href="{% url 'users:logout' %}"
+           hx-get="{% url 'users:logout' %}"
+           hx-target="closest body"
+           hx-swap="outerHTML"
+           hx-on--after-swap="htmx:trigger('body', 'refreshNavbar'); htmx:trigger('body', 'refreshMessages'); initCarousel()"
+           class="btn btn-outline-primary border-3 rounded-pill d-flex align-items-center justify-content-center p-3 auth-btn">
+          <i class="fa fa-sign-out-alt me-2"></i> Logout
+        </a>
+      </div>
+    {% else %}
+    <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0 auth-buttons">
+      <a href="{% url 'users:register' %}"
+         hx-get="{% url 'users:register' %}"
+         hx-target="#main-content"
+         hx-push-url="true"
+         hx-swap="innerHTML"
+         class="btn btn-outline-primary border-3 rounded-pill d-flex align-items-center justify-content-center p-3 auth-btn">
+        <i class="fa fa-user-plus me-2"></i> Register
+      </a>
+
+      <a href="{% url 'users:login' %}"
+         hx-get="{% url 'users:login' %}"
+         hx-target="#main-content"
+         hx-push-url="true"
+         hx-swap="innerHTML"
+         class="btn btn-outline-primary border-3 rounded-pill d-flex align-items-center justify-content-center p-3 auth-btn">
+        <i class="fa fa-sign-in-alt me-2"></i> Login
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</nav>

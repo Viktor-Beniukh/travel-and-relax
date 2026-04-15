@@ -1,0 +1,31 @@
+<div class="message-container">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      {% if messages %}
+        {% for message in messages %}
+          <div id="message-{{ forloop.counter }}" class="mb-4 p-3 rounded-3 text-center
+             {% if message.tags == 'error' %}
+               bg-danger text-white
+             {% elif message.tags == 'warning' %}
+               bg-warning text-dark
+             {% elif message.tags == 'success' %}
+               bg-info text-white
+             {% else %}
+               bg-primary text-white
+             {% endif %}">
+          {% if message.tags == 'success' %}
+            <i class="fa fa-check-circle"></i>
+          {% elif message.tags == 'error' %}
+            <i class="fa fa-times-circle"></i>
+          {% elif message.tags == 'warning' %}
+            <i class="fa fa-exclamation-triangle"></i>
+          {% else %}
+            <i class="fa fa-info-circle"></i>
+          {% endif %}
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div>

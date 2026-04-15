@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  {% if template_htmx %}
+    {% include template_htmx %}
+  {% else %}
+    <!-- template_htmx not provided -->
+  {% endif %}
+{% endblock %}
