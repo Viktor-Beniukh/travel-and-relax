@@ -38,6 +38,8 @@ STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
+
 CACHE_ROOT = BASE_DIR / "cache"
 
 if not os.path.exists(CACHE_ROOT):
