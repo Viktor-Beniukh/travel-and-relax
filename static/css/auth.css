@@ -1,0 +1,77 @@
+.login-card, .register-card {
+    border: 1px solid rgba(19, 53, 123, 0.08);
+    transition: all 0.3s ease;
+}
+
+.login-card:hover, .register-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.08) !important;
+}
+
+.login-input-group .input-group-text,
+.register-input-group .input-group-text {
+    border-radius: 14px 0 0 14px;
+    padding-left: 16px;
+    padding-right: 16px;
+    color: #13357B;
+}
+
+.login-input-group .form-control,
+.register-input-group .form-control {
+    border-radius: 0 14px 14px 0;
+    min-height: 52px;
+    box-shadow: none;
+}
+
+.login-input-group .form-control:focus,
+.register-input-group .form-control:focus {
+    border-color: #86b7fe;
+    box-shadow: none;
+}
+
+.login-input-group:focus-within .input-group-text,
+.register-input-group:focus-within .input-group-text {
+    border-color: #86b7fe;
+    color: #0d6efd;
+}
+
+@media (max-width: 576px) {
+    .login-card, .register-card {
+        padding: 2rem 1.25rem !important;
+    }
+}
+
+/* Password fields */
+.password-group .password-toggle {
+    cursor: pointer;
+    border-radius: 0 14px 14px 0;
+    color: #13357B;
+    transition: all 0.2s ease;
+}
+
+.password-group .password-toggle:hover {
+    color: #0d6efd;
+    background-color: #f8f9fa;
+}
+
+.password-group .password-toggle:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+.password-group .password-input {
+    box-shadow: none;
+}
+
+.password-group:focus-within .input-group-text {
+    border-color: #86b7fe;
+}
+
+.auth-submit-btn {
+    transition: all 0.25s ease;
+}
+
+.auth-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(13, 110, 253, 0.25);
+}
