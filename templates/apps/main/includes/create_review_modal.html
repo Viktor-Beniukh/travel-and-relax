@@ -9,7 +9,7 @@
         <div class="modal-body"
              hx-get="{% url 'main:create_review' %}"
              hx-target="#leaveReviewModal .modal-body"
-             hx-trigger="load">
+             hx-trigger="revealed">
           {% include "apps/main/partials/create_review_form.html" %}
         </div>
       </div>
@@ -51,6 +51,8 @@
       `;
 
       const container = document.getElementById('toast-container');
+      if (!container) return;
+
       container.appendChild(toast);
 
       setTimeout(() => {
