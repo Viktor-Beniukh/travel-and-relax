@@ -13,7 +13,7 @@
              alt="">
         <div class="ml-3">
           <h4>{{ review.user.full_name }}</h4>
-          <i>Client</i>
+          <i>{{ review.user.role|default:"Client" }}</i>
         </div>
       </div>
       <p class="mb-3">{{ review.content }}</p>
