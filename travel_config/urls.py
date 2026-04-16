@@ -25,6 +25,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("apps.main.urls", namespace="main")),
     path("users/", include("apps.users.urls", namespace="users")),
+    path("subscribers/", include("apps.subscribers.urls", namespace="subscribers")),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
 if settings.DEBUG:
