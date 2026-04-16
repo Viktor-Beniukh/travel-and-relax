@@ -1,0 +1,69 @@
+<aside id="sidebar">
+  <div class="d-flex">
+    <button class="toggle-btn" type="button">
+      <i class="bi bi-grid"></i>
+    </button>
+    <div class="sidebar-logo">
+      <a href="{% url 'admin_crm:dashboard' %}"
+         hx-get="{% url 'admin_crm:dashboard' %}"
+         hx-target="#crm-container"
+         hx-push-url="true"
+         hx-swap="innerHTML">
+        <span>Admin Dashboard</span>
+      </a>
+    </div>
+  </div>
+  <ul class="sidebar-nav">
+    <li class="sidebar-item">
+      <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+         data-bs-target="#users" aria-expanded="false" aria-controls="users">
+        <i class="fa fa-users" aria-hidden="true"></i>
+        <span>Users</span>
+      </a>
+      <ul id="users" class="sidebar-dropdown list-unstyled collapse ps-4" data-bs-parent="#sidebar">
+        <li class="sidebar-item">
+          <a href=""
+             hx-get=""
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+            <i class="bi bi-people fs-6"></i> All Users
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href=""
+             hx-get=""
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+            <i class="bi bi-person-lines-fill fs-6"></i> Subscribers
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href=""
+             hx-get=""
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+            <i class="bi bi-chat-dots-fill fs-6"></i> Reviews
+          </a>
+        </li>
+      </ul>
+    </li>
+
+  </ul>
+  <div class="sidebar-footer">
+    <a href="{% url 'users:logout' %}"
+       title="Logout"
+       data-bs-toggle="tooltip"
+       data-bs-placement="right"
+       data-bs-offset="0,8"
+       class="sidebar-link">
+      <i class="bi bi-box-arrow-left fs-5"></i>
+      <span>Logout</span>
+    </a>
+  </div>
+</aside>

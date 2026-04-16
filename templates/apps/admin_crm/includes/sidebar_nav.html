@@ -1,0 +1,32 @@
+<nav class="navbar navbar-expand-lg px-4 py-3 bg-light shadow-lg">
+  <a href="" class="navbar-brand p-0">
+    <h2 class="m-0 text-primary"><i class="fa fa-map-marker-alt me-3 text-dark"></i>Travel & Relax</h2>
+  </a>
+  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCRMCollapse">
+    <span class="fa fa-bars"></span>
+  </button>
+  <div class="navbar-collapse collapse" id="navbarCRMCollapse">
+    <div class="navbar-nav ms-auto py-0 gap-4">
+      <a class="nav-item nav-link nav-link-out nav-link-nowrap pe-md-0"
+         href="{% url 'main:home' %}"
+         target="_blank"
+         rel="noopener noreferrer">
+        <i class="bi bi-house-fill text-dark"></i> <strong>Home</strong>
+      </a>
+      <a class="nav-item nav-link nav-link-out nav-link-nowrap pe-md-0 me-3"
+         href="{% url 'admin:index' %}"
+         target="_blank"
+         rel="noopener noreferrer">
+        <i class="fas fa-user-cog text-dark"></i> <strong>Admin Panel</strong>
+      </a>
+      <a href="#"
+         class="nav-item nav-link nav-icon nav-link-nowrap pe-md-0"
+         style="cursor: initial">
+        <i class="fa fa-user text-dark"></i>
+        <span class="fs-5">
+          <strong>Hello, {{ request.user.username }}</strong>
+        </span>
+      </a>
+    </div>
+  </div>
+</nav>
