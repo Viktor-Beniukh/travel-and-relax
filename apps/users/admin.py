@@ -7,11 +7,12 @@ from apps.users.models import User, Profile
 
 @admin.register(User)
 class UserAdmin(UserAdmin):
-    list_display = UserAdmin.list_display + ("phone_number", "id")
+    list_display = UserAdmin.list_display + ("phone_number", "role", "id")
     search_fields = ("email", "username", "first_name", "last_name")
+    list_filter = ("role",)
 
     fieldsets = UserAdmin.fieldsets + (
-        (("Additional info", {"fields": ("phone_number", )}),)
+        (("Additional info", {"fields": ("phone_number", "role", )}),)
     )
     add_fieldsets = UserAdmin.add_fieldsets + (
         (
@@ -23,6 +24,7 @@ class UserAdmin(UserAdmin):
                         "last_name",
                         "email",
                         "phone_number",
+                        "role",
                     )
                 },
             ),
