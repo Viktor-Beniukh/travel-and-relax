@@ -1,0 +1,7 @@
+{% for person in persons %}
+  {% include "apps/admin_crm/partials/person_row.html" with person=person index=forloop.counter %}
+{% empty %}
+  <tr>
+    <td colspan="7">No users found</td>
+  </tr>
+{% endfor %}

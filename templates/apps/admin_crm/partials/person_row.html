@@ -1,0 +1,26 @@
+<tr id="person-{{ person.id }}">
+  <td width="50">{{ index }}</td>
+  <td width="200">
+    {% if person.first_name and person.last_name %}
+      {{ person.first_name }} {{ person.last_name }}
+    {% else %}
+      -
+    {% endif %}
+  </td>
+  <td width="200">{{ person.username }}</td>
+  <td width="200">{{ person.email }}</td>
+  <td width="200">
+    {% if person.phone_number %}{{ person.phone_number }}{% else %} - {% endif %}
+  </td>
+  {% include "apps/admin_crm/partials/person_role_td.html" %}
+  <td width="70">
+    <button
+          class="btn btn-sm text-primary ms-1 p-0 border-0"
+          hx-get="{% url 'admin_crm:edit_role' person.id %}"
+          hx-target="#edit-role-modal-body"
+          hx-trigger="click"
+          title="Edit role">
+          <i class="bi bi-pencil fs-5"></i>
+    </button>
+  </td>
+</tr>

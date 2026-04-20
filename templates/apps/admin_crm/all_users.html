@@ -1,0 +1,31 @@
+{% load static %}
+
+<title>{{ title }}</title>
+
+<div class="container">
+  <div class="mb-3">
+    <h2 class="fw-bold mb-3 text-center">All Users</h2>
+  </div>
+
+  <div class="table-responsive">
+      <table class="table table-bordered text-center table-hover align-middle">
+        <thead class="text-white bg-primary">
+          <tr>
+            <th>#</th>
+            <th>Full Name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Phone Number</th>
+            <th>Role</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="person-table-body">
+          {% include "apps/admin_crm/includes/person_table_body.html" with persons=persons %}
+        </tbody>
+      </table>
+  </div>
+
+</div>
+
+{% include "apps/admin_crm/includes/edit_role_modal.html" %}

@@ -1,0 +1,13 @@
+<form method="post" id="edit-role-form"
+      hx-post="{% url 'admin_crm:edit_role' person.id %}"
+      hx-target="#person-role-text-{{ person.id }}"
+      hx-swap="outerHTML">
+  {% csrf_token %}
+  <h6 class="text-center mb-3"><b>User:</b> {{ person.full_name }}</h6>
+  {{ form.as_p }}
+  <div class="d-flex justify-content-end">
+    <button type="submit" class="btn btn-primary rounded-pill">
+      <i class="fas fa-edit me-1"></i> Edit Role
+    </button>
+  </div>
+</form>
