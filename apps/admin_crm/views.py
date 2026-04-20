@@ -6,6 +6,7 @@ from django.shortcuts import render, get_object_or_404
 from apps.admin_crm.decorators import admin_required
 from apps.admin_crm.forms import UserEditRole
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
+from apps.admin_crm.services.render_form_helper import render_role_form_response
 
 User = get_user_model()
 
@@ -62,22 +63,9 @@ def edit_user_role_view(request, person_id):
             })
 
             return response
-        else:
-            # The shape is not valid, you can turn the shape with caresses
-            response = render(
-                request=request,
-                template_name="apps/admin_crm/partials/edit_role_form.html",
-                context={"form": form, "person": person},
-            )
-            response["HX-Trigger"] = json.dumps({"openRoleModal": True})
-            return response
+
+        return render_role_form_response(request=request, form=form, person=person)
 
     form = UserEditRole(instance=person)
 
-    response = render(
-        request=request,
-        template_name="apps/admin_crm/partials/edit_role_form.html",
-        context={"form": form, "person": person},
-    )
-    response["HX-Trigger"] = json.dumps({"openRoleModal": True})
-    return response
+    return render_role_form_response(request=request, form=form, person=person)
