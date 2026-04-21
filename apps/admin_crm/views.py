@@ -9,7 +9,6 @@ from apps.admin_crm.forms import UserEditRole
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
 from apps.admin_crm.services.render_form_helper import render_role_form_response
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
-from apps.subscribers.models import Subscriber
 
 User = get_user_model()
 
