@@ -32,8 +32,8 @@
           </a>
         </li>
         <li class="sidebar-item">
-          <a href=""
-             hx-get=""
+          <a href="{% url 'admin_crm:subscriber_list' %}"
+             hx-get="{% url 'admin_crm:subscriber_list' %}"
              hx-target="#crm-container"
              hx-push-url="true"
              hx-swap="innerHTML"
