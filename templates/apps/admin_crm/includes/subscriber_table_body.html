@@ -1,0 +1,7 @@
+{% for subscriber in subscribers %}
+  {% include "apps/admin_crm/partials/subscriber_row.html" with subscriber=subscriber index=start_index|add:forloop.counter0 %}
+{% empty %}
+  <tr>
+    <td colspan="6">No subscribers found</td>
+  </tr>
+{% endfor %}

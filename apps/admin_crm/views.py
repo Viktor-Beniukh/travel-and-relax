@@ -1,12 +1,15 @@
 import json
 
 from django.contrib.auth import get_user_model
+from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404
 
 from apps.admin_crm.decorators import admin_required
 from apps.admin_crm.forms import UserEditRole
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
 from apps.admin_crm.services.render_form_helper import render_role_form_response
+from apps.admin_crm.services.subscribers_context import get_subscribers_context
+from apps.subscribers.models import Subscriber
 
 User = get_user_model()
 
@@ -64,8 +67,35 @@ def edit_user_role_view(request, person_id):
 
             return response
 
-        return render_role_form_response(request=request, form=form, person=person)
+        return render_role_form_response(
+            request=request, form=form, person=person
+        )
 
     form = UserEditRole(instance=person)
 
-    return render_role_form_response(request=request, form=form, person=person)
+    return render_role_form_response(
+        request=request, form=form, person=person
+    )
+
+
+@admin_required
+def all_subscribers_view(request):
+    context = get_subscribers_context(request=request)
+    context["title"] = "Travel & Relax - All Subscribers"
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/all_subscribers.html",
+        context=context
+    )
+
+
+@admin_required
+def all_subscribers_view_partial(request):
+    context = get_subscribers_context(request=request)
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/includes/subscriber_block.html",
+        context=context
+    )

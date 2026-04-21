@@ -1,0 +1,28 @@
+<tr>
+  <td width="50">{{ index }}</td>
+  <td width="200">
+    {% if subscriber.user.first_name and subscriber.user.last_name %}
+      {{ subscriber.user.first_name }} {{ subscriber.user.last_name }}
+    {% else %}
+      -
+    {% endif %}
+  </td>
+  <td width="200">{{ subscriber.user.username }}</td>
+  <td width="200">
+    {% if subscriber.email %}
+      {{ subscriber.email }}
+    {% else %}
+        -
+    {% endif %}
+  </td>
+  <td width="200">
+    {% if subscriber.is_subscribed %}
+      ✅
+    {% else %}
+      ❌
+    {% endif %}
+  </td>
+  <td width="200">
+    {{ subscriber.date_at }}
+  </td>
+</tr>

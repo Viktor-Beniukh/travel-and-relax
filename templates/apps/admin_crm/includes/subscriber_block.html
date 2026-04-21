@@ -1,0 +1,23 @@
+<div class="table-responsive">
+
+  <table class="table table-bordered text-center table-hover align-middle">
+    <thead class="text-white bg-primary">
+      <tr>
+        <th>#</th>
+        <th>Full Name</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+
+    <tbody id="subscriber-table-body">
+    {% include "apps/admin_crm/includes/subscriber_table_body.html" with subscribers=subscribers %}
+    </tbody>
+  </table>
+
+</div>
+
+<!-- 🔹 PAGINATION -->
+{% include "apps/admin_crm/includes/crm_pagination.html" %}
