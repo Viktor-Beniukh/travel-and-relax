@@ -12,10 +12,14 @@ def get_subscribers_context(request):
         .order_by("-is_subscribed", "-date_at")
     )
 
-    if subscribed_filter == "true":
-        subscribers = subscribers.filter(is_subscribed=True)
-    elif subscribed_filter == "false":
-        subscribers = subscribers.filter(is_subscribed=False)
+    FILTER_MAP = {
+        "true": True,
+        "false": False,
+    }
+
+    value = FILTER_MAP.get(subscribed_filter)
+    if value is not None:
+        subscribers = subscribers.filter(is_subscribed=value)
 
     paginator = Paginator(subscribers, 10)
     page_obj = paginator.get_page(page_number)
