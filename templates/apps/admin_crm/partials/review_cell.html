@@ -1,0 +1,22 @@
+<td width="100" class="review-cell"
+    hx-get="{% url 'admin_crm:mark_review' review.id %}"
+    hx-target="#review-checking-{{ review.id }}"
+    hx-swap="outerHTML"
+    hx-trigger="click"
+    id="review-checking-{{ review.id }}"
+    style="cursor:pointer;">
+  {% if review.is_checked %}
+    <span class="badge bg-success p-2">Checked</span>
+  {% else %}
+    <span class="badge bg-danger p-2">Unchecked</span>
+  {% endif %}
+</td>
+
+<script>
+  document.body.addEventListener('htmx:afterSwap', function(event) {
+    if (event.target.classList.contains('review-cell')) {
+      event.target.classList.add('htmx-updated');
+      setTimeout(() => event.target.classList.remove('htmx-updated'), 2000);
+    }
+  });
+</script>

@@ -1,0 +1,16 @@
+<tr id="review-{{ review.id }}">
+  <td width="50">{{ index }}</td>
+  <td width="200">
+    {% if review.user.first_name and review.user.last_name %}
+      {{ review.user.first_name }} {{ review.user.last_name }}
+    {% else %}
+      -
+    {% endif %}
+  </td>
+  <td width="200">{{ review.user.username }}</td>
+  <td width="400" class="text-start">{{ review.content }}</td>
+  <td width="200">{{ review.created_at|date:"F j, Y" }}</td>
+
+  {% include "apps/admin_crm/partials/review_cell.html" %}
+
+</tr>

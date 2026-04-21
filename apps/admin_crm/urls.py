@@ -30,4 +30,19 @@ urlpatterns = [
         views.edit_user_role_view,
         name="edit_role"
     ),
+    path(
+        "reviews/",
+        views.all_reviews_view,
+        name="review_list"
+    ),
+    path(
+        "reviews/partial/",
+        views.all_reviews_view_partial,
+        name="review_list_partial"
+    ),
+    path(
+        "reviews/mark-review/<int:review_id>/",
+        views.mark_review_as_checked_view,
+        name="mark_review"
+    ),
 ]
