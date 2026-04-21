@@ -29,11 +29,17 @@ def admin_dashboard_view(request):
 
 @admin_required
 def all_users_view(request):
-    persons = User.objects.select_related("profile")
+    persons = User.objects.select_related("profile").order_by("id")
+    page_number = request.GET.get("page", 1)
+
+    paginator = Paginator(persons, 10)
+    page_obj = paginator.get_page(page_number)
 
     context = {
         "title": "Travel & Relax - All Users",
-        "persons": persons
+        "page_obj": page_obj,
+        "persons": page_obj.object_list,
+        "start_index": page_obj.start_index(),
     }
 
     return render_crm_with_htmx(
