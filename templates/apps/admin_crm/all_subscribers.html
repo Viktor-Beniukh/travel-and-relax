@@ -10,7 +10,7 @@
 
   <form method="get" class="mb-3 d-flex flex-wrap gap-2 align-items-center">
     <!-- Subscribe forms select -->
-    <div class="d-flex justify-content-between form-select ms-2 bg-light">
+    <div class="d-flex justify-content-between form-control ms-2 bg-light">
       <select name="subscribed"
               hx-get="{% url 'admin_crm:subscriber_list_partial' %}"
               hx-target="#subscriber-block"
