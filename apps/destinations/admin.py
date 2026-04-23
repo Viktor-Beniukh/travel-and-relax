@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.utils import timezone
+from django.utils.html import format_html
 
 from apps.destinations.models import (
     Country,
@@ -8,6 +10,10 @@ from apps.destinations.models import (
     Hotel,
     RoomImage,
     Room
+)
+from apps.pricing.models import RoomDiscount, SeasonalPrice
+from apps.pricing.services.get_prices import (
+    get_room_price, display_price
 )
 
 
@@ -39,8 +45,9 @@ class DestinationAdmin(admin.ModelAdmin):
 class HotelImageInline(admin.TabularInline):
     model = HotelImage
     extra = 1
+    fields = ("image_tag", "image", "is_main", "order")
     readonly_fields = ("image_tag",)
-    fields = ("image", "is_main", "order")
+    ordering = ("-is_main", "order")
 
 
 @admin.register(Hotel)
@@ -60,22 +67,72 @@ class HotelAdmin(admin.ModelAdmin):
 class RoomImageInline(admin.TabularInline):
     model = RoomImage
     extra = 1
+    fields = ("image_tag", "image", "is_main", "order")
     readonly_fields = ("image_tag",)
-    fields = ("image", "is_main", "order")
+    ordering = ("-is_main", "order")
+
+
+class SeasonalPriceInline(admin.TabularInline):
+    model = SeasonalPrice
+    extra = 0
+    fields = (
+        "name",
+        "date_from",
+        "date_to",
+        "price_multiplier",
+    )
+
+
+class RoomDiscountInline(admin.TabularInline):
+    model = RoomDiscount
+    extra = 0
+    fields = (
+        "name",
+        "discount_type",
+        "value",
+        "is_active",
+    )
 
 
 @admin.register(Room)
 class RoomAdmin(admin.ModelAdmin):
     list_display = (
-        "name", "hotel", "capacity", "price_per_night", "is_available"
+        "name",
+        "hotel",
+        "capacity",
+        "price_per_night",
+        "preview_price",
+        "is_available"
     )
     list_filter = ("hotel", "is_available", "capacity")
     search_fields = ("name", "hotel__name")
     autocomplete_fields = ("hotel", "amenities")
     filter_horizontal = ("amenities",)
     prepopulated_fields = {"slug": ("name",)}
+    list_select_related = ("hotel",)
 
-    inlines = [RoomImageInline]
+    inlines = [
+        RoomImageInline,
+        SeasonalPriceInline,
+        RoomDiscountInline,
+    ]
+
+    @admin.display(description="Price comparison", ordering="price_per_night")
+    def preview_price(self, obj):
+        base = obj.price_per_night
+        today = timezone.now().date()
+
+        final = get_room_price(obj, check_date=today)
+
+        if base == final:
+            return display_price(base)
+
+        return format_html(
+            "<span style='text-decoration: line-through; color:#888;'>{}</span> → "
+            "<strong style='color:#198754;' title='Base price adjusted by seasonal rates and best discount'>{}</strong>",
+            display_price(base),
+            display_price(final),
+        )
 
 
 @admin.register(HotelImage)
