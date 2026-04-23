@@ -16,6 +16,10 @@ class Country(models.Model):
     slug = models.SlugField(unique=True)
     code = models.CharField(max_length=5, unique=True)  # UA, PL, etc.
 
+    class Meta:
+        verbose_name = "Country"
+        verbose_name_plural = "Countries"
+
     def __str__(self):
         return self.name
 
@@ -35,6 +39,10 @@ class Amenity(models.Model):
     name = models.CharField(max_length=255, unique=True)
     slug = models.SlugField(unique=True)
     icon = models.CharField(max_length=100, blank=True)  # kind of "bi-wifi"
+
+    class Meta:
+        verbose_name = "Amenity"
+        verbose_name_plural = "Amenities"
 
     def __str__(self):
         return f"{self.name} ({self.icon})" if self.icon else self.name
