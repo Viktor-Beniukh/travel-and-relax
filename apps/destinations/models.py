@@ -17,6 +17,7 @@ class Country(models.Model):
     code = models.CharField(max_length=5, unique=True)  # UA, PL, etc.
 
     class Meta:
+        ordering = ["name"]
         verbose_name = "Country"
         verbose_name_plural = "Countries"
 
@@ -41,6 +42,7 @@ class Amenity(models.Model):
     icon = models.CharField(max_length=100, blank=True)  # kind of "bi-wifi"
 
     class Meta:
+        ordering = ["name"]
         verbose_name = "Amenity"
         verbose_name_plural = "Amenities"
 
