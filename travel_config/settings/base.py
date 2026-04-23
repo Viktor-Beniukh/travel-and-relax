@@ -194,3 +194,11 @@ LOGGING = {
         "level": LOG_LEVEL,
     },
 }
+
+# Currency
+DEFAULT_CURRENCY = "USD"
+CURRENCY_SYMBOLS = {
+    "USD": "$",
+    "EUR": "€",
+    "UAH": "₴",
+}
