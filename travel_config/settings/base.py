@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.subscribers.apps.SubscribersConfig",
     "apps.destinations.apps.DestinationsConfig",
     "apps.pricing.apps.PricingConfig",
+    "apps.booking.apps.BookingConfig",
     "apps.admin_crm.apps.AdminCrmConfig",
 ]
 
