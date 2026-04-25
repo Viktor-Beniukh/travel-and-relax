@@ -229,3 +229,14 @@ a.sidebar-link:hover {
   padding: 6px 10px;
 }
 /* Tooltip End */
+
+mark {
+  background-color: #fff3cd;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+form input:focus {
+  box-shadow: none;
+  border-color: #86b7fe;
+}
