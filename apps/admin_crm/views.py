@@ -2,16 +2,21 @@ import json
 
 from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
 from django.template.loader import render_to_string
 
 from apps.admin_crm.decorators import admin_required
-from apps.admin_crm.forms import UserEditRole
+from apps.admin_crm.forms import UserEditRole, CountryForm, AmenityForm
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
-from apps.admin_crm.services.render_form_helper import render_role_form_response
+from apps.admin_crm.services.render_form_helper import (
+    render_role_form_response,
+    render_country_form_response, render_amenity_form_response
+)
 from apps.admin_crm.services.reviews_context import get_reviews_context
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
+from apps.destinations.models import Country, Amenity
 from apps.main.models import Review
 
 User = get_user_model()
@@ -150,3 +155,174 @@ def mark_review_as_checked_view(request, review_id: int):
 
     return HttpResponse(html)
 
+
+@admin_required
+def crm_dictionary_view(request):
+    country_query = request.GET.get("country_search", "")
+    amenity_query = request.GET.get("amenity_search", "")
+
+    countries = Country.objects.all()
+    amenities = Amenity.objects.all()
+
+    if country_query:
+        countries = countries.filter(
+            Q(name__icontains=country_query) |
+            Q(code__icontains=country_query)
+        )
+
+    if amenity_query:
+        amenities = amenities.filter(
+            Q(name__icontains=amenity_query) |
+            Q(icon__icontains=amenity_query)
+        )
+
+    context = {
+        "title": "Travel & Relax - Countries & Amenities",
+        "country_form": CountryForm(),
+        "amenity_form": AmenityForm(),
+        "countries": countries,
+        "amenities": amenities,
+        "country_query": country_query,
+        "amenity_query": amenity_query,
+    }
+
+    if request.htmx:
+        if "country_search" in request.GET:
+            return render(request, "apps/admin_crm/partials/countries_table.html", context)
+
+        if "amenity_search" in request.GET:
+            return render(request, "apps/admin_crm/partials/amenities_table.html", context)
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/crm_dictionary.html",
+        context=context
+    )
+
+
+@admin_required
+def country_create_view(request):
+    form = CountryForm(request.POST)
+
+    if form.is_valid():
+        form.save()
+
+        countries = Country.objects.all()
+        return render(
+            request=request,
+            template_name="apps/admin_crm/partials/countries_table.html",
+            context={"countries": countries},
+        )
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/country_form.html",
+        context={"country_form": form},
+        status=400
+    )
+
+
+@admin_required
+def country_edit_view(request, country_id: int):
+    country = get_object_or_404(Country, pk=country_id)
+
+    if request.method == "POST":
+        form = CountryForm(request.POST, instance=country)
+        if form.is_valid():
+            form.save()
+
+            response = render(
+                request=request,
+                template_name="apps/admin_crm/partials/country_row.html",
+                context={"country": country},
+            )
+
+            response["HX-Trigger"] = json.dumps({
+                "countryUpdated": {
+                    "country_id": country.id,
+                    "code": country.code
+                }
+            })
+
+            return response
+
+        return render_country_form_response(
+            request=request, form=form, country=country
+        )
+
+    form = CountryForm(instance=country)
+    return render_country_form_response(
+        request=request, form=form, country=country
+    )
+
+
+@admin_required
+def country_delete_view(request, country_id: int):
+    if request.method == "POST":
+        country = get_object_or_404(Country, pk=country_id)
+        country.delete()
+        return HttpResponse("")
+
+
+@admin_required
+def amenity_create_view(request):
+    form = AmenityForm(request.POST)
+
+    if form.is_valid():
+        form.save()
+
+        amenities = Amenity.objects.all()
+        return render(
+            request=request,
+            template_name="apps/admin_crm/partials/amenities_table.html",
+            context={"amenities": amenities},
+        )
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/amenity_form.html",
+        context={"amenity_form": form},
+        status=400
+    )
+
+
+@admin_required
+def amenity_edit_view(request, amenity_id: int):
+    amenity = get_object_or_404(Amenity, pk=amenity_id)
+
+    if request.method == "POST":
+        form = AmenityForm(request.POST, instance=amenity)
+        if form.is_valid():
+            form.save()
+
+            response = render(
+                request=request,
+                template_name="apps/admin_crm/partials/amenity_row.html",
+                context={"amenity": amenity},
+            )
+
+            response["HX-Trigger"] = json.dumps({
+                "amenityUpdated": {
+                    "amenity_id": amenity.id,
+                    "icon": amenity.icon
+                }
+            })
+
+            return response
+
+        return render_amenity_form_response(
+            request=request, form=form, amenity=amenity
+        )
+
+    form = AmenityForm(instance=amenity)
+    return render_amenity_form_response(
+        request=request, form=form, amenity=amenity
+    )
+
+
+@admin_required
+def amenity_delete_view(request, amenity_id: int):
+    if request.method == "POST":
+        amenity = get_object_or_404(Amenity, pk=amenity_id)
+        amenity.delete()
+        return HttpResponse("")

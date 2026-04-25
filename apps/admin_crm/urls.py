@@ -45,4 +45,39 @@ urlpatterns = [
         views.mark_review_as_checked_view,
         name="mark_review"
     ),
+    path(
+        "dictionary/",
+        views.crm_dictionary_view,
+        name="crm_dictionary"
+    ),
+    path(
+        "dictionary/country/create/",
+        views.country_create_view,
+        name="country_create"
+    ),
+    path(
+        "dictionary/country/edit/<int:country_id>/",
+        views.country_edit_view,
+        name="country_edit"
+    ),
+    path(
+        "dictionary/country/delete/<int:country_id>/",
+        views.country_delete_view,
+        name="country_delete"
+    ),
+    path(
+        "dictionary/amenity/create/",
+        views.amenity_create_view,
+        name="amenity_create"
+    ),
+    path(
+        "dictionary/amenity/edit/<int:amenity_id>/",
+        views.amenity_edit_view,
+        name="amenity_edit"
+    ),
+    path(
+        "dictionary/amenity/delete/<int:amenity_id>/",
+        views.amenity_delete_view,
+        name="amenity_delete"
+    ),
 ]

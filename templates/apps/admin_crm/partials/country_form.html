@@ -1,0 +1,14 @@
+<form method="post"
+      hx-post="{% url 'admin_crm:country_create' %}"
+      hx-target="#countries-table"
+      hx-swap="outerHTML"
+      hx-on::after-request="this.reset()"
+      class="mb-4">
+
+  {% csrf_token %}
+  {{ country_form.as_p }}
+
+  <button class="btn btn-primary btn-sm rounded-pill p-2">
+    <i class="bi bi-plus-circle me-2"></i> Add Country
+  </button>
+</form>

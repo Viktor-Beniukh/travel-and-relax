@@ -1,0 +1,5 @@
+{% for amenity in amenities %}
+  {% include "apps/admin_crm/partials/amenity_row.html" with amenity=amenity %}
+{% empty %}
+  <tr><td colspan="3">No amenities</td></tr>
+{% endfor %}

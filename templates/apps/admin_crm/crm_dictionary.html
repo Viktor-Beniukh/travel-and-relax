@@ -1,0 +1,140 @@
+<title>{{ title }}</title>
+
+<div class="container">
+
+  <div class="mb-3">
+    <h2 class="fw-bold mb-5 text-center">Countries & Amenities</h2>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- LEFT: Countries -->
+    <div class="col-md-6">
+
+      <form
+        class="mb-4 shadow-lg bg-light position-relative"
+        hx-get="{% url 'admin_crm:crm_dictionary' %}"
+        hx-target="#countries-table"
+        hx-swap="innerHTML"
+        hx-trigger="input changed delay:300ms from:input">
+
+         <!-- 🔍 icon -->
+        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+
+        <input
+          type="text"
+          name="country_search"
+          value="{{ country_query }}"
+          class="form-control ps-5 pe-5"
+          placeholder="Search countries..."
+          oninput="this.nextElementSibling.classList.toggle('d-none', !this.value)">
+
+        <button
+            type="button"
+            class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 p-0 border-0 d-none"
+            onclick="
+                const input = this.previousElementSibling;
+                input.value='';
+                this.classList.add('d-none');
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            "
+            title="Clear search">
+            <i class="bi bi-x-lg"></i>
+        </button>
+      </form>
+
+      <div class="card shadow-lg">
+        <div class="card-header">
+          <i class="bi bi-globe me-2"></i> Countries
+        </div>
+
+        <div class="card-body">
+          <div id="country-form-wrapper">
+            {% include "apps/admin_crm/partials/country_form.html" %}
+          </div>
+
+          <table class="table table-sm table-hover">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="countries-table">
+              {% include "apps/admin_crm/partials/countries_table.html" %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Amenities -->
+    <div class="col-md-6">
+
+      <form
+        class="mb-4 shadow-lg bg-light position-relative"
+        hx-get="{% url 'admin_crm:crm_dictionary' %}"
+        hx-target="#amenities-table"
+        hx-swap="innerHTML"
+        hx-trigger="input changed delay:300ms from:input">
+
+        <!-- 🔍 icon -->
+        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+
+        <input
+          type="text"
+          name="amenity_search"
+          value="{{ amenity_query }}"
+          class="form-control ps-5 pe-5"
+          placeholder="Search amenities..."
+          oninput="this.nextElementSibling.classList.toggle('d-none', !this.value)">
+
+        <button
+            type="button"
+            class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 p-0 border-0 d-none"
+            onclick="
+              const input = this.previousElementSibling;
+              input.value='';
+              this.classList.add('d-none');
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+            "
+            title="Clear search">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+      </form>
+
+      <div class="card shadow-lg">
+        <div class="card-header">
+          <i class="bi bi-building me-2"></i> Amenities
+        </div>
+
+        <div class="card-body">
+
+          <div id="amenity-form-wrapper">
+            {% include "apps/admin_crm/partials/amenity_form.html" %}
+          </div>
+
+          <table class="table table-sm table-hover">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Icon</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="amenities-table">
+              {% include "apps/admin_crm/partials/amenities_table.html" %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+{% include "apps/admin_crm/includes/edit_country_modal.html" %}
+{% include "apps/admin_crm/includes/edit_amenity_modal.html" %}

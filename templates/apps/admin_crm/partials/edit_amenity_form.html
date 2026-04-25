@@ -1,0 +1,13 @@
+<form method="post" id="edit-amenity-form"
+      hx-post="{% url 'admin_crm:amenity_edit' amenity.id %}"
+      hx-target="#amenity-row-{{ amenity.id }}"
+      hx-swap="outerHTML">
+  {% csrf_token %}
+  <h6 class="text-center mb-3"><b>Amenity:</b> {{ amenity.name }}</h6>
+  {{ form.as_p }}
+  <div class="d-flex justify-content-end">
+    <button type="submit" class="btn btn-primary rounded-pill">
+      <i class="fas fa-edit me-1"></i> Edit Amenity
+    </button>
+  </div>
+</form>

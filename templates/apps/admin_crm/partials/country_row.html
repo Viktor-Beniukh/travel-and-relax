@@ -1,0 +1,25 @@
+{% load highlight %}
+
+<tr id="country-row-{{ country.id }}">
+  <td>{{ country.name|highlight:country_query }}</td>
+  <td>{{ country.code|highlight:country_query }}</td>
+  <td class="d-flex gap-2">
+    <button
+          class="btn btn-sm text-primary ms-1 p-0 border-0"
+          hx-get="{% url 'admin_crm:country_edit' country.id %}"
+          hx-target="#edit-country-modal-body"
+          hx-trigger="click"
+          title="Edit country">
+          <i class="bi bi-pencil fs-6"></i>
+    </button>
+    <button
+          class="btn btn-sm text-danger ms-1 p-0 border-0"
+          hx-post="{% url 'admin_crm:country_delete' country.id %}"
+          hx-target="#country-row-{{ country.id }}"
+          hx-swap="outerHTML"
+          hx-confirm="Are you sure you want to delete this country?"
+          title="Delete country">
+          <i class="bi bi-trash fs-6"></i>
+    </button>
+  </td>
+</tr>
