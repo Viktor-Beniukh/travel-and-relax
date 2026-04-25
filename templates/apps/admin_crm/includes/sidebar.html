@@ -69,6 +69,86 @@
       </ul>
     </li>
 
+    <li class="sidebar-item">
+      <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+         data-bs-target="#destinations" aria-expanded="false" aria-controls="destinations">
+        <i class="fa fa-globe" aria-hidden="true"></i>
+        <span>Destinations</span>
+      </a>
+      <ul id="destinations" class="sidebar-dropdown list-unstyled collapse ps-4" data-bs-parent="#sidebar">
+        <li class="sidebar-item">
+          <a href="{% url 'admin_crm:crm_dictionary' %}"
+             hx-get="{% url 'admin_crm:crm_dictionary' %}"
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+             <i class="bi bi-globe-europe-africa fs-6"></i> Countries & Amenities
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href=""
+             hx-get=""
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+             <i class="bi bi-map fs-6"></i> Travel Places
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href=""
+             hx-get=""
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+            <i class="bi bi-building-fill-gear fs-6"></i> Hotels
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href=""
+             hx-get=""
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+             <i class="bi bi-door-open fs-6"></i> Rooms
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class="sidebar-item">
+      <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+         data-bs-target="#services" aria-expanded="false" aria-controls="services">
+        <i class="bi bi-gear-wide-connected fs-5"></i>
+        <span>Services</span>
+      </a>
+      <ul id="services" class="sidebar-dropdown list-unstyled collapse ps-4" data-bs-parent="#sidebar">
+        <li class="sidebar-item">
+          <a href=""
+             hx-get=""
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+              <i class="bi bi-calendar-check fs-6"></i> Booking
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href=""
+             hx-get=""
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+              <i class="bi bi-tags fs-6"></i> Pricing
+          </a>
+        </li>
+      </ul>
+    </li>
+
   </ul>
   <div class="sidebar-footer">
     <a href="{% url 'users:logout' %}"
