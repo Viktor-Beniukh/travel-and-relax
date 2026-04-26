@@ -109,3 +109,39 @@ class DestinationForm(forms.ModelForm):
                 }
             ),
         }
+
+
+class DestinationEditForm(forms.ModelForm):
+    image = forms.ImageField(
+        required=False,
+        widget=forms.ClearableFileInput(
+            attrs={
+                "class": "form-control rounded-3",
+                "style": "cursor: pointer"
+            }
+        )
+    )
+
+    class Meta:
+        model = Destination
+        fields = [
+            "name",
+            "description",
+            "image",
+        ]
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Destination Name...",
+                    "required": True
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter description...",
+                    "rows": 4
+                }
+            ),
+        }
