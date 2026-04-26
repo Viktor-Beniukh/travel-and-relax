@@ -70,7 +70,7 @@ class Destination(models.Model):
     )
 
     is_popular = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -109,7 +109,7 @@ class Hotel(models.Model):
         Destination, on_delete=models.CASCADE, related_name="hotels"
     )
     stars = models.PositiveSmallIntegerField(default=3)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -155,6 +155,7 @@ class Room(models.Model):
     is_available = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    notes = models.TextField(blank=True)
 
     amenities = models.ManyToManyField(
         Amenity, blank=True, related_name="rooms"
