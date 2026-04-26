@@ -16,6 +16,19 @@
            class="form-control"
            value="{{ request.GET.search }}"
            placeholder="Search...">
+
+      {% if request.GET.search %}
+        <button
+          type="button"
+          class="btn btn-sm"
+          style="background-color: lightgray; color: #454d55;"
+          hx-get="{% url 'admin_crm:destination_block' %}"
+          hx-target="#destination-block"
+          hx-include="closest form"
+          hx-on:click="this.closest('form').querySelector('input[name=search]').value=''">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      {% endif %}
     </div>
 
   </div>
