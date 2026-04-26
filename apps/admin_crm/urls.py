@@ -80,4 +80,29 @@ urlpatterns = [
         views.amenity_delete_view,
         name="amenity_delete"
     ),
+    path(
+        "destinations/",
+        views.destination_list_create_view,
+        name="destination_list"
+    ),
+    path(
+        "destinations/block/",
+        views.destination_block_view,
+        name="destination_block"
+    ),
+    path(
+        "destinations/create/",
+        views.destination_create_view,
+        name="destination_create"
+    ),
+    path(
+        "destinations/edit/<int:destination_id>/",
+        views.destination_edit_view,
+        name="destination_edit"
+    ),
+    path(
+        "destinations/delete/<int:destination_id>/",
+        views.destination_delete_view,
+        name="destination_delete"
+    ),
 ]

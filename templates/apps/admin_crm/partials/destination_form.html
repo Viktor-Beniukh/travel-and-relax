@@ -1,0 +1,32 @@
+<form method="post"
+      hx-post="{% url 'admin_crm:destination_create' %}"
+      hx-target="this"
+      hx-swap="none"
+      hx-on::after-request="if (event.detail.successful) this.reset()"
+      enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <div class="mb-3">
+    {{ form.name.label_tag }}
+    {{ form.name }}
+  </div>
+
+  <div class="mb-3">
+    {{ form.country.label_tag }}
+    {{ form.country }}
+  </div>
+
+  <div class="mb-3">
+    {{ form.description.label_tag }}
+    {{ form.description }}
+  </div>
+
+  <div class="mb-3">
+    {{ form.image.label_tag }}
+    {{ form.image }}
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100">
+    <i class="bi bi-plus-circle me-2"></i> Create
+  </button>
+</form>

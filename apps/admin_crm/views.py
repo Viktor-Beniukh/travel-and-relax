@@ -8,15 +8,24 @@ from django.shortcuts import render, get_object_or_404
 from django.template.loader import render_to_string
 
 from apps.admin_crm.decorators import admin_required
-from apps.admin_crm.forms import UserEditRole, CountryForm, AmenityForm
+from apps.admin_crm.forms import (
+    UserEditRole,
+    CountryForm,
+    AmenityForm,
+    DestinationForm,
+    DestinationEditForm
+)
+from apps.admin_crm.services.destinations_helper import get_destinations_page
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
 from apps.admin_crm.services.render_form_helper import (
     render_role_form_response,
-    render_country_form_response, render_amenity_form_response
+    render_country_form_response,
+    render_amenity_form_response,
+    render_destination_form_response
 )
 from apps.admin_crm.services.reviews_context import get_reviews_context
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
-from apps.destinations.models import Country, Amenity
+from apps.destinations.models import Country, Amenity, Destination
 from apps.main.models import Review
 
 User = get_user_model()
@@ -188,10 +197,18 @@ def crm_dictionary_view(request):
 
     if request.htmx:
         if "country_search" in request.GET:
-            return render(request, "apps/admin_crm/partials/countries_table.html", context)
+            return render(
+                request=request,
+                template_name="apps/admin_crm/partials/countries_table.html",
+                context=context
+            )
 
         if "amenity_search" in request.GET:
-            return render(request, "apps/admin_crm/partials/amenities_table.html", context)
+            return render(
+                request=request,
+                template_name="apps/admin_crm/partials/amenities_table.html",
+                context=context
+            )
 
     return render_crm_with_htmx(
         request=request,
@@ -326,3 +343,99 @@ def amenity_delete_view(request, amenity_id: int):
         amenity = get_object_or_404(Amenity, pk=amenity_id)
         amenity.delete()
         return HttpResponse("")
+
+
+@admin_required
+def destination_list_create_view(request):
+    destinations = Destination.objects.select_related("country").all()
+
+    context = {
+        "title": "Travel & Relax - Destinations",
+        "form": DestinationForm(),
+        "destinations": destinations,
+    }
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/all_destinations.html",
+        context=context
+    )
+
+
+@admin_required
+def destination_block_view(request):
+    context = get_destinations_page(request=request)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/destination_block.html",
+        context=context,
+    )
+
+
+@admin_required
+def destination_create_view(request):
+    form = DestinationForm(request.POST or None, request.FILES or None)
+
+    if form.is_valid():
+        form.save()
+
+        response = HttpResponse("")
+        response["HX-Trigger"] = json.dumps({
+            "destinationCreated": True
+        })
+        return response
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/destination_form.html",
+        context={"form": form},
+        status=400
+    )
+
+
+@admin_required
+def destination_edit_view(request, destination_id: int):
+    destination = get_object_or_404(Destination, pk=destination_id)
+
+    if request.method == "POST":
+        form = DestinationEditForm(request.POST, instance=destination)
+        if form.is_valid():
+            form.save()
+
+            response = render(
+                request=request,
+                template_name="apps/admin_crm/partials/destination_row.html",
+                context={"destination": destination},
+            )
+
+            response["HX-Trigger"] = json.dumps({
+                "destinationUpdated": {
+                    "destination_id": destination.id,
+                }
+            })
+
+            return response
+
+        return render_destination_form_response(
+            request=request, form=form, destination=destination
+        )
+
+    form = DestinationEditForm(instance=destination)
+    return render_destination_form_response(
+        request=request, form=form, destination=destination
+    )
+
+
+@admin_required
+def destination_delete_view(request, destination_id: int):
+    if request.method == "POST":
+        destination = get_object_or_404(Destination, pk=destination_id)
+        destination.delete()
+
+        context = get_destinations_page(request=request)
+
+        return render(
+            request=request,
+            template_name="apps/admin_crm/includes/destination_block.html",
+            context=context
+        )

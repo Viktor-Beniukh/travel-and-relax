@@ -1,0 +1,40 @@
+<tr id="destination-row-{{ destination.id }}">
+  <td class="row-index"></td>
+  <td>{{ destination.name }}</td>
+  <td>{{ destination.country.name }}</td>
+  <td>
+    {% if destination.is_popular %}
+      <span class="badge bg-success">Yes</span>
+    {% else %}
+      <span class="badge bg-secondary">No</span>
+    {% endif %}
+  </td>
+  <td>
+    {% if destination.is_active %}
+      <span class="badge bg-success">Active</span>
+    {% else %}
+      <span class="badge bg-danger">Inactive</span>
+    {% endif %}
+  </td>
+  <td>{{ destination.created_at|date:"Y-m-d" }}</td>
+  <td class="d-flex gap-2">
+    <button
+            class="btn btn-sm text-primary ms-1 p-0 border-0"
+            hx-get="{% url 'admin_crm:destination_edit' destination.id %}"
+            hx-target="#edit-destination-modal-body"
+            hx-trigger="click"
+            title="Edit destination">
+            <i class="bi bi-pencil fs-6"></i>
+      </button>
+      <button
+            class="btn btn-sm text-danger ms-1 p-0 border-0"
+            hx-post="{% url 'admin_crm:destination_delete' destination.id %}"
+            hx-trigger="click"
+            hx-target="#destination-block"
+            hx-swap="innerHTML"
+            hx-confirm="Are you sure you want to delete this destination?"
+            title="Delete destination">
+            <i class="bi bi-trash fs-6"></i>
+      </button>
+  </td>
+</tr>

@@ -1,0 +1,66 @@
+<div class="table-responsive">
+  <table class="table table-bordered text-center table-hover align-middle">
+    <thead class="text-white bg-primary rounded-top">
+    <tr>
+      <th>#</th>
+      <th>Name</th>
+      <th>Country</th>
+      <th>Popular</th>
+      <th>Active</th>
+      <th>Created</th>
+      <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody id="destination-table-body" data-start-index="{{ start_index }}">
+      {% include "apps/admin_crm/includes/destination_table_body.html" with destinations=destinations start_index=start_index %}
+    </tbody>
+  </table>
+</div>
+
+<nav class="mt-3">
+  {% if page_obj.has_other_pages %}
+    <ul class="pagination justify-content-center">
+
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link"
+             hx-get="{% url 'admin_crm:destination_block' %}?page={{ page_obj.previous_page_number }}"
+             hx-target="#destination-block"
+             hx-swap="innerHTML"
+             style="cursor: pointer">
+            Previous
+          </a>
+        </li>
+      {% else %}
+          <li class="page-item disabled"><span class="page-link">Previous</span></li>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+          <a class="page-link"
+             hx-get="{% url 'admin_crm:destination_block' %}?page={{ num }}"
+             hx-target="#destination-block"
+             hx-swap="innerHTML"
+             style="cursor: pointer">
+            {{ num }}
+          </a>
+        </li>
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link"
+             hx-get="{% url 'admin_crm:destination_block' %}?page={{ page_obj.next_page_number }}"
+             hx-target="#destination-block"
+             hx-swap="innerHTML"
+             style="cursor: pointer">
+            Next
+          </a>
+        </li>
+      {% else %}
+          <li class="page-item disabled"><span class="page-link">Next</span></li>
+      {% endif %}
+
+    </ul>
+  {% endif %}
+</nav>
