@@ -398,7 +398,7 @@ def destination_edit_view(request, destination_id: int):
     destination = get_object_or_404(Destination, pk=destination_id)
 
     if request.method == "POST":
-        form = DestinationEditForm(request.POST, instance=destination)
+        form = DestinationEditForm(request.POST, request.FILES, instance=destination)
         if form.is_valid():
             form.save()
 
@@ -464,3 +464,14 @@ def toggle_destination_field_view(request, destination_id: int, field: str):
     )
 
     return HttpResponse(html)
+
+
+@admin_required
+def destination_detail_view(request, destination_id: int):
+    destination = get_object_or_404(Destination, pk=destination_id)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/destination_detail_modal.html",
+        context={"destination": destination},
+    )
