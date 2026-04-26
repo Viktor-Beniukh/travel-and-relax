@@ -1,0 +1,23 @@
+<td class="destination-popular-cell"
+    hx-post="{% url 'admin_crm:destination_toggle' destination.id 'is_popular' %}"
+    hx-target="#destination-popular-{{ destination.id }}"
+    hx-swap="outerHTML"
+    hx-trigger="click"
+    id="destination-popular-{{ destination.id }}"
+    style="cursor:pointer;">
+  {% if destination.is_popular %}
+    <span class="badge bg-success">Yes</span>
+  {% else %}
+    <span class="badge bg-secondary">No</span>
+  {% endif %}
+</td>
+
+<script>
+  document.body.addEventListener('htmx:afterSwap', function(event) {
+    const el = event.target.closest('.destination-popular-cell');
+    if (el) {
+      el.classList.add('htmx-updated');
+      setTimeout(() => el.classList.remove('htmx-updated'), 2000);
+    }
+  });
+</script>

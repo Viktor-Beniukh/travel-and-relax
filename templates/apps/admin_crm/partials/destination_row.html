@@ -2,20 +2,11 @@
   <td class="row-index"></td>
   <td>{{ destination.name }}</td>
   <td>{{ destination.country.name }}</td>
-  <td>
-    {% if destination.is_popular %}
-      <span class="badge bg-success">Yes</span>
-    {% else %}
-      <span class="badge bg-secondary">No</span>
-    {% endif %}
-  </td>
-  <td>
-    {% if destination.is_active %}
-      <span class="badge bg-success">Active</span>
-    {% else %}
-      <span class="badge bg-danger">Inactive</span>
-    {% endif %}
-  </td>
+
+  {% include "apps/admin_crm/partials/destination_popular_cell.html" %}
+
+  {% include "apps/admin_crm/partials/destination_active_cell.html" %}
+
   <td>{{ destination.created_at|date:"Y-m-d" }}</td>
   <td class="d-flex gap-2">
     <button

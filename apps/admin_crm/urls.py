@@ -105,4 +105,9 @@ urlpatterns = [
         views.destination_delete_view,
         name="destination_delete"
     ),
+    path(
+        "destinations/<int:destination_id>/toggle/<str:field>/",
+        views.toggle_destination_field_view,
+        name="destination_toggle",
+    ),
 ]

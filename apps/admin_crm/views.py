@@ -439,3 +439,28 @@ def destination_delete_view(request, destination_id: int):
             template_name="apps/admin_crm/includes/destination_block.html",
             context=context
         )
+
+
+@admin_required
+def toggle_destination_field_view(request, destination_id: int, field: str):
+    allowed_fields = {
+        "is_popular": "apps/admin_crm/partials/destination_popular_cell.html",
+        "is_active": "apps/admin_crm/partials/destination_active_cell.html",
+    }
+
+    if field not in allowed_fields:
+        return HttpResponse(status=400)
+
+    destination = get_object_or_404(Destination, pk=destination_id)
+
+    current_value = getattr(destination, field)
+    setattr(destination, field, not current_value)
+    destination.save(update_fields=[field])
+
+    html = render_to_string(
+        template_name=allowed_fields[field],
+        context={"destination": destination},
+        request=request,
+    )
+
+    return HttpResponse(html)

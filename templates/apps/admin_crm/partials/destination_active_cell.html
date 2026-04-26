@@ -1,0 +1,23 @@
+<td class="destination-active-cell"
+    hx-post="{% url 'admin_crm:destination_toggle' destination.id 'is_active' %}"
+    hx-target="#destination-active-{{ destination.id }}"
+    hx-swap="outerHTML"
+    hx-trigger="click"
+    id="destination-active-{{ destination.id }}"
+    style="cursor:pointer;">
+  {% if destination.is_active %}
+    <span class="badge bg-success">Active</span>
+  {% else %}
+    <span class="badge bg-danger">Inactive</span>
+  {% endif %}
+</td>
+
+<script>
+  document.body.addEventListener('htmx:afterSwap', function(event) {
+    const el = event.target.closest('.destination-active-cell');
+    if (el) {
+      el.classList.add('htmx-updated');
+      setTimeout(() => el.classList.remove('htmx-updated'), 2000);
+    }
+  });
+</script>
