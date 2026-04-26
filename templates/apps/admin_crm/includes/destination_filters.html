@@ -1,0 +1,59 @@
+<form
+  hx-get="{% url 'admin_crm:destination_block' %}"
+  hx-target="#destination-block"
+  hx-swap="innerHTML"
+  hx-trigger="submit, keyup changed delay:400ms from:input, change from:select"
+  class="row g-2 mb-3">
+
+  <div class="col-md-4">
+    <div class="input-group">
+      <span class="input-group-text">
+        <i class="bi bi-search"></i>
+      </span>
+
+      <input type="text"
+           name="search"
+           class="form-control"
+           value="{{ request.GET.search }}"
+           placeholder="Search...">
+    </div>
+
+  </div>
+
+  <div class="col-md-2">
+    <select name="is_active" class="form-select">
+      <option value="">All</option>
+      <option value="true" {% if request.GET.is_active == "true" %}selected{% endif %}>Active</option>
+      <option value="false" {% if request.GET.is_active == "false" %}selected{% endif %}>Inactive</option>
+    </select>
+  </div>
+
+  <div class="col-md-2">
+    <select name="is_popular" class="form-select">
+      <option value="">All</option>
+      <option value="true" {% if request.GET.is_popular == "true" %}selected{% endif %}>Popular</option>
+      <option value="false" {% if request.GET.is_popular == "false" %}selected{% endif %}>Not Popular</option>
+    </select>
+  </div>
+
+  <div class="col-md-2">
+    <select name="sort" class="form-select">
+      <option value="" {% if not request.GET.sort %}selected{% endif %}>Default</option>
+      <option value="name_asc" {% if request.GET.sort == "name_asc" %}selected{% endif %}>Name ↑</option>
+      <option value="name_desc" {% if request.GET.sort == "name_desc" %}selected{% endif %}>Name ↓</option>
+      <option value="created_desc" {% if request.GET.sort == "created_desc" %}selected{% endif %}>Newest</option>
+      <option value="created_asc" {% if request.GET.sort == "created_asc" %}selected{% endif %}>Oldest</option>
+    </select>
+  </div>
+
+  <div class="col-md-2">
+  <!-- Clear button -->
+  <button type="button"
+          hx-get="{% url 'admin_crm:destination_block' %}"
+          hx-target="#destination-block"
+          class="btn btn-outline-danger rounded-pill">
+    <i class="fas fa-redo-alt me-1"></i> Clear
+  </button>
+  </div>
+
+</form>

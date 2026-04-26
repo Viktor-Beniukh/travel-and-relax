@@ -347,13 +347,13 @@ def amenity_delete_view(request, amenity_id: int):
 
 @admin_required
 def destination_list_create_view(request):
-    destinations = Destination.objects.select_related("country").all()
+    context = get_destinations_page(request)
 
-    context = {
-        "title": "Travel & Relax - Destinations",
+    context.update({
         "form": DestinationForm(),
-        "destinations": destinations,
-    }
+        "title": "Travel & Relax - Destinations",
+    })
+
     return render_crm_with_htmx(
         request=request,
         template_name="apps/admin_crm/all_destinations.html",
