@@ -31,3 +31,13 @@ def render_amenity_form_response(request, form, amenity):
     )
     response["HX-Trigger"] = json.dumps({"openAmenityModal": True})
     return response
+
+
+def render_destination_form_response(request, form, destination):
+    response = render(
+        request=request,
+        template_name="apps/admin_crm/partials/edit_destination_form.html",
+        context={"form": form, "destination": destination},
+    )
+    response["HX-Trigger"] = json.dumps({"openDestinationModal": True})
+    return response
