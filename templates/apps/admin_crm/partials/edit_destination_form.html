@@ -1,7 +1,8 @@
 <form method="post" id="edit-destination-form"
       hx-post="{% url 'admin_crm:destination_edit'  destination.id %}"
       hx-target="#destination-row-{{ destination.id }}"
-      hx-swap="outerHTML">
+      hx-swap="outerHTML"
+      enctype="multipart/form-data">
   {% csrf_token %}
   <h6 class="text-center mb-3"><b>Destination:</b> "{{ destination.name }}"</h6>
   {{ form.as_p }}
