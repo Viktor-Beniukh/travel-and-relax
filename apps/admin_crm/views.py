@@ -347,7 +347,7 @@ def amenity_delete_view(request, amenity_id: int):
 
 @admin_required
 def destination_list_create_view(request):
-    context = get_destinations_page(request)
+    context = get_destinations_page(request=request)
 
     context.update({
         "form": DestinationForm(),
