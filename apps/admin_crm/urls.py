@@ -96,6 +96,11 @@ urlpatterns = [
         name="destination_create"
     ),
     path(
+        "destinations/<int:destination_id>/",
+        views.destination_detail_view,
+        name="destination_detail"
+    ),
+    path(
         "destinations/edit/<int:destination_id>/",
         views.destination_edit_view,
         name="destination_edit"

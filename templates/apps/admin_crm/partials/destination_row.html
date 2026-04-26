@@ -1,6 +1,16 @@
 <tr id="destination-row-{{ destination.id }}">
   <td class="row-index"></td>
-  <td>{{ destination.name }}</td>
+  <td>
+    <a href="#"
+       class="text-decoration-none"
+       hx-get="{% url 'admin_crm:destination_detail' destination.id %}"
+       hx-target="#destination-modal-body"
+       hx-trigger="click"
+       data-bs-toggle="modal"
+       data-bs-target="#destinationDetailModal">
+      {{ destination.name }}
+    </a>
+  </td>
   <td>{{ destination.country.name }}</td>
 
   {% include "apps/admin_crm/partials/destination_popular_cell.html" %}

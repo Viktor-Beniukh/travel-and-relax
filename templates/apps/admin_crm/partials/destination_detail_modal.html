@@ -1,0 +1,33 @@
+<div class="card border-0">
+  <div class="row g-3 align-items-start">
+
+    <!-- IMAGE -->
+    <div class="col-md-5">
+      {% if destination.image %}
+        <img src="{{ destination.image.url }}"
+             class="img-fluid rounded shadow-sm w-100 destination-img"
+             style="max-height: 250px; object-fit: cover;"
+             alt="{{ destination.name }}">
+      {% else %}
+        <div class="bg-light rounded w-100 d-flex align-items-center justify-content-center"
+             style="height: 250px;">
+          <span class="text-muted small">No image</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- CONTENT -->
+    <div class="col-md-7">
+      <h5 class="fw-bold mb-2">{{ destination.name }}</h5>
+
+      <p class="text-muted mb-2">
+        {{ destination.country.name }}
+      </p>
+
+      <div class="border-top pt-2">
+        {{ destination.description|default:"No description" }}
+      </div>
+    </div>
+
+  </div>
+</div>

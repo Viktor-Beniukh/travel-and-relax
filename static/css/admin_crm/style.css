@@ -240,3 +240,10 @@ form input:focus {
   box-shadow: none;
   border-color: #86b7fe;
 }
+
+.destination-img {
+  transition: transform .3s;
+}
+.destination-img:hover {
+  transform: scale(1.03);
+}
