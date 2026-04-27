@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 
-from apps.destinations.models import Country, Amenity, Destination
+from apps.destinations.models import Country, Amenity, Destination, Hotel
 
 User = get_user_model()
 
@@ -145,3 +145,110 @@ class DestinationEditForm(forms.ModelForm):
                 }
             ),
         }
+
+
+class HotelCreateForm(forms.ModelForm):
+    amenities = forms.ModelMultipleChoiceField(
+        queryset=Amenity.objects.all(),
+        widget=forms.CheckboxSelectMultiple(),
+        initial=False,
+        required=False,
+    )
+
+    class Meta:
+        model = Hotel
+        fields = [
+            "name",
+            "address",
+            "destination",
+            "description",
+            "amenities"
+        ]
+
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Hotel Name...",
+                    "required": True
+                }
+            ),
+            "address": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Hotel Address...",
+                    "required": True
+                }
+            ),
+            "destination": forms.Select(
+                attrs={
+                    "class": "form-select rounded-3",
+                    "required": True,
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter description...",
+                    "rows": 4
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["amenities"].label_from_instance = lambda obj: obj.name
+
+
+class HotelEditForm(forms.ModelForm):
+    amenities = forms.ModelMultipleChoiceField(
+        queryset=Amenity.objects.all(),
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+
+    class Meta:
+        model = Hotel
+        fields = [
+            "name",
+            "address",
+            "stars",
+            "description",
+            "amenities"
+        ]
+
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Hotel Name...",
+                    "required": True
+                }
+            ),
+            "address": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Hotel Address...",
+                    "required": True
+                }
+            ),
+            "stars": forms.NumberInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "min": 1,
+                    "max": 5,
+                    "placeholder": "Enter Hotel Star...",
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter description...",
+                    "rows": 4
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["amenities"].label_from_instance = lambda obj: obj.name
