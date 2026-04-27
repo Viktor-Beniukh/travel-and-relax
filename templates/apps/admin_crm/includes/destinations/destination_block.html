@@ -1,4 +1,4 @@
-{% include "apps/admin_crm/includes/destination_filters.html" %}
+{% include "apps/admin_crm/includes/destinations/destination_filters.html" %}
 
 <div class="table-responsive">
   <table class="table table-bordered text-center table-hover align-middle">
@@ -14,9 +14,9 @@
     </tr>
     </thead>
     <tbody id="destination-table-body" data-start-index="{{ start_index }}">
-      {% include "apps/admin_crm/includes/destination_table_body.html" with destinations=destinations start_index=start_index %}
+      {% include "apps/admin_crm/includes/destinations/destination_table_body.html" with destinations=destinations start_index=start_index %}
     </tbody>
   </table>
 </div>
 
-{% include "apps/admin_crm/includes/destination_pagination.html" %}
+{% include "apps/admin_crm/includes/destinations/destination_pagination.html" %}

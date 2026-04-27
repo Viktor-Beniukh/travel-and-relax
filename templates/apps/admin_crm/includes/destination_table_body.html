@@ -1,7 +1,0 @@
-{% for destination in destinations %}
-  {% include "apps/admin_crm/partials/destination_row.html" with destination=destination index=start_index|add:forloop.counter0 %}
-{% empty %}
-  <tr>
-    <td colspan="7">No destinations yet</td>
-  </tr>
-{% endfor %}

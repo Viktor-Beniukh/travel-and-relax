@@ -26,6 +26,7 @@ from apps.admin_crm.services.render_form_helper import (
     render_destination_form_response
 )
 from apps.admin_crm.services.reviews_context import get_reviews_context
+from apps.admin_crm.services.search_helper import get_search_query
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
 from apps.destinations.models import Country, Amenity, Destination, Hotel
 from apps.main.models import Review
@@ -41,7 +42,7 @@ def admin_dashboard_view(request):
 
     return render_crm_with_htmx(
         request=request,
-        template_name="apps/admin_crm/dashboard.html",
+        template_name="apps/admin_crm/pages/dashboard.html",
         context=context
     )
 
@@ -63,7 +64,7 @@ def all_users_view(request):
 
     return render_crm_with_htmx(
         request=request,
-        template_name="apps/admin_crm/all_users.html",
+        template_name="apps/admin_crm/pages/all_users.html",
         context=context
     )
 
@@ -79,7 +80,7 @@ def edit_user_role_view(request, person_id):
 
             response = render(
                 request=request,
-                template_name="apps/admin_crm/partials/person_role_td.html",
+                template_name="apps/admin_crm/partials/users/person_role_td.html",
                 context={"person": person},
             )
 
@@ -110,7 +111,7 @@ def all_subscribers_view(request):
 
     return render_crm_with_htmx(
         request=request,
-        template_name="apps/admin_crm/all_subscribers.html",
+        template_name="apps/admin_crm/pages/all_subscribers.html",
         context=context
     )
 
@@ -121,7 +122,7 @@ def all_subscribers_view_partial(request):
 
     return render_crm_with_htmx(
         request=request,
-        template_name="apps/admin_crm/includes/subscriber_block.html",
+        template_name="apps/admin_crm/includes/subscribers/subscriber_block.html",
         context=context
     )
 
@@ -133,7 +134,7 @@ def all_reviews_view(request):
 
     return render_crm_with_htmx(
         request=request,
-        template_name="apps/admin_crm/all_reviews.html",
+        template_name="apps/admin_crm/pages/all_reviews.html",
         context=context
     )
 
@@ -144,7 +145,7 @@ def all_reviews_view_partial(request):
 
     return render_crm_with_htmx(
         request=request,
-        template_name="apps/admin_crm/includes/review_block.html",
+        template_name="apps/admin_crm/includes/reviews/review_block.html",
         context=context
     )
 
@@ -160,7 +161,7 @@ def mark_review_as_checked_view(request, review_id: int):
 
     html = render_to_string(
         request=request,
-        template_name="apps/admin_crm/partials/review_cell.html",
+        template_name="apps/admin_crm/partials/reviews/review_cell.html",
         context={"review": review},
     )
 
@@ -201,20 +202,20 @@ def crm_dictionary_view(request):
         if "country_search" in request.GET:
             return render(
                 request=request,
-                template_name="apps/admin_crm/partials/countries_table.html",
+                template_name="apps/admin_crm/partials/country/countries_table.html",
                 context=context
             )
 
         if "amenity_search" in request.GET:
             return render(
                 request=request,
-                template_name="apps/admin_crm/partials/amenities_table.html",
+                template_name="apps/admin_crm/partials/amenities/amenities_table.html",
                 context=context
             )
 
     return render_crm_with_htmx(
         request=request,
-        template_name="apps/admin_crm/crm_dictionary.html",
+        template_name="apps/admin_crm/pages/crm_dictionary.html",
         context=context
     )
 
@@ -229,13 +230,13 @@ def country_create_view(request):
         countries = Country.objects.all()
         return render(
             request=request,
-            template_name="apps/admin_crm/partials/countries_table.html",
+            template_name="apps/admin_crm/partials/country/countries_table.html",
             context={"countries": countries},
         )
 
     return render(
         request=request,
-        template_name="apps/admin_crm/partials/country_form.html",
+        template_name="apps/admin_crm/partials/country/country_form.html",
         context={"country_form": form},
         status=400
     )
@@ -252,8 +253,11 @@ def country_edit_view(request, country_id: int):
 
             response = render(
                 request=request,
-                template_name="apps/admin_crm/partials/country_row.html",
-                context={"country": country},
+                template_name="apps/admin_crm/partials/country/country_row.html",
+                context={
+                    "country": country,
+                    "country_query": get_search_query(request=request)
+                },
             )
 
             response["HX-Trigger"] = json.dumps({
@@ -293,13 +297,13 @@ def amenity_create_view(request):
         amenities = Amenity.objects.all()
         return render(
             request=request,
-            template_name="apps/admin_crm/partials/amenities_table.html",
+            template_name="apps/admin_crm/partials/amenities/amenities_table.html",
             context={"amenities": amenities},
         )
 
     return render(
         request=request,
-        template_name="apps/admin_crm/partials/amenity_form.html",
+        template_name="apps/admin_crm/partials/amenities/amenity_form.html",
         context={"amenity_form": form},
         status=400
     )
@@ -316,8 +320,11 @@ def amenity_edit_view(request, amenity_id: int):
 
             response = render(
                 request=request,
-                template_name="apps/admin_crm/partials/amenity_row.html",
-                context={"amenity": amenity},
+                template_name="apps/admin_crm/partials/amenities/amenity_row.html",
+                context={
+                    "amenity": amenity,
+                    "amenity_query": get_search_query(request=request)
+                },
             )
 
             response["HX-Trigger"] = json.dumps({
@@ -358,7 +365,7 @@ def destination_list_create_view(request):
 
     return render_crm_with_htmx(
         request=request,
-        template_name="apps/admin_crm/all_destinations.html",
+        template_name="apps/admin_crm/pages/all_destinations.html",
         context=context
     )
 
@@ -369,7 +376,7 @@ def destination_block_view(request):
 
     return render(
         request=request,
-        template_name="apps/admin_crm/includes/destination_block.html",
+        template_name="apps/admin_crm/includes/destinations/destination_block.html",
         context=context,
     )
 
@@ -389,7 +396,7 @@ def destination_create_view(request):
 
     return render(
         request=request,
-        template_name="apps/admin_crm/partials/destination_form.html",
+        template_name="apps/admin_crm/partials/destinations/destination_form.html",
         context={"form": form},
         status=400
     )
@@ -406,7 +413,7 @@ def destination_edit_view(request, destination_id: int):
 
             response = render(
                 request=request,
-                template_name="apps/admin_crm/partials/destination_row.html",
+                template_name="apps/admin_crm/partials/destinations/destination_row.html",
                 context={"destination": destination},
             )
 
@@ -438,7 +445,7 @@ def destination_delete_view(request, destination_id: int):
 
         return render(
             request=request,
-            template_name="apps/admin_crm/includes/destination_block.html",
+            template_name="apps/admin_crm/includes/destinations/destination_block.html",
             context=context
         )
 
@@ -446,8 +453,8 @@ def destination_delete_view(request, destination_id: int):
 @admin_required
 def toggle_destination_field_view(request, destination_id: int, field: str):
     allowed_fields = {
-        "is_popular": "apps/admin_crm/partials/destination_popular_cell.html",
-        "is_active": "apps/admin_crm/partials/destination_active_cell.html",
+        "is_popular": "apps/admin_crm/partials/destinations/destination_popular_cell.html",
+        "is_active": "apps/admin_crm/partials/destinations/destination_active_cell.html",
     }
 
     if field not in allowed_fields:
@@ -474,7 +481,7 @@ def destination_detail_view(request, destination_id: int):
 
     return render(
         request=request,
-        template_name="apps/admin_crm/partials/destination_detail_modal.html",
+        template_name="apps/admin_crm/partials/destinations/destination_detail_modal.html",
         context={"destination": destination},
     )
 
@@ -490,7 +497,7 @@ def hotel_list_view(request):
 
     return render_crm_with_htmx(
         request=request,
-        template_name="apps/admin_crm/all_hotels.html",
+        template_name="apps/admin_crm/pages/all_hotels.html",
         context=context
     )
 
@@ -501,7 +508,7 @@ def hotel_block_view(request):
 
     return render(
         request=request,
-        template_name="apps/admin_crm/includes/hotel_block.html",
+        template_name="apps/admin_crm/includes/hotels/hotel_block.html",
         context=context,
     )
 
@@ -521,7 +528,7 @@ def hotel_create_view(request):
 
     return render(
         request=request,
-        template_name="apps/admin_crm/partials/hotel_create_form.html",
+        template_name="apps/admin_crm/partials/hotels/hotel_create_form.html",
         context={"form": form},
         status=400
     )

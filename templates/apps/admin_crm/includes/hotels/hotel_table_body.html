@@ -1,0 +1,7 @@
+{% for hotel in hotels %}
+  {% include "apps/admin_crm/partials/hotels/hotel_row.html" with hotel=hotel index=start_index|add:forloop.counter0 %}
+{% empty %}
+  <tr>
+    <td colspan="8">No hotels yet</td>
+  </tr>
+{% endfor %}

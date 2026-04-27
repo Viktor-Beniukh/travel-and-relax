@@ -1,0 +1,7 @@
+{% for review in reviews %}
+  {% include "apps/admin_crm/partials/reviews/review_row.html" with review=review index=start_index|add:forloop.counter0 %}
+{% empty %}
+  <tr>
+    <td colspan="6">No reviews found</td>
+  </tr>
+{% endfor %}

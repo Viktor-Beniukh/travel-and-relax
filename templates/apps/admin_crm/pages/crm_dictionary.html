@@ -1,3 +1,5 @@
+{% load highlight %}
+
 <title>{{ title }}</title>
 
 <div class="container">
@@ -50,7 +52,7 @@
 
         <div class="card-body">
           <div id="country-form-wrapper">
-            {% include "apps/admin_crm/partials/country_form.html" %}
+            {% include "apps/admin_crm/partials/country/country_form.html" %}
           </div>
 
           <table class="table table-sm table-hover">
@@ -62,7 +64,7 @@
               </tr>
             </thead>
             <tbody id="countries-table">
-              {% include "apps/admin_crm/partials/countries_table.html" %}
+              {% include "apps/admin_crm/partials/country/countries_table.html" %}
             </tbody>
           </table>
         </div>
@@ -113,7 +115,7 @@
         <div class="card-body">
 
           <div id="amenity-form-wrapper">
-            {% include "apps/admin_crm/partials/amenity_form.html" %}
+            {% include "apps/admin_crm/partials/amenities/amenity_form.html" %}
           </div>
 
           <table class="table table-sm table-hover">
@@ -125,7 +127,7 @@
               </tr>
             </thead>
             <tbody id="amenities-table">
-              {% include "apps/admin_crm/partials/amenities_table.html" %}
+              {% include "apps/admin_crm/partials/amenities/amenities_table.html" %}
             </tbody>
           </table>
         </div>
@@ -136,5 +138,5 @@
 
 </div>
 
-{% include "apps/admin_crm/includes/edit_country_modal.html" %}
-{% include "apps/admin_crm/includes/edit_amenity_modal.html" %}
+{% include "apps/admin_crm/includes/country/edit_country_modal.html" %}
+{% include "apps/admin_crm/includes/amenities/edit_amenity_modal.html" %}
