@@ -115,4 +115,19 @@ urlpatterns = [
         views.toggle_destination_field_view,
         name="destination_toggle",
     ),
+    path(
+        "hotels/",
+        views.hotel_list_view,
+        name="hotel_list",
+    ),
+    path(
+        "hotels/block/",
+        views.hotel_block_view,
+        name="hotel_block",
+    ),
+    path(
+        "hotels/create/",
+        views.hotel_create_view,
+        name="hotel_create",
+    ),
 ]

@@ -13,9 +13,11 @@ from apps.admin_crm.forms import (
     CountryForm,
     AmenityForm,
     DestinationForm,
-    DestinationEditForm
+    DestinationEditForm,
+    HotelCreateForm
 )
 from apps.admin_crm.services.destinations_helper import get_destinations_page
+from apps.admin_crm.services.hotels_helper import get_hotels_context
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
 from apps.admin_crm.services.render_form_helper import (
     render_role_form_response,
@@ -25,7 +27,7 @@ from apps.admin_crm.services.render_form_helper import (
 )
 from apps.admin_crm.services.reviews_context import get_reviews_context
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
-from apps.destinations.models import Country, Amenity, Destination
+from apps.destinations.models import Country, Amenity, Destination, Hotel
 from apps.main.models import Review
 
 User = get_user_model()
@@ -474,4 +476,52 @@ def destination_detail_view(request, destination_id: int):
         request=request,
         template_name="apps/admin_crm/partials/destination_detail_modal.html",
         context={"destination": destination},
+    )
+
+
+@admin_required
+def hotel_list_view(request):
+    context = get_hotels_context(request=request)
+
+    context.update({
+        "form": HotelCreateForm(),
+        "title": "Travel & Relax - Hotels",
+    })
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/all_hotels.html",
+        context=context
+    )
+
+
+@admin_required
+def hotel_block_view(request):
+    context = get_hotels_context(request=request)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/hotel_block.html",
+        context=context,
+    )
+
+
+@admin_required
+def hotel_create_view(request):
+    form = HotelCreateForm(request.POST or None)
+
+    if form.is_valid():
+        form.save()
+
+        response = HttpResponse("")
+        response["HX-Trigger"] = json.dumps({
+            "hotelCreated": True
+        })
+        return response
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/hotel_create_form.html",
+        context={"form": form},
+        status=400
     )

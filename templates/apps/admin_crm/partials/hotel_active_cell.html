@@ -1,0 +1,23 @@
+<td class="hotel-active-cell"
+    hx-post=""
+    hx-target="#hotel-active-{{ hotel.id }}"
+    hx-swap="outerHTML"
+    hx-trigger="click"
+    id="hotel-active-{{ hotel.id }}"
+    style="cursor:pointer;">
+  {% if hotel.is_active %}
+    <span class="badge bg-success">Active</span>
+  {% else %}
+    <span class="badge bg-danger">Inactive</span>
+  {% endif %}
+</td>
+
+<script>
+  document.body.addEventListener('htmx:afterSwap', function(event) {
+    const el = event.target.closest('.hotel-active-cell');
+    if (el) {
+      el.classList.add('htmx-updated');
+      setTimeout(() => el.classList.remove('htmx-updated'), 2000);
+    }
+  });
+</script>

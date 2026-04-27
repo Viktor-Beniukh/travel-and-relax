@@ -1,0 +1,31 @@
+<tr id="hotel-row-{{ hotel.id }}">
+  <td class="row-index"></td>
+  <td>{{ hotel.name }}</td>
+  <td>{{ hotel.address }}</td>
+  <td>{{ hotel.destination }}</td>
+  <td>{{ hotel.stars }}</td>
+
+  {% include "apps/admin_crm/partials/hotel_active_cell.html" %}
+
+  <td>{{ hotel.created_at|date:"Y-m-d" }}</td>
+  <td class="d-flex gap-2">
+    <button
+            class="btn btn-sm text-primary ms-1 p-0 border-0"
+            hx-get=""
+            hx-target=""
+            hx-trigger="click"
+            title="Edit hotel">
+            <i class="bi bi-pencil fs-6"></i>
+      </button>
+      <button
+            class="btn btn-sm text-danger ms-1 p-0 border-0"
+            hx-post=""
+            hx-trigger="click"
+            hx-target="#hotel-block"
+            hx-swap="innerHTML"
+            hx-confirm="Are you sure you want to delete this hotel?"
+            title="Delete hotel">
+            <i class="bi bi-trash fs-6"></i>
+      </button>
+  </td>
+</tr>
