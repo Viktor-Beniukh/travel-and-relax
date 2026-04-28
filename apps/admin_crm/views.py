@@ -654,3 +654,27 @@ def hotel_image_delete_view(request, image_id: int):
         template_name="apps/admin_crm/partials/hotels/hotel_images_block.html",
         context={"hotel": hotel}
     )
+
+
+@admin_required
+def toggle_hotel_field_view(request, hotel_id: int, field: str):
+    allowed_fields = {
+        "is_active": "apps/admin_crm/partials/hotels/hotel_active_cell.html",
+    }
+
+    if field not in allowed_fields:
+        return HttpResponse(status=400)
+
+    hotel = get_object_or_404(Hotel, pk=hotel_id)
+
+    current_value = getattr(hotel, field)
+    setattr(hotel, field, not current_value)
+    hotel.save(update_fields=[field])
+
+    html = render_to_string(
+        template_name=allowed_fields[field],
+        context={"hotel": hotel},
+        request=request,
+    )
+
+    return HttpResponse(html)

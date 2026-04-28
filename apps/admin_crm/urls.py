@@ -151,6 +151,11 @@ urlpatterns = [
         name="hotel_image_upload"
     ),
     path(
+        "hotels/<int:hotel_id>/toggle/<str:field>/",
+        views.toggle_hotel_field_view,
+        name="hotel_toggle",
+    ),
+    path(
         "hotels/images/<int:image_id>/delete/",
         views.hotel_image_delete_view,
         name="hotel_image_delete"

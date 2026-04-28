@@ -1,5 +1,5 @@
 <td class="hotel-active-cell"
-    hx-post=""
+    hx-post="{% url 'admin_crm:hotel_toggle' hotel.id 'is_active' %}"
     hx-target="#hotel-active-{{ hotel.id }}"
     hx-swap="outerHTML"
     hx-trigger="click"
