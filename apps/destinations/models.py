@@ -267,11 +267,14 @@ class RoomImage(models.Model):
         ]
 
     def __str__(self):
-        return f"Image for Room '{self.room.name}'"
+        return f"RoomImage #{self.id}"
 
     def clean(self):
+        if not self.room_id:
+            return
+
         if self.is_main:
-            qs = RoomImage.objects.filter(room=self.room, is_main=True)
+            qs = RoomImage.objects.filter(room_id=self.room_id, is_main=True)
             if self.pk:
                 qs = qs.exclude(pk=self.pk)
 
