@@ -39,3 +39,12 @@ def get_hotels_context(request):
         **get_hotels_page(request=request),
         "destinations": get_destinations(),
     }
+
+
+def get_hotel_with_related(hotel_id):
+    return (
+        Hotel.objects
+        .select_related("destination", "destination__country")
+        .prefetch_related("images", "amenities")
+        .get(id=hotel_id)
+    )
