@@ -1,7 +1,13 @@
 from django import forms
 from django.contrib.auth import get_user_model
 
-from apps.destinations.models import Country, Amenity, Destination, Hotel
+from apps.destinations.models import (
+    Country,
+    Amenity,
+    Destination,
+    Hotel,
+    HotelImage
+)
 
 User = get_user_model()
 
@@ -252,3 +258,28 @@ class HotelEditForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["amenities"].label_from_instance = lambda obj: obj.name
+
+
+class HotelImageForm(forms.ModelForm):
+    image = forms.ImageField(
+        required=False,
+        widget=forms.ClearableFileInput(
+            attrs={
+                "class": "form-control rounded-3",
+                "style": "cursor: pointer"
+            }
+        )
+    )
+
+    class Meta:
+        model = HotelImage
+        fields = ["image", "is_main", "order"]
+
+        widgets = {
+            "order": forms.NumberInput(
+                attrs={
+                    "class": "rounded-2 p-1",
+                    "min": 0,
+                }
+            )
+        }
