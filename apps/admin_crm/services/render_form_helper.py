@@ -61,3 +61,13 @@ def render_hotel_form_response(request, form, hotel):
     )
 
     return response
+
+
+def render_room_form_response(request, form, room):
+    response = render(
+        request=request,
+        template_name="apps/admin_crm/partials/rooms/room_edit_form.html",
+        context={"room_form": form, "room": room},
+    )
+
+    return response
