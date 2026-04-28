@@ -15,9 +15,7 @@ def get_rooms_page(request):
         model=Room,
         select_related=(
             "hotel",
-            "hotel__destination",
-            "hotel__destination__name",
-            "hotel__destination__country"
+            "hotel__destination"
         ),
         search_fields=(
             "name",
@@ -26,7 +24,7 @@ def get_rooms_page(request):
             "hotel__destination__country__name",
         ),
         filters_config={
-            "is_active": {"field": "is_active", "type": "bool"},
+            "is_available": {"field": "is_available", "type": "bool"},
             "hotel": {"field": "hotel_id", "type": "int"},
         },
         sort_map={
