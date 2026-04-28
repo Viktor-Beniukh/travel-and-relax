@@ -189,6 +189,16 @@ class Room(models.Model):
 
         super().save(*args, **kwargs)
 
+    @property
+    def has_unread_notes(self):
+        return (
+                self.last_note_update and
+                (
+                        not self.last_note_read or
+                        self.last_note_update > self.last_note_read
+                )
+        )
+
 
 class HotelImage(models.Model):
     hotel = models.ForeignKey(
