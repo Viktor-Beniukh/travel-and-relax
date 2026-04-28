@@ -6,7 +6,9 @@ from apps.destinations.models import (
     Amenity,
     Destination,
     Hotel,
-    HotelImage
+    HotelImage,
+    Room,
+    RoomImage
 )
 
 User = get_user_model()
@@ -273,6 +275,135 @@ class HotelImageForm(forms.ModelForm):
 
     class Meta:
         model = HotelImage
+        fields = ["image", "is_main", "order"]
+
+        widgets = {
+            "order": forms.NumberInput(
+                attrs={
+                    "class": "rounded-2 p-1",
+                    "min": 0,
+                }
+            )
+        }
+
+
+class RoomCreateForm(forms.ModelForm):
+    price_per_night = forms.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        widget=forms.NumberInput(attrs={
+            "class": "form-control",
+            "placeholder": "Enter room price...",
+            "min": 0,
+            "step": 0.01,
+            "required": True,
+        })
+    )
+
+    amenities = forms.ModelMultipleChoiceField(
+        queryset=Amenity.objects.all(),
+        widget=forms.CheckboxSelectMultiple(),
+        initial=False,
+        required=False,
+    )
+
+    class Meta:
+        model = Room
+        fields = [
+            "name",
+            "capacity",
+            "price_per_night",
+            "hotel",
+            "description",
+            "amenities"
+        ]
+
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Room Name...",
+                    "required": True
+                }
+            ),
+            "capacity": forms.NumberInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "min": 1,
+                    "placeholder": "Enter Room capacity...",
+                }
+            ),
+            "hotel": forms.Select(
+                attrs={
+                    "class": "form-select rounded-3",
+                    "required": True,
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter description...",
+                    "rows": 4
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["amenities"].label_from_instance = lambda obj: obj.name
+
+
+class RoomEditForm(forms.ModelForm):
+    amenities = forms.ModelMultipleChoiceField(
+        queryset=Amenity.objects.all(),
+        widget=forms.CheckboxSelectMultiple(),
+        initial=False,
+        required=False,
+    )
+
+    class Meta:
+        model = Room
+        fields = [
+            "name",
+            "description",
+            "amenities"
+        ]
+
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Room Name...",
+                    "required": True
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter description...",
+                    "rows": 4
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["amenities"].label_from_instance = lambda obj: obj.name
+
+
+class RoomImageForm(forms.ModelForm):
+    image = forms.ImageField(
+        required=False,
+        widget=forms.ClearableFileInput(
+            attrs={
+                "class": "form-control rounded-3",
+                "style": "cursor: pointer"
+            }
+        )
+    )
+
+    class Meta:
+        model = RoomImage
         fields = ["image", "is_main", "order"]
 
         widgets = {
