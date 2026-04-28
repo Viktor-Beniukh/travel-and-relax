@@ -1,0 +1,23 @@
+{% include "apps/admin_crm/includes/rooms/room_filters.html" %}
+
+<div class="table-responsive">
+  <table class="table table-bordered text-center table-hover align-middle">
+    <thead class="text-white bg-primary rounded-top">
+    <tr>
+      <th>#</th>
+      <th>Name</th>
+      <th>Capacity</th>
+      <th>Price</th>
+      <th>Hotel</th>
+      <th>Available</th>
+      <th>Created</th>
+      <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody id="room-table-body">
+      {% include "apps/admin_crm/includes/rooms/room_table_body.html" with rooms=rooms %}
+    </tbody>
+  </table>
+</div>
+
+{% include "apps/admin_crm/includes/rooms/room_pagination.html" %}

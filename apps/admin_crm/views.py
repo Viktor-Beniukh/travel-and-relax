@@ -17,7 +17,10 @@ from apps.admin_crm.forms import (
     DestinationEditForm,
     HotelCreateForm,
     HotelEditForm,
-    HotelImageForm
+    HotelImageForm,
+    RoomCreateForm,
+    RoomEditForm,
+    RoomImageForm
 )
 from apps.admin_crm.services.destinations_helper import get_destinations_page
 from apps.admin_crm.services.hotels_helper import get_hotels_context, get_hotel_with_related
@@ -26,12 +29,14 @@ from apps.admin_crm.services.render_form_helper import (
     render_role_form_response,
     render_country_form_response,
     render_amenity_form_response,
-    render_destination_form_response, render_hotel_form_response
+    render_destination_form_response,
+    render_hotel_form_response, render_room_form_response
 )
 from apps.admin_crm.services.reviews_context import get_reviews_context
+from apps.admin_crm.services.rooms_helper import get_rooms_context, get_room_with_related
 from apps.admin_crm.services.search_helper import get_search_query
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
-from apps.destinations.models import Country, Amenity, Destination, Hotel, HotelImage
+from apps.destinations.models import Country, Amenity, Destination, Hotel, HotelImage, Room, RoomImage
 from apps.main.models import Review
 
 User = get_user_model()
@@ -674,6 +679,197 @@ def toggle_hotel_field_view(request, hotel_id: int, field: str):
     html = render_to_string(
         template_name=allowed_fields[field],
         context={"hotel": hotel},
+        request=request,
+    )
+
+    return HttpResponse(html)
+
+
+@admin_required
+def room_list_view(request):
+    context = get_rooms_context(request=request)
+
+    context.update({
+        "form": RoomCreateForm(),
+        "title": "Travel & Relax - Rooms",
+    })
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/all_rooms.html",
+        context=context
+    )
+
+
+@admin_required
+def room_block_view(request):
+    context = get_rooms_context(request=request)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/rooms/room_block.html",
+        context=context,
+    )
+
+
+@admin_required
+def room_detail_view(request, room_id: int):
+    room = get_room_with_related(room_id=room_id)
+
+    context = {
+        "title": f"Travel & Relax - {room.name}",
+        "room": room,
+        "room_form": RoomEditForm(instance=room),
+        "room_image_form": RoomImageForm(),
+    }
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/room_detail.html",
+        context=context
+    )
+
+
+@admin_required
+def room_create_view(request):
+    form = RoomCreateForm(request.POST or None)
+
+    if form.is_valid():
+        form.save()
+
+        response = HttpResponse("")
+        response["HX-Trigger"] = json.dumps({
+            "roomCreated": True
+        })
+        return response
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/rooms/room_create_form.html",
+        context={"form": form},
+        status=400
+    )
+
+
+@admin_required
+def room_edit_view(request, room_id: int):
+    room = get_room_with_related(room_id=room_id)
+
+    if request.method == "POST":
+        form = RoomEditForm(request.POST, instance=room)
+        if form.is_valid():
+            room = form.save()
+
+            context = {
+                "title": f"Travel & Relax - {room.name}",
+                "room_form": form,
+                "room": room
+            }
+
+            response = render(
+                request=request,
+                template_name="apps/admin_crm/partials/rooms/room_card_body.html",
+                context=context,
+            )
+            response["HX-Trigger"] = json.dumps({
+                "roomSaved": True
+            })
+            return response
+
+        return render_room_form_response(
+            request=request, form=form, room=room
+        )
+
+    form = RoomEditForm(instance=room)
+
+    return render_room_form_response(
+        request=request, form=form, room=room
+    )
+
+
+@admin_required
+def room_delete_view(request, room_id: int):
+    if request.method == "POST":
+        room = get_room_with_related(room_id=room_id)
+        room.delete()
+
+        context = get_rooms_context(request=request)
+
+        return render(
+            request=request,
+            template_name="apps/admin_crm/includes/rooms/room_block.html",
+            context=context
+        )
+
+
+@admin_required
+def room_image_upload_view(request, room_id: int):
+    room = get_object_or_404(Room, id=room_id)
+
+    form = RoomImageForm(request.POST or None, request.FILES or None)
+
+    if request.method == "POST" and form.is_valid():
+        image = form.save(commit=False)
+        image.room = room
+
+        if image.is_main:
+            RoomImage.objects.filter(
+                room=room,
+                is_main=True
+            ).update(is_main=False)
+
+        image.save()
+
+        form = RoomImageForm()
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/rooms/room_images_wrapper.html",
+        context={
+            "room": room,
+            "room_image_form": form,
+        }
+    )
+
+
+@admin_required
+def room_image_delete_view(request, image_id: int):
+    image = get_object_or_404(RoomImage, id=image_id)
+    room_id = image.room_id
+
+    if image.image:
+        if os.path.isfile(image.image.path):
+            os.remove(image.image.path)
+
+    image.delete()
+
+    room = get_room_with_related(room_id=room_id)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/rooms/room_images_block.html",
+        context={"room": room}
+    )
+
+
+@admin_required
+def toggle_room_field_view(request, room_id: int, field: str):
+    allowed_fields = {
+        "is_available": "apps/admin_crm/partials/rooms/room_available_cell.html",
+    }
+
+    if field not in allowed_fields:
+        return HttpResponse(status=400)
+
+    room = get_object_or_404(Room, pk=room_id)
+
+    current_value = getattr(room, field)
+    setattr(room, field, not current_value)
+    room.save(update_fields=[field])
+
+    html = render_to_string(
+        template_name=allowed_fields[field],
+        context={"room": room},
         request=request,
     )
 

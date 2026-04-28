@@ -1,0 +1,53 @@
+<title>{{ title }}</title>
+
+<div class="container">
+
+  <div class="mb-3">
+    <h2 id="hotel-title" class="fw-bold mb-5 text-center">Room Detail</h2>
+  </div>
+
+  <div class="container mt-2">
+    <a href="{% url 'admin_crm:room_list' %}" class="text-decoration-none"
+       hx-get="{% url 'admin_crm:room_list' %}"
+       hx-target="#crm-container"
+       hx-push-url="true"
+       hx-swap="innerHTML">
+      <i class="fas fa-arrow-left"></i>
+      <span style="font-size: 1.2rem">Back to Rooms</span>
+    </a>
+  </div>
+
+  <div class="row mt-4">
+    <!-- LEFT: FORM -->
+    <div class="col-md-4">
+      <div class="card shadow-lg mb-4">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Edit Room</h5>
+
+          {% include "apps/admin_crm/partials/rooms/room_edit_form.html" %}
+        </div>
+      </div>
+    </div>
+
+     <!-- RIGHT: TABLE -->
+    <div class="col-md-8">
+      <div class="card shadow-lg">
+        {% include "apps/admin_crm/partials/rooms/room_card_body.html" %}
+      </div>
+
+      <div class="card shadow-lg mt-3">
+        <div class="card-body">
+
+          <h5 class="fw-bold mb-3">Images</h5>
+
+          <div id="room-images-wrapper">
+            {% include "apps/admin_crm/partials/rooms/room_images_wrapper.html" %}
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

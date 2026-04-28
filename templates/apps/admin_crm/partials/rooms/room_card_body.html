@@ -1,0 +1,49 @@
+<div class="card-body" id="room-detail-card">
+
+  <h3 class="fw-bold mb-3">Room: {{ room.name }}</h3>
+
+  <h5 class="fw-semi-bold mb-3">
+    Hotel: <span class="text-muted">{{ room.hotel.name }}</span>
+  </h5>
+
+  <h5 class="fw-semi-bold mb-3">
+    Destination: <span class="text-muted">{{ room.hotel.destination.name }} ({{ room.hotel.destination.country.name }})</span>
+  </h5>
+
+  <p class="mb-2">
+     <strong>Capacity:</strong> <span class="text-muted">{{ room.capacity }}</span>
+  </p>
+
+  <p class="mb-3">
+     <strong>Price</strong> (per night): <i class="bi bi-currency-dollar"></i><span class="text-muted">{{ room.price_per_night }}</span>
+  </p>
+
+  <hr>
+
+  <p class="mb-3">
+    {{ room.description|default:"No description" }}
+  </p>
+
+  <hr>
+
+  <h6 class="fw-bold">Amenities</h6>
+
+  {% if room.amenities.count %}
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      {% for amenity in room.amenities.all %}
+        <span class="badge bg-light text-dark border">
+          {{ amenity.name }}
+        </span>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">No amenities</p>
+  {% endif %}
+
+  <hr>
+
+  <div class="d-flex flex-column flex-md-row gap-2 justify-content-between">
+    <span>created on: {{ room.created_at|date:"d.m.Y H:i" }}</span> <span>updated on: {{ room.updated_at|date:"d.m.Y H:i" }}</span>
+  </div>
+
+</div>

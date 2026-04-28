@@ -1,0 +1,48 @@
+<form method="post"
+      hx-post="{% url 'admin_crm:room_edit' room.id %}"
+      hx-target="#room-detail-card"
+      hx-swap="innerHTML"
+      hx-indicator="#btn-spinner">
+
+  {% csrf_token %}
+
+  {% if room_form.non_field_errors %}
+    <div class="alert alert-danger">
+      {{ room_form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <div class="mb-3">
+    {{ room_form.name.label_tag }}
+    {{ room_form.name }}
+    {% if room_form.name.errors %}
+      <div class="text-danger small">{{ room_form.name.errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
+    {{ room_form.description.label_tag }}
+    {{ room_form.description }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">{{ room_form.amenities.label }}:</label>
+
+    <div class="d-flex flex-wrap gap-2">
+      {% for checkbox in room_form.amenities %}
+        <div class="form-check border rounded px-2 py-1">
+          {{ checkbox.tag }}
+          <label class="form-check-label ms-1" for="{{ checkbox.id_for_label }}">
+            {{ checkbox.choice_label }}
+          </label>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100">
+    <span id="btn-spinner" class="spinner-border spinner-border-sm me-2 d-none"></span>
+    <i class="fas fa-save me-1"></i> Save Changes
+  </button>
+
+</form>

@@ -160,4 +160,49 @@ urlpatterns = [
         views.hotel_image_delete_view,
         name="hotel_image_delete"
     ),
+    path(
+        "rooms/",
+        views.room_list_view,
+        name="room_list",
+    ),
+    path(
+        "rooms/block/",
+        views.room_block_view,
+        name="room_block",
+    ),
+    path(
+        "rooms/create/",
+        views.room_create_view,
+        name="room_create",
+    ),
+    path(
+        "rooms/edit/<int:room_id>/",
+        views.room_edit_view,
+        name="room_edit",
+    ),
+    path(
+        "rooms/delete/<int:room_id>/",
+        views.room_delete_view,
+        name="room_delete",
+    ),
+    path(
+        "rooms/<int:room_id>/",
+        views.room_detail_view,
+        name="room_detail",
+    ),
+    path(
+        "rooms/<int:room_id>/images/upload/",
+        views.room_image_upload_view,
+        name="room_image_upload"
+    ),
+    path(
+        "rooms/<int:room_id>/toggle/<str:field>/",
+        views.toggle_room_field_view,
+        name="room_toggle",
+    ),
+    path(
+        "rooms/images/<int:image_id>/delete/",
+        views.room_image_delete_view,
+        name="room_image_delete"
+    ),
 ]
