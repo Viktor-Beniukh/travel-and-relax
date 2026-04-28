@@ -210,11 +210,15 @@ class HotelImage(models.Model):
         ]
 
     def __str__(self):
-        return f"Image for Hotel '{self.hotel.name}'"
+        return f"HotelImage #{self.id}"
 
     def clean(self):
+        if not self.hotel_id:
+            return
+
         if self.is_main:
-            qs = HotelImage.objects.filter(hotel=self.hotel, is_main=True)
+            qs = HotelImage.objects.filter(hotel_id=self.hotel_id, is_main=True)
+
             if self.pk:
                 qs = qs.exclude(pk=self.pk)
 
