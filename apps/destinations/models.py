@@ -161,6 +161,9 @@ class Room(models.Model):
         Amenity, blank=True, related_name="rooms"
     )
 
+    last_note_update = models.DateTimeField(null=True, blank=True)
+    last_note_read = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         ordering = ["name"]
         constraints = [
