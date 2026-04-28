@@ -247,3 +247,11 @@ form input:focus {
 .destination-img:hover {
   transform: scale(1.03);
 }
+
+.htmx-request #upload-spinner {
+  display: inline-block !important;
+}
+
+.htmx-request .btn-text {
+  display: none;
+}
