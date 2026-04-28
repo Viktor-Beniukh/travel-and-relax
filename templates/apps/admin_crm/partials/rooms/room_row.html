@@ -1,8 +1,10 @@
+{% load humanize %}
+
 <tr id="room-row-{{ room.id }}">
   <td class="row-index"></td>
   <td>{{ room.name }}</td>
   <td>{{ room.capacity }}</td>
-  <td><i class="bi bi-currency-dollar"></i>{{ room.price_per_night }}</td>
+  <td><i class="bi bi-currency-dollar"></i>{{ room.price_per_night|floatformat:2|intcomma }}</td>
   <td>{{ room.hotel }}</td>
 
   {% include "apps/admin_crm/partials/rooms/room_available_cell.html" %}

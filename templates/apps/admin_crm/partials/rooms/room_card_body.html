@@ -1,3 +1,5 @@
+{% load humanize %}
+
 <div class="card-body" id="room-detail-card">
 
   <h3 class="fw-bold mb-3">Room: {{ room.name }}</h3>
@@ -15,7 +17,7 @@
   </p>
 
   <p class="mb-3">
-     <strong>Price</strong> (per night): <i class="bi bi-currency-dollar"></i><span class="text-muted">{{ room.price_per_night }}</span>
+     <strong>Price</strong> (per night): <i class="bi bi-currency-dollar"></i><span class="text-muted">{{ room.price_per_night|floatformat:2|intcomma }}</span>
   </p>
 
   <hr>
