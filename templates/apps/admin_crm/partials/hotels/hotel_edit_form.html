@@ -1,0 +1,61 @@
+<form method="post"
+      hx-post="{% url 'admin_crm:hotel_edit' hotel.id %}"
+      hx-target="#hotel-detail-card"
+      hx-swap="innerHTML"
+      hx-indicator="#btn-spinner">
+
+  {% csrf_token %}
+
+  {% if hotel_form.non_field_errors %}
+    <div class="alert alert-danger">
+      {{ hotel_form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <div class="mb-3">
+    {{ hotel_form.name.label_tag }}
+    {{ hotel_form.name }}
+    {% if hotel_form.name.errors %}
+      <div class="text-danger small">{{ hotel_form.name.errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
+    {{ hotel_form.address.label_tag }}
+    {{ hotel_form.address }}
+    {% if hotel_form.address.errors %}
+      <div class="text-danger small">{{ hotel_form.address.errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
+    {{ hotel_form.stars.label_tag }}
+    {{ hotel_form.stars }}
+  </div>
+
+  <div class="mb-3">
+    {{ hotel_form.description.label_tag }}
+    {{ hotel_form.description }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">{{ hotel_form.amenities.label }}:</label>
+
+    <div class="d-flex flex-wrap gap-2">
+      {% for checkbox in hotel_form.amenities %}
+        <div class="form-check border rounded px-2 py-1">
+          {{ checkbox.tag }}
+          <label class="form-check-label ms-1" for="{{ checkbox.id_for_label }}">
+            {{ checkbox.choice_label }}
+          </label>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100">
+    <span id="btn-spinner" class="spinner-border spinner-border-sm me-2 d-none"></span>
+    <i class="fas fa-save me-1"></i> Save Changes
+  </button>
+
+</form>

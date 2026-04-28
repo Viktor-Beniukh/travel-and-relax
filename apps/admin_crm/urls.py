@@ -130,4 +130,29 @@ urlpatterns = [
         views.hotel_create_view,
         name="hotel_create",
     ),
+    path(
+        "hotels/edit/<int:hotel_id>/",
+        views.hotel_edit_view,
+        name="hotel_edit",
+    ),
+    path(
+        "hotels/delete/<int:hotel_id>/",
+        views.hotel_delete_view,
+        name="hotel_delete",
+    ),
+    path(
+        "hotels/<int:hotel_id>/",
+        views.hotel_detail_view,
+        name="hotel_detail",
+    ),
+    path(
+        "hotels/<int:hotel_id>/images/upload/",
+        views.hotel_image_upload_view,
+        name="hotel_image_upload"
+    ),
+    path(
+        "hotels/images/<int:image_id>/delete/",
+        views.hotel_image_delete_view,
+        name="hotel_image_delete"
+    ),
 ]

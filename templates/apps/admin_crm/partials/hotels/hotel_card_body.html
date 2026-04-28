@@ -1,0 +1,48 @@
+{% load star_range %}
+
+<div class="card-body" id="hotel-detail-card">
+
+  <h3 class="fw-bold mb-3">Hotel: {{ hotel.name }}</h3>
+
+  <h5 class="fw-semi-bold mb-3">
+    Destination: <span class="text-muted">{{ hotel.destination.name }} ({{ hotel.destination.country.name }})</span>
+  </h5>
+
+  <p class="text-muted mb-2">
+    <i class="bi bi-geo-alt"></i> {{ hotel.address }}
+  </p>
+
+  <p class="mb-2">
+    <strong>Stars:</strong>
+    <span class="text-warning fs-4">
+      {% for _ in hotel.stars|star_range %}<span>★</span>{% endfor %}{% for _ in 5|minus:hotel.stars|star_range %}<span class="text-muted">★</span>{% endfor %}
+    </span>
+  </p>
+
+  <p class="mb-3">
+    {{ hotel.description|default:"No description" }}
+  </p>
+
+  <hr>
+
+  <h6 class="fw-bold">Amenities</h6>
+
+  {% if hotel.amenities.count %}
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      {% for amenity in hotel.amenities.all %}
+        <span class="badge bg-light text-dark border">
+          {{ amenity.name }}
+        </span>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">No amenities</p>
+  {% endif %}
+
+  <hr>
+
+  <div class="d-flex flex-column flex-md-row gap-2 justify-content-between">
+    <span>created on: {{ hotel.created_at|date:"d.m.Y H:i" }}</span> <span>updated on: {{ hotel.updated_at|date:"d.m.Y H:i" }}</span>
+  </div>
+
+</div>

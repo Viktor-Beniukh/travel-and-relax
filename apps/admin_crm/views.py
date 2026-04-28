@@ -1,4 +1,5 @@
 import json
+import os
 
 from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
@@ -14,21 +15,23 @@ from apps.admin_crm.forms import (
     AmenityForm,
     DestinationForm,
     DestinationEditForm,
-    HotelCreateForm
+    HotelCreateForm,
+    HotelEditForm,
+    HotelImageForm
 )
 from apps.admin_crm.services.destinations_helper import get_destinations_page
-from apps.admin_crm.services.hotels_helper import get_hotels_context
+from apps.admin_crm.services.hotels_helper import get_hotels_context, get_hotel_with_related
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
 from apps.admin_crm.services.render_form_helper import (
     render_role_form_response,
     render_country_form_response,
     render_amenity_form_response,
-    render_destination_form_response
+    render_destination_form_response, render_hotel_form_response
 )
 from apps.admin_crm.services.reviews_context import get_reviews_context
 from apps.admin_crm.services.search_helper import get_search_query
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
-from apps.destinations.models import Country, Amenity, Destination, Hotel
+from apps.destinations.models import Country, Amenity, Destination, Hotel, HotelImage
 from apps.main.models import Review
 
 User = get_user_model()
@@ -514,6 +517,24 @@ def hotel_block_view(request):
 
 
 @admin_required
+def hotel_detail_view(request, hotel_id: int):
+    hotel = get_hotel_with_related(hotel_id=hotel_id)
+
+    context = {
+        "title": f"Travel & Relax - {hotel.name}",
+        "hotel": hotel,
+        "hotel_form": HotelEditForm(instance=hotel),
+        "image_form": HotelImageForm(),
+    }
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/hotel_detail.html",
+        context=context
+    )
+
+
+@admin_required
 def hotel_create_view(request):
     form = HotelCreateForm(request.POST or None)
 
@@ -531,4 +552,105 @@ def hotel_create_view(request):
         template_name="apps/admin_crm/partials/hotels/hotel_create_form.html",
         context={"form": form},
         status=400
+    )
+
+
+@admin_required
+def hotel_edit_view(request, hotel_id: int):
+    hotel = get_hotel_with_related(hotel_id=hotel_id)
+
+    if request.method == "POST":
+        form = HotelEditForm(request.POST, instance=hotel)
+        if form.is_valid():
+            hotel = form.save()
+
+            context = {
+                "title": f"Travel & Relax - {hotel.name}",
+                "hotel_form": form,
+                "hotel": hotel
+            }
+
+            response = render(
+                request=request,
+                template_name="apps/admin_crm/partials/hotels/hotel_card_body.html",
+                context=context,
+            )
+            response["HX-Trigger"] = json.dumps({
+                "hotelSaved": True
+            })
+            return response
+
+        return render_hotel_form_response(
+            request=request, form=form, hotel=hotel
+        )
+
+    form = HotelEditForm(instance=hotel)
+
+    return render_hotel_form_response(
+        request=request, form=form, hotel=hotel
+    )
+
+
+@admin_required
+def hotel_delete_view(request, hotel_id: int):
+    if request.method == "POST":
+        hotel = get_hotel_with_related(hotel_id=hotel_id)
+        hotel.delete()
+
+        context = get_hotels_context(request=request)
+
+        return render(
+            request=request,
+            template_name="apps/admin_crm/includes/hotels/hotel_block.html",
+            context=context
+        )
+
+
+@admin_required
+def hotel_image_upload_view(request, hotel_id: int):
+    hotel = get_object_or_404(Hotel, id=hotel_id)
+
+    form = HotelImageForm(request.POST or None, request.FILES or None)
+
+    if request.method == "POST" and form.is_valid():
+        image = form.save(commit=False)
+        image.hotel = hotel
+
+        if image.is_main:
+            HotelImage.objects.filter(
+                hotel=hotel,
+                is_main=True
+            ).update(is_main=False)
+
+        image.save()
+
+        form = HotelImageForm()
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/hotels/hotel_images_wrapper.html",
+        context={
+            "hotel": hotel,
+            "image_form": form,
+        }
+    )
+
+
+@admin_required
+def hotel_image_delete_view(request, image_id: int):
+    image = get_object_or_404(HotelImage, id=image_id)
+    hotel_id = image.hotel_id
+
+    if image.image:
+        if os.path.isfile(image.image.path):
+            os.remove(image.image.path)
+
+    image.delete()
+
+    hotel = get_hotel_with_related(hotel_id=hotel_id)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/hotels/hotel_images_block.html",
+        context={"hotel": hotel}
     )
