@@ -51,3 +51,13 @@ def render_destination_form_response(request, form, destination):
     )
     response["HX-Trigger"] = json.dumps({"openDestinationModal": True})
     return response
+
+
+def render_hotel_form_response(request, form, hotel):
+    response = render(
+        request=request,
+        template_name="apps/admin_crm/partials/hotels/hotel_edit_form.html",
+        context={"hotel_form": form, "hotel": hotel},
+    )
+
+    return response
