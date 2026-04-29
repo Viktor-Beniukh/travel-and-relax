@@ -21,6 +21,14 @@
   </div>
 
   <div class="mb-3">
+    {{ room_form.capacity.label_tag }}
+    {{ room_form.capacity }}
+    {% if room_form.capacity.errors %}
+      <div class="text-danger small">{{ room_form.capacity.errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
     {{ room_form.description.label_tag }}
     {{ room_form.description }}
   </div>

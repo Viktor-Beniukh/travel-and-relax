@@ -191,6 +191,16 @@ urlpatterns = [
         name="room_detail",
     ),
     path(
+        "rooms/<int:room_id>/edit-note/",
+        views.room_notes_edit_view,
+        name="room_note_edit",
+    ),
+    path(
+        "rooms/<int:room_id>/delete-note/",
+        views.room_notes_delete_view,
+        name="room_note_delete",
+    ),
+    path(
         "rooms/<int:room_id>/images/upload/",
         views.room_image_upload_view,
         name="room_image_upload"

@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
 from django.template.loader import render_to_string
+from django.utils import timezone
 
 from apps.admin_crm.decorators import admin_required
 from apps.admin_crm.forms import (
@@ -20,7 +21,8 @@ from apps.admin_crm.forms import (
     HotelImageForm,
     RoomCreateForm,
     RoomEditForm,
-    RoomImageForm
+    RoomImageForm,
+    RoomNotesForm
 )
 from apps.admin_crm.services.destinations_helper import get_destinations_page
 from apps.admin_crm.services.hotels_helper import get_hotels_context, get_hotel_with_related
@@ -30,13 +32,23 @@ from apps.admin_crm.services.render_form_helper import (
     render_country_form_response,
     render_amenity_form_response,
     render_destination_form_response,
-    render_hotel_form_response, render_room_form_response
+    render_hotel_form_response,
+    render_room_form_response,
+    render_room_notes_form_response
 )
 from apps.admin_crm.services.reviews_context import get_reviews_context
 from apps.admin_crm.services.rooms_helper import get_rooms_context, get_room_with_related
 from apps.admin_crm.services.search_helper import get_search_query
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
-from apps.destinations.models import Country, Amenity, Destination, Hotel, HotelImage, Room, RoomImage
+from apps.destinations.models import (
+    Country,
+    Amenity,
+    Destination,
+    Hotel,
+    HotelImage,
+    Room,
+    RoomImage
+)
 from apps.main.models import Review
 
 User = get_user_model()
@@ -716,6 +728,10 @@ def room_block_view(request):
 def room_detail_view(request, room_id: int):
     room = get_room_with_related(room_id=room_id)
 
+    if room.notes:
+        room.last_note_read = timezone.now()
+        room.save(update_fields=["last_note_read"])
+
     context = {
         "title": f"Travel & Relax - {room.name}",
         "room": room,
@@ -874,3 +890,63 @@ def toggle_room_field_view(request, room_id: int, field: str):
     )
 
     return HttpResponse(html)
+
+
+@admin_required
+def room_notes_edit_view(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+
+    if request.method == "POST":
+        form = RoomNotesForm(request.POST, instance=room)
+        if form.is_valid():
+
+            old_notes = Room.objects.get(pk=room.id).notes
+            room = form.save(commit=False)
+
+            if room.notes != old_notes:
+                room.last_note_update = timezone.now()
+
+            room.save()
+
+            response = render(
+                request=request,
+                template_name="apps/admin_crm/partials/rooms/room_notes_cell.html",
+                context={"room": room},
+            )
+
+            response["HX-Trigger"] = json.dumps({
+                "roomNotesUpdated": {
+                    "room_id": room.id,
+                }
+            })
+
+            return response
+
+        return render_room_notes_form_response(
+            request=request, form=form, room=room
+        )
+
+    form = RoomNotesForm(instance=room)
+
+    return render_room_notes_form_response(
+        request=request, form=form, room=room
+    )
+
+
+@admin_required
+def room_notes_delete_view(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+
+    if request.method == "POST":
+
+        if room.notes:
+            room.notes = ""
+            room.last_note_update = timezone.now()
+            room.last_note_read = timezone.now()  # so that it does not glow like unread
+            room.save(update_fields=["notes", "last_note_update", "last_note_read"])
+
+        return render(
+            request=request,
+            template_name="apps/admin_crm/partials/rooms/room_notes.html",
+            context={"room": room}
+        )

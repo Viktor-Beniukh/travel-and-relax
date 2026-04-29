@@ -1,0 +1,40 @@
+<div class="card-body" id="room-note-detail">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">
+      <i class="bi bi-sticky me-2"></i>Notes
+      {% if room.notes %}
+        <button
+            class="btn btn-sm text-danger ms-1 p-0 border-0"
+            hx-post="{% url 'admin_crm:room_note_delete' room.id %}"
+            hx-target="#room-note-detail"
+            hx-swap="outerHTML"
+            hx-confirm="Are you sure you want to delete this note?"
+            title="Delete note">
+          <i class="bi bi-trash fs-6"></i>
+        </button>
+      {% endif %}
+    </h5>
+
+    <div>
+      {% if room.notes and room.last_note_update %}
+        <small class="text-muted">
+          Updated: {{ room.last_note_update|date:"Y-m-d H:i" }}
+        </small>
+      {% endif %}
+    </div>
+
+  </div>
+
+
+  <div class="border rounded p-3 bg-light" style="min-height: 100px;">
+    {% if room.notes %}
+      <p class="mb-0" style="white-space: pre-line;">
+        {{ room.notes }}
+      </p>
+    {% else %}
+      <p class="text-muted mb-0">No notes yet — add something important</p>
+    {% endif %}
+  </div>
+
+</div>

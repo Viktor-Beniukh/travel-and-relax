@@ -1,0 +1,17 @@
+<td id="room-note-text-{{ room.id }}">
+  {% if room.has_unread_notes %}
+    <a style="cursor: pointer"
+      hx-get="{% url 'admin_crm:room_detail' room.id %}"
+      hx-target="#crm-container"
+      hx-push-url="true"
+      hx-swap="innerHTML"
+      title="Unread notes">
+
+      <i class="bi bi-sticky-fill text-danger"></i>
+    </a>
+  {% elif room.notes %}
+    <i class="bi bi-sticky-fill text-success" title="Notes already read" style="cursor: default;"></i>
+  {% else %}
+    <i class="bi bi-sticky text-muted" title="No notes" style="cursor: default;"></i>
+  {% endif %}
+</td>

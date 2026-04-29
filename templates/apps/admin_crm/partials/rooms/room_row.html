@@ -10,25 +10,36 @@
   {% include "apps/admin_crm/partials/rooms/room_available_cell.html" %}
 
   <td>{{ room.created_at|date:"Y-m-d" }}</td>
+
+  {% include "apps/admin_crm/partials/rooms/room_notes_cell.html" %}
+
   <td class="d-flex gap-2">
     <button
-            class="btn btn-sm text-primary ms-1 p-0 border-0"
-            hx-get="{% url 'admin_crm:room_detail' room.id %}"
-            hx-target="#crm-container"
-            hx-push-url="true"
-            hx-swap="innerHTML"
-            title="Show details">
-            <i class="fa fa-eye fs-6" aria-hidden="true"></i>
-      </button>
-      <button
-            class="btn btn-sm text-danger ms-1 p-0 border-0"
-            hx-post="{% url 'admin_crm:room_delete' room.id %}"
-            hx-trigger="click"
-            hx-target="#room-block"
-            hx-swap="innerHTML"
-            hx-confirm="Are you sure you want to delete this room?"
-            title="Delete room">
-            <i class="bi bi-trash fs-6"></i>
-      </button>
+        class="btn btn-sm text-primary ms-1 p-0 border-0"
+        hx-get="{% url 'admin_crm:room_detail' room.id %}"
+        hx-target="#crm-container"
+        hx-push-url="true"
+        hx-swap="innerHTML"
+        title="Show details">
+      <i class="fa fa-eye fs-6" aria-hidden="true"></i>
+    </button>
+    <button
+        class="btn btn-sm text-success ms-1 p-0 border-0"
+        hx-get="{% url 'admin_crm:room_note_edit' room.id %}"
+        hx-target="#room-note-edit-modal-body"
+        hx-trigger="click"
+        title="Edit Note">
+      <i class="bi bi-pencil fs-6"></i>
+    </button>
+    <button
+        class="btn btn-sm text-danger ms-1 p-0 border-0"
+        hx-post="{% url 'admin_crm:room_delete' room.id %}"
+        hx-trigger="click"
+        hx-target="#room-block"
+        hx-swap="innerHTML"
+        hx-confirm="Are you sure you want to delete this room?"
+        title="Delete room">
+      <i class="bi bi-trash fs-6"></i>
+    </button>
   </td>
 </tr>
