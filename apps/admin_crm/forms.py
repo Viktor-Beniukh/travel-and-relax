@@ -365,6 +365,7 @@ class RoomEditForm(forms.ModelForm):
         model = Room
         fields = [
             "name",
+            "capacity",
             "description",
             "amenities"
         ]
@@ -375,6 +376,13 @@ class RoomEditForm(forms.ModelForm):
                     "class": "form-control rounded-3",
                     "placeholder": "Enter Room Name...",
                     "required": True
+                }
+            ),
+            "capacity": forms.NumberInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "min": 1,
+                    "placeholder": "Enter Room capacity...",
                 }
             ),
             "description": forms.Textarea(
@@ -413,4 +421,22 @@ class RoomImageForm(forms.ModelForm):
                     "min": 0,
                 }
             )
+        }
+
+
+class RoomNotesForm(forms.ModelForm):
+    class Meta:
+        model = Room
+        fields = ["notes"]
+
+        widgets = {
+            "notes": forms.Textarea(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter note...",
+                    "rows": 4,
+                    "required": True
+                },
+            ),
+
         }
