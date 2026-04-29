@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     "apps.pricing.apps.PricingConfig",
     "apps.booking.apps.BookingConfig",
     "apps.admin_crm.apps.AdminCrmConfig",
+
+    "django_cleanup.apps.CleanupConfig",
 ]
 
 MIDDLEWARE = [
