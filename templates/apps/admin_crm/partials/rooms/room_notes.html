@@ -19,7 +19,7 @@
     <div>
       {% if room.notes and room.last_note_update %}
         <small class="text-muted">
-          Updated: {{ room.last_note_update|date:"Y-m-d H:i" }}
+          Updated on: {{ room.last_note_update|date:"Y-m-d H:i" }}
         </small>
       {% endif %}
     </div>
