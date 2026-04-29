@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -25,14 +27,30 @@ class RoomDiscount(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    date_from = models.DateField(null=True, blank=True)
+    date_to = models.DateField(null=True, blank=True)
+    priority = models.IntegerField(default=0, db_index=True)
+
     class Meta:
         ordering = ["name"]
         verbose_name = "Room Discount"
-        verbose_name_plural = "Room Discount"
+        verbose_name_plural = "Room Discounts"
+        indexes = [
+            models.Index(fields=["room", "is_active", "priority"]),
+        ]
 
     def __str__(self):
         return f"{self.name} ({self.room.name})"
 
+    def clean(self):
+        if self.value < 0:
+            raise ValidationError("Value cannot be negative")
+
+        if (
+                self.discount_type == self.DiscountType.PERCENT
+                and self.value > 100
+        ):
+            raise ValidationError("Percent cannot exceed 100%")
 
 class SeasonalPrice(models.Model):
     name = models.CharField(max_length=255)
@@ -48,7 +66,7 @@ class SeasonalPrice(models.Model):
     price_multiplier = models.DecimalField(
         max_digits=5,
         decimal_places=2,
-        default=1.0
+        default=Decimal("1.00")
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -58,6 +76,9 @@ class SeasonalPrice(models.Model):
         ordering = ["name"]
         verbose_name = "Seasonal Price"
         verbose_name_plural = "Seasonal Prices"
+        indexes = [
+            models.Index(fields=["room", "date_from", "date_to"]),
+        ]
 
     def __str__(self):
         return f"{self.name} ({self.room.name})"
@@ -65,3 +86,12 @@ class SeasonalPrice(models.Model):
     def clean(self):
         if self.date_from > self.date_to:
             raise ValidationError("date_from must be before date_to")
+
+        overlapping = SeasonalPrice.objects.filter(
+            room=self.room,
+            date_from__lte=self.date_to,
+            date_to__gte=self.date_from
+        ).exclude(pk=self.pk)
+
+        if overlapping.exists():
+            raise ValidationError("Seasonal price periods cannot overlap")
