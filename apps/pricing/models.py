@@ -52,6 +52,7 @@ class RoomDiscount(models.Model):
         ):
             raise ValidationError("Percent cannot exceed 100%")
 
+
 class SeasonalPrice(models.Model):
     name = models.CharField(max_length=255)
     room = models.ForeignKey(
