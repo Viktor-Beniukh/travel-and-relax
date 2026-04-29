@@ -137,14 +137,33 @@
           </a>
         </li>
         <li class="sidebar-item">
-          <a href=""
-             hx-get=""
-             hx-target="#crm-container"
-             hx-push-url="true"
-             hx-swap="innerHTML"
-             class="sidebar-link">
-              <i class="bi bi-tags fs-6"></i> Pricing
+          <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+             data-bs-target="#pricing-menu" aria-expanded="false" aria-controls="pricing" id="pricing">
+            <i class="bi bi-tags fs-5"></i>
+            <span>Pricing</span>
           </a>
+          <ul id="pricing-menu" class="sidebar-dropdown list-unstyled collapse ps-4" data-bs-parent="#services">
+            <li class="sidebar-item">
+              <a href=""
+                 hx-get=""
+                 hx-target="#crm-container"
+                 hx-push-url="true"
+                 hx-swap="innerHTML"
+                 class="sidebar-link">
+                  <i class="bi bi-percent fs-6"></i> Discount
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href=""
+                 hx-get=""
+                 hx-target="#crm-container"
+                 hx-push-url="true"
+                 hx-swap="innerHTML"
+                 class="sidebar-link">
+                  <i class="bi bi-calendar-range fs-6"></i> Seasonal
+              </a>
+            </li>
+          </ul>
         </li>
       </ul>
     </li>
