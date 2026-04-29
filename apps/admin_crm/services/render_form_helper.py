@@ -71,3 +71,13 @@ def render_room_form_response(request, form, room):
     )
 
     return response
+
+
+def render_room_notes_form_response(request, form, room):
+    response = render(
+        request=request,
+        template_name="apps/admin_crm/partials/rooms/room_note_edit_form.html",
+        context={"form": form, "room": room},
+    )
+    response["HX-Trigger"] = json.dumps({"openRoomNoteModal": True})
+    return response
