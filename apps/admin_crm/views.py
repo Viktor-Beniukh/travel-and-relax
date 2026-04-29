@@ -1,5 +1,8 @@
 import json
 import os
+import logging
+
+from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
@@ -50,6 +53,8 @@ from apps.destinations.models import (
     RoomImage
 )
 from apps.main.models import Review
+
+logger = logging.getLogger(__name__)
 
 User = get_user_model()
 
@@ -950,3 +955,58 @@ def room_notes_delete_view(request, room_id):
             template_name="apps/admin_crm/partials/rooms/room_notes.html",
             context={"room": room}
         )
+
+
+@admin_required
+def room_price_update_view(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+
+    error = None
+    raw_price = None
+
+    if request.method == "POST":
+        raw_price = request.POST.get("price_per_night")
+
+        try:
+            if raw_price is None or raw_price == "":
+                raise InvalidOperation("Price is required")
+
+            price = Decimal(raw_price)
+            if price < 0:
+                raise InvalidOperation("Price must be positive")
+
+            if price != room.price_per_night:
+                room.price_per_night = price
+                room.save(update_fields=["price_per_night"])
+
+            # ✅ SUCCESS → display
+            return render(
+                request=request,
+                template_name="apps/admin_crm/partials/rooms/room_price_cell.html",
+                context={"room": room}
+            )
+        except (InvalidOperation, TypeError):
+            logger.error("Invalid price. Please enter a valid positive number.")
+            error = "Invalid price. Please enter a valid positive number."
+
+    # ❌ ERROR → return form back
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/rooms/room_price_edit_form.html",
+        context={
+            "room": room,
+            "error": error,
+            "submitted_value": raw_price
+        }
+    )
+
+
+@admin_required
+def room_price_display_edit_form_view(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/rooms/room_price_edit_form.html",
+        context={"room": room}
+    )

@@ -201,6 +201,16 @@ urlpatterns = [
         name="room_note_delete",
     ),
     path(
+        "rooms/<int:room_id>/edit-price/",
+        views.room_price_update_view,
+        name="room_price_update",
+    ),
+    path(
+        "rooms/<int:room_id>/edit-price-form/",
+        views.room_price_display_edit_form_view,
+        name="room_price_edit_form",
+    ),
+    path(
         "rooms/<int:room_id>/images/upload/",
         views.room_image_upload_view,
         name="room_image_upload"

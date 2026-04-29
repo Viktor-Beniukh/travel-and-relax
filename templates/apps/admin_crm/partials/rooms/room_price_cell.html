@@ -1,0 +1,10 @@
+{% load humanize %}
+
+<td
+  id="room-price-{{ room.id }}"
+  hx-get="{% url 'admin_crm:room_price_edit_form' room.id %}"
+  hx-target="#room-price-{{ room.id }}"
+  hx-swap="outerHTML"
+  style="cursor: pointer;">
+  <i class="bi bi-currency-dollar"></i>{{ room.price_per_night|floatformat:2|intcomma }}
+</td>

@@ -1,0 +1,23 @@
+<td id="room-price-{{ room.id }}">
+  <form
+    hx-post="{% url 'admin_crm:room_price_update' room.id %}"
+    hx-target="#room-price-{{ room.id }}"
+    hx-swap="outerHTML"
+  >
+    <input
+      type="number"
+      step="0.01"
+      name="price_per_night"
+      value="{{ submitted_value|default:room.price_per_night }}"
+      class="form-control form-control-sm {% if error %}is-invalid{% endif %}"
+      autofocus
+      hx-trigger="blur, keyup[key=='Enter'] from:input"
+    >
+    {% if error %}
+      <div class="invalid-feedback d-block">
+        {{ error }}
+      </div>
+    {% endif %}
+
+  </form>
+</td>
