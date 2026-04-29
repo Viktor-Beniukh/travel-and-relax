@@ -12,9 +12,8 @@ from apps.destinations.models import (
     Room
 )
 from apps.pricing.models import RoomDiscount, SeasonalPrice
-from apps.pricing.services.get_prices import (
-    get_room_price, display_price
-)
+from apps.pricing.services.get_prices import display_price
+from apps.pricing.services.pricing_service import PricingService
 
 
 @admin.register(Country)
@@ -122,7 +121,7 @@ class RoomAdmin(admin.ModelAdmin):
         base = obj.price_per_night
         today = timezone.now().date()
 
-        final = get_room_price(obj, check_date=today)
+        final = PricingService(obj, check_date=today).calculate()
 
         if base == final:
             return display_price(base)
