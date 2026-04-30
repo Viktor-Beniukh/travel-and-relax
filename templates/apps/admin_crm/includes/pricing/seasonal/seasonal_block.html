@@ -1,0 +1,21 @@
+{% include "apps/admin_crm/includes/pricing/seasonal/seasonal_filters.html" %}
+
+<div class="table-responsive">
+  <table class="table table-bordered text-center table-hover align-middle">
+    <thead class="text-white bg-primary rounded-top">
+    <tr>
+      <th>#</th>
+      <th>Name</th>
+      <th>Room</th>
+      <th>Multiplier</th>
+      <th>Period</th>
+      <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody id="seasonal-table-body" data-start-index="{{ start_index }}">
+      {% include "apps/admin_crm/includes/pricing/seasonal/seasonal_table_body.html" with seasonal_prices=seasonal_prices %}
+    </tbody>
+  </table>
+</div>
+
+{% include "apps/admin_crm/includes/pricing/seasonal/seasonal_pagination.html" %}

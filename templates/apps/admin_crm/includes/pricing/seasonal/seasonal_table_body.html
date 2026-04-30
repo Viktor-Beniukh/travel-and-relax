@@ -1,0 +1,7 @@
+{% for seasonal in seasonal_prices %}
+  {% include "apps/admin_crm/partials/pricing/seasonal/seasonal_row.html" with seasonal=seasonal index=start_index|add:forloop.counter0 %}
+{% empty %}
+  <tr>
+    <td colspan="6">No Seasonal prices yet</td>
+  </tr>
+{% endfor %}

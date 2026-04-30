@@ -1,0 +1,10 @@
+{% load humanize %}
+
+<td
+  id="seasonal-multiplier-{{ seasonal.id }}"
+  hx-get="{% url 'admin_crm:seasonal_multiplier_edit_form' seasonal.id %}"
+  hx-target="#seasonal-multiplier-{{ seasonal.id }}"
+  hx-swap="outerHTML"
+  style="cursor: pointer;">
+    x{{ seasonal.price_multiplier|floatformat:2|intcomma }}
+</td>

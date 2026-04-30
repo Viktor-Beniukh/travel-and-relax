@@ -275,4 +275,39 @@ urlpatterns = [
         views.discount_priority_display_edit_form_view,
         name="discount_priority_edit_form",
     ),
+    path(
+        "seasonal-prices/",
+        views.seasonal_price_list_view,
+        name="seasonal_list"
+    ),
+    path(
+        "seasonal-prices/block/",
+        views.seasonal_price_block_view,
+        name="seasonal_block"
+    ),
+    path(
+        "seasonal-prices/create/",
+        views.seasonal_price_create_view,
+        name="seasonal_create"
+    ),
+    path(
+        "seasonal-prices/edit/<int:seasonal_id>/",
+        views.seasonal_price_edit_view,
+        name="seasonal_edit",
+    ),
+    path(
+        "seasonal-prices/delete/<int:seasonal_id>/",
+        views.seasonal_price_delete_view,
+        name="seasonal_delete",
+    ),
+    path(
+        "seasonal-prices/<int:seasonal_id>/edit-value/",
+        views.seasonal_price_multiplier_update_view,
+        name="seasonal_multiplier_update",
+    ),
+    path(
+        "seasonal-prices/<int:seasonal_id>/edit-value-form/",
+        views.seasonal_price_multiplier_display_edit_form_view,
+        name="seasonal_multiplier_edit_form",
+    ),
 ]

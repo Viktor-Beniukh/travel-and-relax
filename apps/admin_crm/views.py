@@ -27,11 +27,19 @@ from apps.admin_crm.forms import (
     RoomImageForm,
     RoomNotesForm,
     RoomDiscountCreateForm,
-    RoomDiscountEditForm
+    RoomDiscountEditForm,
+    SeasonalPriceCreateForm,
+    SeasonalPriceEditForm
 )
 from apps.admin_crm.services.destinations_helper import get_destinations_page
-from apps.admin_crm.services.discount_helper import get_discounts_context, get_discount_with_related
-from apps.admin_crm.services.hotels_helper import get_hotels_context, get_hotel_with_related
+from apps.admin_crm.services.discount_helper import (
+    get_discounts_context,
+    get_discount_with_related
+)
+from apps.admin_crm.services.hotels_helper import (
+    get_hotels_context,
+    get_hotel_with_related
+)
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
 from apps.admin_crm.services.render_form_helper import (
     render_role_form_response,
@@ -41,11 +49,19 @@ from apps.admin_crm.services.render_form_helper import (
     render_hotel_form_response,
     render_room_form_response,
     render_room_notes_form_response,
-    render_discount_form_response
+    render_discount_form_response,
+    render_seasonal_prices_form_response
 )
 from apps.admin_crm.services.reviews_context import get_reviews_context
-from apps.admin_crm.services.rooms_helper import get_rooms_context, get_room_with_related
+from apps.admin_crm.services.rooms_helper import (
+    get_rooms_context,
+    get_room_with_related
+)
 from apps.admin_crm.services.search_helper import get_search_query
+from apps.admin_crm.services.seasonal_price_helper import (
+    get_seasonal_prices_context,
+    get_seasonal_prices_with_related
+)
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
 from apps.destinations.models import (
     Country,
@@ -57,7 +73,7 @@ from apps.destinations.models import (
     RoomImage
 )
 from apps.main.models import Review
-from apps.pricing.models import RoomDiscount
+from apps.pricing.models import RoomDiscount, SeasonalPrice
 
 logger = logging.getLogger(__name__)
 
@@ -1275,4 +1291,174 @@ def discount_priority_display_edit_form_view(request, discount_id):
             "apps/admin_crm/partials/pricing/discounts/discount_priority_edit_form.html"
         ),
         context={"discount": discount}
+    )
+
+
+@admin_required
+def seasonal_price_list_view(request):
+    context = get_seasonal_prices_context(request=request)
+
+    context.update({
+        "form": SeasonalPriceCreateForm(),
+        "title": "Travel & Relax - Seasonal Prices",
+    })
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/seasonal_price_list.html",
+        context=context
+    )
+
+
+@admin_required
+def seasonal_price_block_view(request):
+    context = get_seasonal_prices_context(request=request)
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/includes/pricing/seasonal/seasonal_block.html",
+        context=context
+    )
+
+
+@admin_required
+def seasonal_price_create_view(request):
+    form = SeasonalPriceCreateForm(request.POST or None)
+
+    if form.is_valid():
+        form.save()
+
+        form = SeasonalPriceCreateForm()
+
+        response = render(
+            request=request,
+            template_name=(
+                "apps/admin_crm/partials/pricing/seasonal/seasonal_create_form.html"
+            ),
+            context={"form": form},
+        )
+
+        response["HX-Trigger"] = json.dumps({
+            "seasonalCreated": True
+        })
+        return response
+
+    return render(
+        request=request,
+        template_name=(
+            "apps/admin_crm/partials/pricing/seasonal/seasonal_create_form.html"
+        ),
+        context={"form": form},
+    )
+
+
+@admin_required
+def seasonal_price_edit_view(request, seasonal_id: int):
+    seasonal = get_seasonal_prices_with_related(seasonal_id=seasonal_id)
+
+    if request.method == "POST":
+        form = SeasonalPriceEditForm(request.POST, instance=seasonal)
+        if form.is_valid():
+            form.save()
+
+            response = render(
+                request=request,
+                template_name="apps/admin_crm/partials/pricing/seasonal/seasonal_row.html",
+                context={"seasonal": seasonal},
+            )
+
+            response["HX-Trigger"] = json.dumps({
+                "seasonalUpdated": {
+                    "seasonal_id": seasonal.id,
+                }
+            })
+
+            return response
+
+        return render_seasonal_prices_form_response(
+            request=request, form=form, seasonal=seasonal
+        )
+
+    form = SeasonalPriceEditForm(instance=seasonal)
+    return render_seasonal_prices_form_response(
+        request=request, form=form, seasonal=seasonal
+    )
+
+
+@admin_required
+def seasonal_price_delete_view(request, seasonal_id: int):
+    if request.method == "POST":
+        seasonal = get_seasonal_prices_with_related(seasonal_id=seasonal_id)
+        seasonal.delete()
+
+        context = get_seasonal_prices_context(request=request)
+
+        return render(
+            request=request,
+            template_name="apps/admin_crm/includes/pricing/seasonal/seasonal_block.html",
+            context=context
+        )
+
+
+@admin_required
+def seasonal_price_multiplier_update_view(request, seasonal_id):
+    seasonal = get_object_or_404(SeasonalPrice, pk=seasonal_id)
+
+    error = None
+    raw_multiplier = None
+
+    if request.method == "POST":
+        raw_multiplier = request.POST.get("price_multiplier")
+
+        try:
+            if raw_multiplier is None or raw_multiplier == "":
+                error = "Price multiplier is required"
+                raise InvalidOperation("Price multiplier is required")
+
+            price_multiplier = Decimal(raw_multiplier)
+            if price_multiplier < 0:
+                error = "Price multiplier must be positive"
+                raise InvalidOperation("Price multiplier must be positive")
+
+            if price_multiplier != seasonal.price_multiplier:
+                seasonal.price_multiplier = price_multiplier
+                seasonal.save(update_fields=["price_multiplier"])
+
+            # ✅ SUCCESS → display
+            return render(
+                request=request,
+                template_name=(
+                    "apps/admin_crm/partials/pricing/seasonal/seasonal_price_multiplier_cell.html"
+                ),
+                context={"seasonal": seasonal}
+            )
+        except (InvalidOperation, TypeError):
+            if not error:
+                error = "Invalid price multiplier. Please enter a valid number."
+            logger.warning("Invalid price multiplier input.")
+
+    # ❌ ERROR → return form back
+    return render(
+        request=request,
+        template_name=(
+            "apps/admin_crm/partials/pricing/seasonal/seasonal_price_multiplier_edit_form.html"
+        ),
+        context={
+            "seasonal": seasonal,
+            "error": error,
+            "submitted_value": raw_multiplier
+        }
+    )
+
+
+@admin_required
+def seasonal_price_multiplier_display_edit_form_view(request, seasonal_id):
+    seasonal = get_object_or_404(SeasonalPrice, pk=seasonal_id)
+
+    return render(
+        request=request,
+        template_name=(
+            "apps/admin_crm/partials/pricing/seasonal/seasonal_price_multiplier_edit_form.html"
+        ),
+        context={"seasonal": seasonal}
     )
