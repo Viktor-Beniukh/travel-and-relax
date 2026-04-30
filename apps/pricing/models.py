@@ -100,3 +100,7 @@ class SeasonalPrice(models.Model):
 
         if overlapping.exists():
             raise ValidationError("Seasonal price periods cannot overlap")
+
+    @property
+    def period(self):
+        return f"{self.date_from} → {self.date_to}"
