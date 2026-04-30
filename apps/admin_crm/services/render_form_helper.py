@@ -91,3 +91,13 @@ def render_discount_form_response(request, form, discount):
     )
     response["HX-Trigger"] = json.dumps({"openDiscountModal": True})
     return response
+
+
+def render_seasonal_prices_form_response(request, form, seasonal):
+    response = render(
+        request=request,
+        template_name="apps/admin_crm/partials/pricing/seasonal/edit_seasonal_form.html",
+        context={"form": form, "seasonal": seasonal},
+    )
+    response["HX-Trigger"] = json.dumps({"openSeasonalModal": True})
+    return response
