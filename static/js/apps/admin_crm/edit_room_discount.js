@@ -5,7 +5,7 @@ document.body.addEventListener('openDiscountModal', function () {
 });
 
 document.body.addEventListener('discountUpdated', function (evt) {
-  console.log(evt.detail.amenity_id);
+  console.log(evt.detail.discount_id);
   console.log(evt.detail.icon);
 
   const modalEl = document.getElementById('discountModal');
