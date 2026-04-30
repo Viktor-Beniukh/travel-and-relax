@@ -1,0 +1,23 @@
+<td id="discount-value-{{ discount.id }}">
+  <form
+    hx-post="{% url 'admin_crm:discount_value_update' discount.id %}"
+    hx-target="#discount-value-{{ discount.id }}"
+    hx-swap="outerHTML"
+  >
+    <input
+      type="number"
+      step="0.01"
+      name="value"
+      value="{{ submitted_value|default:discount.value }}"
+      class="form-control form-control-sm {% if error %}is-invalid{% endif %}"
+      autofocus
+      hx-trigger="blur, keyup[key=='Enter'] from:input"
+    >
+    {% if error %}
+      <div class="invalid-feedback d-block">
+        {{ error }}
+      </div>
+    {% endif %}
+
+  </form>
+</td>

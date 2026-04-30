@@ -1,0 +1,7 @@
+{% for discount in discounts %}
+  {% include "apps/admin_crm/partials/pricing/discounts/discount_row.html" with discount=discount index=start_index|add:forloop.counter0 %}
+{% empty %}
+  <tr>
+    <td colspan="9">No discounts yet</td>
+  </tr>
+{% endfor %}

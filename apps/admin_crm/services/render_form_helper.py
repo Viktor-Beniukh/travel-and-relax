@@ -81,3 +81,13 @@ def render_room_notes_form_response(request, form, room):
     )
     response["HX-Trigger"] = json.dumps({"openRoomNoteModal": True})
     return response
+
+
+def render_discount_form_response(request, form, discount):
+    response = render(
+        request=request,
+        template_name="apps/admin_crm/partials/pricing/discounts/edit_discount_form.html",
+        context={"form": form, "discount": discount},
+    )
+    response["HX-Trigger"] = json.dumps({"openDiscountModal": True})
+    return response

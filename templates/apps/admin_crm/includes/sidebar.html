@@ -137,12 +137,55 @@
           </a>
         </li>
         <li class="sidebar-item">
-          <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
-             data-bs-target="#pricing-menu" aria-expanded="false" aria-controls="pricing" id="pricing">
+          <a href="#" class="sidebar-link collapsed has-dropdown"
+             data-bs-toggle="collapse"
+             data-bs-target="#pricing-menu"
+             aria-expanded="false"
+             aria-controls="pricing"
+             id="pricing">
             <i class="bi bi-tags fs-5"></i>
             <span>Pricing</span>
           </a>
-          <ul id="pricing-menu" class="sidebar-dropdown list-unstyled collapse ps-4" data-bs-parent="#services">
+
+          <ul id="pricing-menu"
+              class="sidebar-dropdown list-unstyled collapse ps-4"
+              data-bs-parent="#services">
+
+            <!-- RULES SECTION -->
+            <li class="sidebar-item">
+              <a href="#" class="sidebar-link disabled">
+                <i class="bi bi-sliders fs-6"></i>
+                Rules
+              </a>
+
+              <ul class="list-unstyled ps-3">
+
+                <li class="sidebar-item">
+                  <a href="{% url 'admin_crm:discount_list' %}"
+                     hx-get="{% url 'admin_crm:discount_list' %}"
+                     hx-target="#crm-container"
+                     hx-push-url="true"
+                     hx-swap="innerHTML"
+                     class="sidebar-link">
+                    <i class="bi bi-percent fs-6"></i> Discounts
+                  </a>
+                </li>
+
+                <li class="sidebar-item">
+                  <a href=""
+                     hx-get=""
+                     hx-target="#crm-container"
+                     hx-push-url="true"
+                     hx-swap="innerHTML"
+                     class="sidebar-link">
+                    <i class="bi bi-calendar-range fs-6"></i> Seasonal
+                  </a>
+                </li>
+
+              </ul>
+            </li>
+
+            <!-- PREVIEW -->
             <li class="sidebar-item">
               <a href=""
                  hx-get=""
@@ -150,19 +193,17 @@
                  hx-push-url="true"
                  hx-swap="innerHTML"
                  class="sidebar-link">
-                  <i class="bi bi-percent fs-6"></i> Discount
+                <i class="bi bi-eye fs-6"></i> Preview
               </a>
             </li>
+
+            <!-- SIMULATOR (future) -->
             <li class="sidebar-item">
-              <a href=""
-                 hx-get=""
-                 hx-target="#crm-container"
-                 hx-push-url="true"
-                 hx-swap="innerHTML"
-                 class="sidebar-link">
-                  <i class="bi bi-calendar-range fs-6"></i> Seasonal
+              <a href="#" class="sidebar-link disabled">
+                <i class="bi bi-bezier fs-6"></i> Simulator
               </a>
             </li>
+
           </ul>
         </li>
       </ul>

@@ -1,0 +1,7 @@
+<td id="discount-priority-{{ discount.id }}"
+    hx-get="{% url 'admin_crm:discount_priority_edit_form' discount.id %}"
+    hx-target="#discount-priority-{{ discount.id }}"
+    hx-swap="outerHTML"
+    style="cursor:pointer;">
+  {{ discount.priority }}
+</td>

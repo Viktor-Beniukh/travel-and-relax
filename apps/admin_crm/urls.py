@@ -225,4 +225,54 @@ urlpatterns = [
         views.room_image_delete_view,
         name="room_image_delete"
     ),
+    path(
+        "discounts/",
+        views.discount_list_view,
+        name="discount_list"
+    ),
+    path(
+        "discounts/block/",
+        views.discount_block_view,
+        name="discount_block"
+    ),
+    path(
+        "discounts/create/",
+        views.discount_create_view,
+        name="discount_create"
+    ),
+    path(
+        "discounts/edit/<int:discount_id>/",
+        views.discount_edit_view,
+        name="discount_edit",
+    ),
+    path(
+        "discounts/delete/<int:discount_id>/",
+        views.discount_delete_view,
+        name="discount_delete",
+    ),
+    path(
+        "discounts/<int:discount_id>/edit-value/",
+        views.discount_value_update_view,
+        name="discount_value_update",
+    ),
+    path(
+        "discounts/<int:discount_id>/edit-value-form/",
+        views.discount_value_display_edit_form_view,
+        name="discount_value_edit_form",
+    ),
+    path(
+        "discounts/<int:discount_id>/toggle/<str:field>/",
+        views.toggle_discount_field_view,
+        name="discount_toggle",
+    ),
+    path(
+        "discounts/<int:discount_id>/edit-priority/",
+        views.discount_priority_update_view,
+        name="discount_priority_update",
+    ),
+    path(
+        "discounts/<int:discount_id>/edit-priority-form/",
+        views.discount_priority_display_edit_form_view,
+        name="discount_priority_edit_form",
+    ),
 ]

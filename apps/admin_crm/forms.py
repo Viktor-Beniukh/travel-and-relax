@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 
 from apps.destinations.models import (
     Country,
@@ -10,6 +11,7 @@ from apps.destinations.models import (
     Room,
     RoomImage
 )
+from apps.pricing.models import RoomDiscount
 
 User = get_user_model()
 
@@ -439,4 +441,132 @@ class RoomNotesForm(forms.ModelForm):
                 },
             ),
 
+        }
+
+
+class BaseRoomDiscountForm(forms.ModelForm):
+    def clean(self):
+        cleaned_data = super().clean()
+
+        discount_type = cleaned_data.get("discount_type")
+        value = cleaned_data.get("value")
+        date_from = cleaned_data.get("date_from")
+        date_to = cleaned_data.get("date_to")
+
+        if value is None or discount_type is None:
+            return cleaned_data
+
+        is_percent = discount_type == RoomDiscount.DiscountType.PERCENT
+
+        if value < 0:
+            self.add_error("value", "Value cannot be negative")
+
+        if is_percent and value > 100:
+            self.add_error("value", "Percent cannot exceed 100%")
+
+        if date_from and not date_to:
+            self.add_error("date_to", "Date to is required if date from is set")
+
+        if date_to and not date_from:
+            self.add_error("date_from", "Date from is required if date to is set")
+
+        if date_from and date_to and date_to < date_from:
+            self.add_error("date_to", "Date to must be after date from.")
+
+        return cleaned_data
+
+
+class RoomDiscountCreateForm(BaseRoomDiscountForm):
+    class Meta:
+        model = RoomDiscount
+        fields = (
+            "name",
+            "discount_type",
+            "value",
+            "room",
+            "date_from",
+            "date_to",
+        )
+
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Discount Name...",
+                }
+            ),
+            "discount_type": forms.Select(
+                attrs={
+                    "class": "form-select rounded-3",
+                }
+            ),
+            "value": forms.NumberInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "min": 0,
+                    "step": "0.01"
+                }
+            ),
+            "room": forms.Select(
+                attrs={
+                    "class": "form-select rounded-3",
+                }
+            ),
+            "date_from": forms.DateInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "type": "date",
+                }
+            ),
+            "date_to": forms.DateInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "type": "date",
+                }
+            ),
+        }
+
+
+class RoomDiscountEditForm(BaseRoomDiscountForm):
+    class Meta:
+        model = RoomDiscount
+        fields = (
+            "name",
+            "discount_type",
+            "value",
+            "date_from",
+            "date_to",
+        )
+
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Discount Name...",
+                }
+            ),
+            "discount_type": forms.Select(
+                attrs={
+                    "class": "form-select rounded-3",
+                }
+            ),
+            "value": forms.NumberInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "min": 0,
+                    "step": "0.01"
+                }
+            ),
+            "date_from": forms.DateInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "type": "date",
+                }
+            ),
+            "date_to": forms.DateInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "type": "date",
+                }
+            ),
         }

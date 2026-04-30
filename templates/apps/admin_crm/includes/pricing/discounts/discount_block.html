@@ -1,0 +1,24 @@
+{% include "apps/admin_crm/includes/pricing/discounts/discount_filters.html" %}
+
+<div class="table-responsive">
+  <table class="table table-bordered text-center table-hover align-middle">
+    <thead class="text-white bg-primary rounded-top">
+    <tr>
+      <th>#</th>
+      <th>Name</th>
+      <th>Room</th>
+      <th>Type</th>
+      <th>Value</th>
+      <th>Priority</th>
+      <th>Active</th>
+      <th>Period</th>
+      <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody id="discount-table-body" data-start-index="{{ start_index }}">
+      {% include "apps/admin_crm/includes/pricing/discounts/discount_table_body.html" with discounts=discounts %}
+    </tbody>
+  </table>
+</div>
+
+{% include "apps/admin_crm/includes/pricing/discounts/discount_pagination.html" %}

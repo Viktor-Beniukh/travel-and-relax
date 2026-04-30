@@ -1,0 +1,43 @@
+<title>{{ title }}</title>
+
+<div class="container-fluid">
+
+  <div class="mb-3">
+    <h2 class="fw-bold mb-5 text-center">All Discounts</h2>
+  </div>
+
+  <div class="row">
+    <!-- LEFT: FORM -->
+    <div class="col-md-3">
+      <div class="card shadow-lg mb-4">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Create Discount</h5>
+
+          {% include "apps/admin_crm/partials/pricing/discounts/discount_create_form.html" %}
+        </div>
+      </div>
+    </div>
+
+     <!-- RIGHT: TABLE -->
+    <div class="col-md-9">
+      <div class="card shadow-lg">
+        <div class="card-body">
+
+          <h5 class="card-title mb-3">Discounts</h5>
+
+          <div id="discount-block"
+               hx-get="{% url 'admin_crm:discount_block' %}"
+               hx-trigger="load, discountCreated from:body"
+               hx-target="this"
+               hx-swap="innerHTML">
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+{% include "apps/admin_crm/includes/pricing/discounts/edit_discount_modal.html" %}

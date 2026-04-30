@@ -25,9 +25,12 @@ from apps.admin_crm.forms import (
     RoomCreateForm,
     RoomEditForm,
     RoomImageForm,
-    RoomNotesForm
+    RoomNotesForm,
+    RoomDiscountCreateForm,
+    RoomDiscountEditForm
 )
 from apps.admin_crm.services.destinations_helper import get_destinations_page
+from apps.admin_crm.services.discount_helper import get_discounts_context, get_discount_with_related
 from apps.admin_crm.services.hotels_helper import get_hotels_context, get_hotel_with_related
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
 from apps.admin_crm.services.render_form_helper import (
@@ -37,7 +40,8 @@ from apps.admin_crm.services.render_form_helper import (
     render_destination_form_response,
     render_hotel_form_response,
     render_room_form_response,
-    render_room_notes_form_response
+    render_room_notes_form_response,
+    render_discount_form_response
 )
 from apps.admin_crm.services.reviews_context import get_reviews_context
 from apps.admin_crm.services.rooms_helper import get_rooms_context, get_room_with_related
@@ -53,6 +57,7 @@ from apps.destinations.models import (
     RoomImage
 )
 from apps.main.models import Review
+from apps.pricing.models import RoomDiscount
 
 logger = logging.getLogger(__name__)
 
@@ -969,10 +974,12 @@ def room_price_update_view(request, room_id):
 
         try:
             if raw_price is None or raw_price == "":
+                error = "Price is required"
                 raise InvalidOperation("Price is required")
 
             price = Decimal(raw_price)
             if price < 0:
+                error = "Price must be positive"
                 raise InvalidOperation("Price must be positive")
 
             if price != room.price_per_night:
@@ -986,8 +993,9 @@ def room_price_update_view(request, room_id):
                 context={"room": room}
             )
         except (InvalidOperation, TypeError):
-            logger.error("Invalid price. Please enter a valid positive number.")
-            error = "Invalid price. Please enter a valid positive number."
+            if not error:
+                error = "Invalid price. Please enter a valid positive number."
+            logger.warning("Invalid price input.")
 
     # ❌ ERROR → return form back
     return render(
@@ -1009,4 +1017,262 @@ def room_price_display_edit_form_view(request, room_id):
         request=request,
         template_name="apps/admin_crm/partials/rooms/room_price_edit_form.html",
         context={"room": room}
+    )
+
+
+@admin_required
+def discount_list_view(request):
+    context = get_discounts_context(request=request)
+
+    context.update({
+        "form": RoomDiscountCreateForm(),
+        "title": "Travel & Relax - Discounts",
+    })
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/discount_list.html",
+        context=context
+    )
+
+
+@admin_required
+def discount_block_view(request):
+    context = get_discounts_context(request=request)
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/includes/pricing/discounts/discount_block.html",
+        context=context
+    )
+
+
+@admin_required
+def discount_create_view(request):
+    form = RoomDiscountCreateForm(request.POST or None)
+
+    if form.is_valid():
+        form.save()
+
+        form = RoomDiscountCreateForm()
+
+        response = render(
+            request=request,
+            template_name=(
+                "apps/admin_crm/partials/pricing/discounts/discount_create_form.html"
+            ),
+            context={"form": form},
+        )
+
+        response["HX-Trigger"] = json.dumps({
+            "discountCreated": True
+        })
+        return response
+
+    return render(
+        request=request,
+        template_name=(
+            "apps/admin_crm/partials/pricing/discounts/discount_create_form.html"
+        ),
+        context={"form": form},
+    )
+
+
+@admin_required
+def toggle_discount_field_view(request, discount_id: int, field: str):
+    allowed_fields = {
+        "is_active": "apps/admin_crm/partials/pricing/discounts/discount_active_cell.html",
+    }
+
+    if field not in allowed_fields:
+        return HttpResponse(status=400)
+
+    discount = get_object_or_404(RoomDiscount, pk=discount_id)
+
+    current_value = getattr(discount, field)
+    setattr(discount, field, not current_value)
+    discount.save(update_fields=[field])
+
+    html = render_to_string(
+        template_name=allowed_fields[field],
+        context={"discount": discount},
+        request=request,
+    )
+
+    return HttpResponse(html)
+
+
+@admin_required
+def discount_edit_view(request, discount_id: int):
+    discount = get_discount_with_related(discount_id=discount_id)
+
+    if request.method == "POST":
+        form = RoomDiscountEditForm(request.POST, instance=discount)
+        if form.is_valid():
+            form.save()
+
+            response = render(
+                request=request,
+                template_name="apps/admin_crm/partials/pricing/discounts/discount_row.html",
+                context={"discount": discount},
+            )
+
+            response["HX-Trigger"] = json.dumps({
+                "discountUpdated": {
+                    "discount_id": discount.id,
+                }
+            })
+
+            return response
+
+        return render_discount_form_response(
+            request=request, form=form, discount=discount
+        )
+
+    form = RoomDiscountEditForm(instance=discount)
+    return render_discount_form_response(
+        request=request, form=form, discount=discount
+    )
+
+
+@admin_required
+def discount_delete_view(request, discount_id: int):
+    if request.method == "POST":
+        discount = get_discount_with_related(discount_id=discount_id)
+        discount.delete()
+
+        context = get_discounts_context(request=request)
+
+        return render(
+            request=request,
+            template_name="apps/admin_crm/includes/pricing/discounts/discount_block.html",
+            context=context
+        )
+
+
+@admin_required
+def discount_value_update_view(request, discount_id):
+    discount = get_object_or_404(RoomDiscount, pk=discount_id)
+
+    error = None
+    raw_value = None
+
+    if request.method == "POST":
+        raw_value = request.POST.get("value")
+
+        try:
+            if raw_value is None or raw_value == "":
+                error = "Value is required"
+                raise InvalidOperation("Value is required")
+
+            value = Decimal(raw_value)
+            if value < 0:
+                error = "Value must be positive"
+                raise InvalidOperation("Value must be positive")
+
+            if value != discount.value:
+                discount.value = value
+                discount.save(update_fields=["value"])
+
+            # ✅ SUCCESS → display
+            return render(
+                request=request,
+                template_name=(
+                    "apps/admin_crm/partials/pricing/discounts/discount_value_cell.html"
+                ),
+                context={"discount": discount}
+            )
+        except (InvalidOperation, TypeError):
+            if not error:
+                error = "Invalid value. Please enter a valid positive number."
+            logger.warning("Invalid value input.")
+
+    # ❌ ERROR → return form back
+    return render(
+        request=request,
+        template_name=(
+            "apps/admin_crm/partials/pricing/discounts/discount_value_edit_form.html"
+        ),
+        context={
+            "discount": discount,
+            "error": error,
+            "submitted_value": raw_value
+        }
+    )
+
+
+@admin_required
+def discount_value_display_edit_form_view(request, discount_id):
+    discount = get_object_or_404(RoomDiscount, pk=discount_id)
+
+    return render(
+        request=request,
+        template_name=(
+            "apps/admin_crm/partials/pricing/discounts/discount_value_edit_form.html"
+        ),
+        context={"discount": discount}
+    )
+
+
+@admin_required
+def discount_priority_update_view(request, discount_id):
+    discount = get_object_or_404(RoomDiscount, pk=discount_id)
+
+    error = None
+    raw_priority = None
+
+    if request.method == "POST":
+        raw_priority = request.POST.get("priority")
+
+        try:
+            if raw_priority is None or raw_priority.strip() == "":
+                raise ValueError("Value is required")
+
+            priority = int(raw_priority)
+            if priority < 0:
+                error = "Priority must be zero or greater"
+                raise ValueError()
+
+            if priority != discount.priority:
+                discount.priority = priority
+                discount.save(update_fields=["priority"])
+
+            # ✅ SUCCESS → display
+            return render(
+                request=request,
+                template_name=(
+                    "apps/admin_crm/partials/pricing/discounts/discount_priority_cell.html"
+                ),
+                context={"discount": discount}
+            )
+        except (ValueError, TypeError):
+            if not error:
+                error = "Invalid priority. Please enter a valid number."
+
+            logger.warning("Invalid priority input")
+
+    # ❌ ERROR → return form back
+    return render(
+        request=request,
+        template_name=(
+            "apps/admin_crm/partials/pricing/discounts/discount_priority_edit_form.html"
+        ),
+        context={
+            "discount": discount,
+            "error": error,
+            "submitted_value": raw_priority
+        }
+    )
+
+
+@admin_required
+def discount_priority_display_edit_form_view(request, discount_id):
+    discount = get_object_or_404(RoomDiscount, pk=discount_id)
+
+    return render(
+        request=request,
+        template_name=(
+            "apps/admin_crm/partials/pricing/discounts/discount_priority_edit_form.html"
+        ),
+        context={"discount": discount}
     )
