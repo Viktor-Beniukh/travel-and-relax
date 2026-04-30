@@ -11,7 +11,7 @@ from apps.destinations.models import (
     Room,
     RoomImage
 )
-from apps.pricing.models import RoomDiscount
+from apps.pricing.models import RoomDiscount, SeasonalPrice
 
 User = get_user_model()
 
@@ -555,6 +555,82 @@ class RoomDiscountEditForm(BaseRoomDiscountForm):
                     "class": "form-control rounded-3",
                     "min": 0,
                     "step": "0.01"
+                }
+            ),
+            "date_from": forms.DateInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "type": "date",
+                }
+            ),
+            "date_to": forms.DateInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "type": "date",
+                }
+            ),
+        }
+
+
+class SeasonalPriceCreateForm(forms.ModelForm):
+    class Meta:
+        model = SeasonalPrice
+        fields = (
+            "name",
+            "price_multiplier",
+            "room",
+            "date_from",
+            "date_to",
+        )
+
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Seasonal Name...",
+                }
+            ),
+            "price_multiplier": forms.NumberInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "min": 1,
+                    "step": "0.01"
+                }
+            ),
+            "room": forms.Select(
+                attrs={
+                    "class": "form-select rounded-3",
+                }
+            ),
+            "date_from": forms.DateInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "type": "date",
+                }
+            ),
+            "date_to": forms.DateInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "type": "date",
+                }
+            ),
+        }
+
+
+class SeasonalPriceEditForm(forms.ModelForm):
+    class Meta:
+        model = SeasonalPrice
+        fields = (
+            "name",
+            "date_from",
+            "date_to",
+        )
+
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter Seasonal Name...",
                 }
             ),
             "date_from": forms.DateInput(
