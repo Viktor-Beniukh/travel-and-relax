@@ -52,6 +52,10 @@ class RoomDiscount(models.Model):
         ):
             raise ValidationError("Percent cannot exceed 100%")
 
+    @property
+    def period(self):
+        return f"{self.date_from} → {self.date_to}"
+
 
 class SeasonalPrice(models.Model):
     name = models.CharField(max_length=255)
