@@ -49,6 +49,9 @@ class Booking(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     notes = models.TextField(blank=True)
 
+    last_note_update = models.DateTimeField(null=True, blank=True)
+    last_note_read = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         ordering = ["-created_at"]
         indexes = [
@@ -61,7 +64,17 @@ class Booking(models.Model):
     def save(self, *args, **kwargs):
         self.full_clean()
 
-        if self.check_in and self.check_out:
+        if not self.pk:
+            should_recalculate = True
+        else:
+            old = Booking.objects.get(pk=self.pk)
+            should_recalculate = (
+                    old.room_id != self.room_id
+                    or old.check_in != self.check_in
+                    or old.check_out != self.check_out
+            )
+
+        if should_recalculate:
             self.total_price = calculate_booking_total_price(
                 room=self.room,
                 check_in=self.check_in,
