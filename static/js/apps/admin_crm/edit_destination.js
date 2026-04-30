@@ -38,6 +38,6 @@ function reindexRows() {
 document.body.addEventListener("htmx:afterSwap", reindexRows);
 document.body.addEventListener("htmx:afterRequest", function (e) {
     if (e.detail.successful) {
-        reindexRows();   // 🔥 ВАЖЛИВО для delete
+        reindexRows();   // 🔥 IMPORTANT for delete
     }
 });
