@@ -94,3 +94,13 @@ class Booking(models.Model):
                 self.room, self.check_in, self.check_out, self.pk
         ):
             raise ValidationError("Room is already booked for selected dates")
+
+    @property
+    def has_unread_notes(self):
+        return (
+                self.last_note_update and
+                (
+                        not self.last_note_read or
+                        self.last_note_update > self.last_note_read
+                )
+        )
