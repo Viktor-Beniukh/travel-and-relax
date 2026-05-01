@@ -255,3 +255,7 @@ form input:focus {
 .htmx-request .btn-text {
   display: none;
 }
+
+.completed-badge {
+  background-color: #6c6c6c;
+}
