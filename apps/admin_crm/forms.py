@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
 
+from apps.booking.models import Booking
 from apps.destinations.models import (
     Country,
     Amenity,
@@ -645,4 +645,22 @@ class SeasonalPriceEditForm(forms.ModelForm):
                     "type": "date",
                 }
             ),
+        }
+
+
+class BookingNotesForm(forms.ModelForm):
+    class Meta:
+        model = Booking
+        fields = ["notes"]
+
+        widgets = {
+            "notes": forms.Textarea(
+                attrs={
+                    "class": "form-control rounded-3",
+                    "placeholder": "Enter note...",
+                    "rows": 4,
+                    "required": True
+                },
+            ),
+
         }
