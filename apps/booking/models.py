@@ -104,3 +104,9 @@ class Booking(models.Model):
                         self.last_note_update > self.last_note_read
                 )
         )
+
+    @property
+    def nights(self):
+        if self.check_in and self.check_out:
+            return (self.check_out - self.check_in).days
+        return 0
