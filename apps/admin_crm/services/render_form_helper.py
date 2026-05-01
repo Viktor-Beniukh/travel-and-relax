@@ -101,3 +101,13 @@ def render_seasonal_prices_form_response(request, form, seasonal):
     )
     response["HX-Trigger"] = json.dumps({"openSeasonalModal": True})
     return response
+
+
+def render_booking_notes_form_response(request, form, booking):
+    response = render(
+        request=request,
+        template_name="apps/admin_crm/partials/bookings/booking_note_edit_form.html",
+        context={"form": form, "booking": booking},
+    )
+    response["HX-Trigger"] = json.dumps({"openBookingNoteModal": True})
+    return response
