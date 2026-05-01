@@ -1,0 +1,13 @@
+<form method="post" id="booking-note-edit-form"
+      hx-post="{% url 'admin_crm:booking_note_edit' booking.id %}"
+      hx-target="#booking-note-text-{{ booking.id }}"
+      hx-swap="outerHTML">
+  {% csrf_token %}
+  <h6 class="text-center mb-3"><b>Booking</b> #{{ booking.id }}</h6>
+  {{ form.as_p }}
+  <div class="d-flex justify-content-end">
+    <button type="submit" class="btn btn-primary rounded-pill">
+      <i class="fas fa-edit me-1"></i> Edit Note
+    </button>
+  </div>
+</form>

@@ -310,4 +310,34 @@ urlpatterns = [
         views.seasonal_price_multiplier_display_edit_form_view,
         name="seasonal_multiplier_edit_form",
     ),
+    path(
+        "bookings/",
+        views.booking_list_view,
+        name="booking_list",
+    ),
+    path(
+        "bookings/block/",
+        views.booking_block_view,
+        name="booking_block",
+    ),
+    path(
+        "bookings/<int:booking_id>/",
+        views.booking_detail_view,
+        name="booking_detail"
+    ),
+    path(
+        "bookings/<int:booking_id>/edit-note/",
+        views.booking_notes_edit_view,
+        name="booking_note_edit",
+    ),
+    path(
+        "bookings/<int:booking_id>/delete-note/",
+        views.booking_notes_delete_view,
+        name="booking_note_delete",
+    ),
+    path(
+        "bookings/<int:booking_id>/note-cell/",
+        views.booking_notes_cell_view,
+        name="booking_note_cell"
+    ),
 ]

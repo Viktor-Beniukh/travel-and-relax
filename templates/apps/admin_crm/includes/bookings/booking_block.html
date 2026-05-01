@@ -1,0 +1,25 @@
+{% include "apps/admin_crm/includes/bookings/booking_filters.html" %}
+
+<div class="table-responsive">
+  <table class="table table-bordered text-center table-hover align-middle">
+    <thead class="text-white bg-primary">
+    <tr>
+      <th>#</th>
+      <th>Customer</th>
+      <th>Room / Location</th>
+      <th>Dates</th>
+      <th>Status</th>
+      <th>Price</th>
+      <th>Guests</th>
+      <th>Created</th>
+      <th>Notes</th>
+      <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody id="booking-table-body" data-start-index="{{ start_index }}">
+      {% include "apps/admin_crm/includes/bookings/booking_table_body.html" with bookings=bookings start_index=start_index %}
+    </tbody>
+  </table>
+</div>
+
+{% include "apps/admin_crm/includes/bookings/booking_pagination.html" %}

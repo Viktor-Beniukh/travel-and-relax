@@ -1,0 +1,94 @@
+<form
+  hx-get="{% url 'admin_crm:booking_block' %}"
+  hx-target="#booking-block"
+  hx-swap="innerHTML"
+  hx-trigger="submit, keyup changed delay:400ms from:input, change from:select"
+  class="row g-2 mb-4 bg-light rounded-3 p-2">
+
+    <div class="col-md-3">
+      <div class="input-group">
+        <span class="input-group-text">
+          <i class="bi bi-search"></i>
+        </span>
+
+        <input type="text"
+               name="search"
+               class="form-control"
+               value="{{ request.GET.search }}"
+               placeholder="Search...">
+
+        {% if request.GET.search %}
+          <button
+            type="button"
+            class="btn btn-sm"
+            style="background-color: lightgray; color: #454d55;"
+            hx-get="{% url 'admin_crm:booking_block' %}"
+            hx-target="#booking-block"
+            hx-include="closest form"
+            hx-on:click="this.closest('form').querySelector('input[name=search]').value=''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-md-2">
+      <select name="user" class="form-select">
+        <option value="">All Users</option>
+        {% for user in users %}
+          <option value="{{ user.id }}"
+            {% if request.GET.user == user.id|stringformat:"s" %}selected{% endif %}>
+            {{ user.get_full_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="room" class="form-select">
+        <option value="">All rooms</option>
+        {% for room in rooms %}
+          <option value="{{ room.id }}"
+            {% if request.GET.room == room.id|stringformat:"s" %}selected{% endif %}>
+            {{ room.name }} ({{ room.hotel.name }}, {{ room.hotel.destination.name }}, {{ room.hotel.destination.country.name }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="status" class="form-select">
+        <option value="">All</option>
+        <option value="pending" {% if request.GET.status == "pending" %}selected{% endif %}>Pending</option>
+        <option value="confirmed" {% if request.GET.status == "confirmed" %}selected{% endif %}>Confirmed</option>
+        <option value="cancelled" {% if request.GET.status == "cancelled" %}selected{% endif %}>Cancelled</option>
+        <option value="completed" {% if request.GET.status == "completed" %}selected{% endif %}>Completed</option>
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="sort" class="form-select">
+        <option value="" {% if not request.GET.sort %}selected{% endif %}>Default</option>
+        <option value="price_desc" {% if request.GET.sort == "price_desc" %}selected{% endif %}>Total Price: High → Low</option>
+        <option value="price_asc" {% if request.GET.sort == "price_asc" %}selected{% endif %}>Total Price: Low → High</option>
+        <option value="check_in_desc" {% if request.GET.sort == "check_in_desc" %}selected{% endif %}>Start date: New → Old</option>
+        <option value="check_in_asc" {% if request.GET.sort == "check_in_asc" %}selected{% endif %}>Start date: Old → New</option>
+        <option value="check_out_desc" {% if request.GET.sort == "check_out_desc" %}selected{% endif %}>End date: New → Old</option>
+        <option value="check_out_asc" {% if request.GET.sort == "check_out_asc" %}selected{% endif %}>End date: Old → New</option>
+        <option value="created_desc" {% if request.GET.sort == "created_desc" %}selected{% endif %}>Created: New → Old</option>
+        <option value="created_asc" {% if request.GET.sort == "created_asc" %}selected{% endif %}>Created: Old → New</option>
+        <option value="guests_desc" {% if request.GET.sort == "guests_desc" %}selected{% endif %}>Guests: More → Less</option>
+        <option value="guests_asc" {% if request.GET.sort == "guests_asc" %}selected{% endif %}>Guests: Less → More</option>
+      </select>
+    </div>
+
+    <div class="col-md-1">
+      <button type="button"
+              hx-get="{% url 'admin_crm:booking_block' %}"
+              hx-target="#booking-block"
+              class="btn btn-outline-danger rounded-pill">
+        <i class="fas fa-redo-alt me-1"></i> Clear
+      </button>
+    </div>
+
+</form>

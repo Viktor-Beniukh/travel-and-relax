@@ -1,0 +1,18 @@
+<title>{{ title }}</title>
+
+<div class="container-fluid">
+
+  <div class="mb-3">
+    <h2 class="fw-bold mb-5 text-center">All Bookings</h2>
+  </div>
+
+  <div class="card shadow-lg">
+    <div class="card-body" id="booking-block">
+      {% include "apps/admin_crm/includes/bookings/booking_block.html" %}
+    </div>
+  </div>
+
+</div>
+
+{% include "apps/admin_crm/includes/bookings/booking_note_edit_modal.html" %}
+{% include "apps/admin_crm/includes/bookings/booking_detail_modal.html" %}

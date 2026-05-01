@@ -1,0 +1,40 @@
+<div class="card-body" id="booking-note-detail">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">
+      <i class="bi bi-sticky me-2"></i>Notes
+      {% if booking.notes %}
+        <button
+            class="btn btn-sm text-danger ms-1 p-0 border-0"
+            hx-post="{% url 'admin_crm:booking_note_delete' booking.id %}"
+            hx-target="#booking-note-detail"
+            hx-swap="outerHTML"
+            hx-confirm="Are you sure you want to delete this note?"
+            title="Delete note">
+          <i class="bi bi-trash fs-6"></i>
+        </button>
+      {% endif %}
+    </h5>
+
+    <div>
+      {% if booking.notes and booking.last_note_update %}
+        <small class="text-muted">
+          Updated on: {{ booking.last_note_update|date:"Y-m-d H:i" }}
+        </small>
+      {% endif %}
+    </div>
+
+  </div>
+
+
+  <div class="border rounded p-3 bg-light" style="min-height: 100px;">
+    {% if booking.notes %}
+      <p class="mb-0" style="white-space: pre-line;">
+        {{ booking.notes }}
+      </p>
+    {% else %}
+      <p class="text-muted mb-0">No notes yet — add something important</p>
+    {% endif %}
+  </div>
+
+</div>

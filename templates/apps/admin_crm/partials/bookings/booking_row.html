@@ -1,0 +1,78 @@
+{% load humanize %}
+
+<tr id="booking-row-{{ booking.id }}">
+  <td class="row-index">{{ index }}</td>
+  <td>
+     {% if booking.user %}
+       {{ booking.user.get_full_name }}
+     {% elif booking.full_name %}
+       {{ booking.full_name }}
+     {% elif booking.email %}
+       {{ booking.email }}
+     {% else %}
+        —
+     {% endif %}
+  </td>
+  <td>
+    <strong>{{ booking.room.name }}</strong><br>
+    <small class="text-muted">
+      {{ booking.room.hotel.name }}<br>
+      {{ booking.room.hotel.destination.name }}, {{ booking.room.hotel.destination.country.name }}
+    </small>
+  </td>
+  <td>
+    <strong>{{ booking.check_in|date:"d M" }}</strong>
+    →
+    <strong>{{ booking.check_out|date:"d M" }}</strong><br>
+    <small class="text-muted">
+      {{ booking.nights }} nights
+    </small>
+  </td>
+  <td>
+    {% if booking.status == "pending" %}
+      <span class="badge bg-warning text-dark p-2">Pending</span>
+    {% elif booking.status == "confirmed" %}
+      <span class="badge bg-success p-2">Confirmed</span>
+    {% elif booking.status == "cancelled" %}
+      <span class="badge bg-danger p-2">Cancelled</span>
+    {% elif booking.status == "completed" %}
+      <span class="badge completed-badge p-2">Completed</span>
+    {% endif %}
+  </td>
+  <td class="fw-semibold">
+    <i class="bi bi-currency-dollar"></i>{{ booking.total_price|floatformat:2|intcomma }}
+  </td>
+  <td><i class="bi bi-people-fill"></i> {{ booking.guests_count }}</td>
+  <td>
+    {{ booking.created_at|date:"d M Y" }}<br>
+    <small class="text-muted">
+      {{ booking.created_at|time:"H:i" }}
+    </small>
+  </td>
+
+  {% include "apps/admin_crm/partials/bookings/booking_notes_cell.html" %}
+
+  <td class="align-middle text-center" style="white-space: nowrap;">
+    <div class="d-flex justify-content-center align-items-center gap-2">
+      <a href="#"
+          class="btn btn-sm text-primary ms-1 p-0 border-0"
+          hx-get="{% url 'admin_crm:booking_detail' booking.id %}"
+          hx-target="#booking-detail-modal-body"
+          hx-trigger="click"
+          data-bs-toggle="modal"
+          data-bs-target="#bookingDetailModal"
+          title="Show notes">
+        <i class="fa fa-eye fs-6"></i>
+      </a>
+
+      <button
+          class="btn btn-sm text-success ms-1 p-0 border-0"
+          hx-get="{% url 'admin_crm:booking_note_edit' booking.id %}"
+          hx-target="#booking-note-edit-modal-body"
+          hx-trigger="click"
+          title="Edit Note">
+        <i class="bi bi-pencil fs-6"></i>
+      </button>
+    </div>
+  </td>
+</tr>

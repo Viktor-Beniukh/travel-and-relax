@@ -29,8 +29,9 @@ from apps.admin_crm.forms import (
     RoomDiscountCreateForm,
     RoomDiscountEditForm,
     SeasonalPriceCreateForm,
-    SeasonalPriceEditForm
+    SeasonalPriceEditForm, BookingNotesForm
 )
+from apps.admin_crm.services.bookings_helper import get_bookings_context
 from apps.admin_crm.services.destinations_helper import get_destinations_page
 from apps.admin_crm.services.discount_helper import (
     get_discounts_context,
@@ -50,7 +51,8 @@ from apps.admin_crm.services.render_form_helper import (
     render_room_form_response,
     render_room_notes_form_response,
     render_discount_form_response,
-    render_seasonal_prices_form_response
+    render_seasonal_prices_form_response,
+    render_booking_notes_form_response
 )
 from apps.admin_crm.services.reviews_context import get_reviews_context
 from apps.admin_crm.services.rooms_helper import (
@@ -63,6 +65,7 @@ from apps.admin_crm.services.seasonal_price_helper import (
     get_seasonal_prices_with_related
 )
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
+from apps.booking.models import Booking
 from apps.destinations.models import (
     Country,
     Amenity,
@@ -1461,4 +1464,134 @@ def seasonal_price_multiplier_display_edit_form_view(request, seasonal_id):
             "apps/admin_crm/partials/pricing/seasonal/seasonal_price_multiplier_edit_form.html"
         ),
         context={"seasonal": seasonal}
+    )
+
+
+@admin_required
+def booking_list_view(request):
+    context = get_bookings_context(request=request)
+
+    context.update({
+        "title": "Travel & Relax - All Bookings",
+    })
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/all_bookings.html",
+        context=context
+    )
+
+
+@admin_required
+def booking_block_view(request):
+    context = get_bookings_context(request=request)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/bookings/booking_block.html",
+        context=context
+    )
+
+
+@admin_required
+def booking_notes_edit_view(request, booking_id):
+    booking = get_object_or_404(Booking, pk=booking_id)
+
+    if request.method == "POST":
+        form = BookingNotesForm(request.POST, instance=booking)
+        if form.is_valid():
+
+            old_notes = Booking.objects.get(pk=booking.id).notes
+            booking = form.save(commit=False)
+
+            if booking.notes != old_notes:
+                booking.last_note_update = timezone.now()
+
+            booking.save()
+
+            response = render(
+                request=request,
+                template_name="apps/admin_crm/partials/bookings/booking_notes_cell.html",
+                context={"booking": booking},
+            )
+
+            response["HX-Trigger"] = json.dumps({
+                "bookingNotesUpdated": {
+                    "booking_id": booking.id,
+                }
+            })
+
+            return response
+
+        return render_booking_notes_form_response(
+            request=request, form=form, booking=booking
+        )
+
+    form = BookingNotesForm(instance=booking)
+
+    return render_booking_notes_form_response(
+        request=request, form=form, booking=booking
+    )
+
+
+@admin_required
+def booking_detail_view(request, booking_id: int):
+    booking = get_object_or_404(Booking, pk=booking_id)
+
+    booking.refresh_from_db()
+
+    if booking.notes:
+        booking.last_note_read = timezone.now()
+        booking.save(update_fields=["last_note_read"])
+
+    response = render(
+        request=request,
+        template_name="apps/admin_crm/partials/bookings/booking_notes_detail.html",
+        context={"booking": booking},
+    )
+
+    response["HX-Trigger"] = json.dumps({
+        "bookingNotesRead": {
+            "booking_id": booking.id,
+        }
+    })
+
+    return response
+
+
+@admin_required
+def booking_notes_delete_view(request, booking_id):
+    booking = get_object_or_404(Booking, pk=booking_id)
+
+    if request.method == "POST":
+
+        if booking.notes:
+            booking.notes = ""
+            booking.last_note_update = timezone.now()
+            booking.last_note_read = timezone.now()  # so that it does not glow like unread
+            booking.save(update_fields=["notes", "last_note_update", "last_note_read"])
+
+        response = render(
+            request=request,
+            template_name="apps/admin_crm/partials/bookings/booking_notes_detail.html",
+            context={"booking": booking}
+        )
+
+        response["HX-Trigger"] = json.dumps({
+            "bookingNotesDeleted": {
+                "booking_id": booking.id,
+            }
+        })
+
+        return response
+
+
+@admin_required
+def booking_notes_cell_view(request, booking_id):
+    booking = get_object_or_404(Booking, pk=booking_id)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/bookings/booking_notes_cell.html",
+        context={"booking": booking},
     )

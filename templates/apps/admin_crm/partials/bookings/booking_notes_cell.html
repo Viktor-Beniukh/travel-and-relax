@@ -1,0 +1,21 @@
+<td id="booking-note-text-{{ booking.id }}"
+    hx-trigger="bookingNotesDeleted from:body, bookingNotesRead from:body"
+    hx-get="{% url 'admin_crm:booking_note_cell' booking.id %}"
+    hx-swap="outerHTML">
+  {% if booking.has_unread_notes %}
+    <a style="cursor: pointer"
+       hx-get="{% url 'admin_crm:booking_detail' booking.id %}"
+       hx-target="#booking-detail-modal-body"
+       hx-trigger="click"
+       data-bs-toggle="modal"
+       data-bs-target="#bookingDetailModal"
+      title="You have unread notes">
+
+      <i class="bi bi-sticky-fill text-danger"></i>
+    </a>
+  {% elif booking.notes %}
+    <i class="bi bi-sticky-fill text-success" title="Notes already read" style="cursor: default;"></i>
+  {% else %}
+    <i class="bi bi-sticky text-muted" title="No notes" style="cursor: default;"></i>
+  {% endif %}
+</td>
