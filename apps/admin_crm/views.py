@@ -222,9 +222,9 @@ def toggle_review_as_published_view(request, review_id: int):
     """Toggles review publishing (yes/no)"""
     review = get_object_or_404(Review, id=review_id)
 
-    review.is_published = not review.is_published
-
-    review.save(update_fields=["is_published"])
+    if review.is_checked:
+        review.is_published = not review.is_published
+        review.save(update_fields=["is_published"])
 
     html = render_to_string(
         request=request,
