@@ -201,7 +201,7 @@ def all_reviews_view_partial(request):
 
 @admin_required
 def mark_review_as_checked_view(request, review_id: int):
-    """Toggles review checking (checked/unchecked)"""
+    """Marks review checking (checked/unchecked)"""
     review = get_object_or_404(Review, id=review_id)
 
     if not review.is_checked:
