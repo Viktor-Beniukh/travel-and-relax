@@ -218,6 +218,24 @@ def mark_review_as_checked_view(request, review_id: int):
 
 
 @admin_required
+def toggle_review_as_published_view(request, review_id: int):
+    """Toggles review publishing (yes/no)"""
+    review = get_object_or_404(Review, id=review_id)
+
+    review.is_published = not review.is_published
+
+    review.save(update_fields=["is_published"])
+
+    html = render_to_string(
+        request=request,
+        template_name="apps/admin_crm/partials/reviews/review_published_cell.html",
+        context={"review": review},
+    )
+
+    return HttpResponse(html)
+
+
+@admin_required
 def crm_dictionary_view(request):
     country_query = request.GET.get("country_search", "")
     amenity_query = request.GET.get("amenity_search", "")

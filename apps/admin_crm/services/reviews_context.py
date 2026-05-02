@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 
 def get_reviews_context(request):
     review_filter = request.GET.get("checked")
+    published_filter = request.GET.get("published")
 
     user_id = request.GET.get("user_id")
     try:
@@ -36,6 +37,10 @@ def get_reviews_context(request):
     if value is not None:
         reviews = reviews.filter(is_checked=value)
 
+    published_value = FILTER_MAP.get(published_filter)
+    if published_value is not None:
+        reviews = reviews.filter(is_published=published_value)
+
     users_with_reviews = (
         User.objects.filter(id__in=Review.objects.values_list("user_id", flat=True))
         .distinct()
@@ -52,5 +57,6 @@ def get_reviews_context(request):
         "start_index": page_obj.start_index(),
         "selected_user_id": user_id,
         "review_filter": review_filter,
+        "published_filter": published_filter,
         "users_with_reviews": users_with_reviews,
     }

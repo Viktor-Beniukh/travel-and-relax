@@ -46,6 +46,11 @@ urlpatterns = [
         name="mark_review"
     ),
     path(
+        "reviews/toggle-review/<int:review_id>/",
+        views.toggle_review_as_published_view,
+        name="toggle_review"
+    ),
+    path(
         "dictionary/",
         views.crm_dictionary_view,
         name="crm_dictionary"

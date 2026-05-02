@@ -1,0 +1,23 @@
+<td width="100" class="review-published-cell"
+    hx-post="{% url 'admin_crm:toggle_review' review.id %}"
+    hx-target="#review-publishing-{{ review.id }}"
+    hx-swap="outerHTML"
+    hx-trigger="click"
+    id="review-publishing-{{ review.id }}"
+    style="cursor:pointer;">
+  {% if review.is_published %}
+    <span class="badge bg-success p-2">Yes</span>
+  {% else %}
+    <span class="badge bg-danger p-2">No</span>
+  {% endif %}
+</td>
+
+<script>
+  document.body.addEventListener('htmx:afterSwap', function(event) {
+    const el = event.target.closest('.review-published-cell');
+    if (el) {
+      el.classList.add('htmx-updated');
+      setTimeout(() => el.classList.remove('htmx-updated'), 2000);
+    }
+  });
+</script>
