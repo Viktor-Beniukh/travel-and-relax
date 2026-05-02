@@ -11,6 +11,7 @@ class Review(models.Model):
     content = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     is_checked = models.BooleanField(default=False)
+    is_published = models.BooleanField(default=False)
 
     class Meta:
         ordering = ("-created_at",)
