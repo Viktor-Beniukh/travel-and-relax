@@ -8,7 +8,7 @@ def get_cached_reviews():
 
     if not reviews:
         reviews = list(
-            Review.objects.filter(is_checked=True)
+            Review.objects.filter(is_checked=True, is_published=True)
             .select_related("user", "user__profile")
         )
         cache.set("reviews_is_checked", reviews, timeout=60 * 15)
