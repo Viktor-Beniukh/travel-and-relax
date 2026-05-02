@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 def get_reviews_context(request):
     review_filter = request.GET.get("checked")
     published_filter = request.GET.get("published")
+    sort = request.GET.get("sort")
 
     user_id = request.GET.get("user_id")
     try:
@@ -47,6 +48,20 @@ def get_reviews_context(request):
         .order_by("first_name", "last_name")
         .only("id", "first_name", "last_name")
     )
+
+    SORT_MAP = {
+        "is_checked_desc": "-is_checked",
+        "is_checked_asc": "is_checked",
+        "is_published_desc": "-is_published",
+        "is_published_asc": "is_published",
+    }
+
+    default_sort = "-is_checked"
+
+    if sort in SORT_MAP:
+        reviews = reviews.order_by(SORT_MAP[sort])
+    elif default_sort:
+        reviews = reviews.order_by(default_sort)
 
     paginator = Paginator(reviews, 3)
     page_obj = paginator.get_page(page_number)

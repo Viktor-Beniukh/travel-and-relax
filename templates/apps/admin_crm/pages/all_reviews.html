@@ -36,6 +36,14 @@
           {% endfor %}
         </select>
 
+        <select name="sort" class="form-select">
+          <option value="" {% if not request.GET.sort %}selected{% endif %}>Default</option>
+          <option value="is_checked_desc" {% if request.GET.sort == "is_checked_desc" %}selected{% endif %}>Checked ↑</option>
+          <option value="is_checked_asc" {% if request.GET.sort == "is_checked_asc" %}selected{% endif %}>Checked ↓</option>
+          <option value="is_published_desc" {% if request.GET.sort == "is_published_desc" %}selected{% endif %}>Published ↑</option>
+          <option value="is_published_asc" {% if request.GET.sort == "is_published_asc" %}selected{% endif %}>Published ↓</option>
+        </select>
+
       </div>
       <div>
         <!-- Clear button -->
