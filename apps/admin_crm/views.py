@@ -506,6 +506,11 @@ def destination_edit_view(request, destination_id: int):
 def destination_delete_view(request, destination_id: int):
     if request.method == "POST":
         destination = get_object_or_404(Destination, pk=destination_id)
+
+        if destination.image:
+            if os.path.isfile(destination.image.path):
+                os.remove(destination.image.path)
+
         destination.delete()
 
         context = get_destinations_page(request=request)
