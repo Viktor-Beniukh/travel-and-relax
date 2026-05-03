@@ -29,7 +29,8 @@ from apps.admin_crm.forms import (
     RoomDiscountCreateForm,
     RoomDiscountEditForm,
     SeasonalPriceCreateForm,
-    SeasonalPriceEditForm, BookingNotesForm
+    SeasonalPriceEditForm,
+    BookingNotesForm
 )
 from apps.admin_crm.services.bookings_helper import get_bookings_context
 from apps.admin_crm.services.destinations_helper import get_destinations_page
