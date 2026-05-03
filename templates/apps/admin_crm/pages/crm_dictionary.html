@@ -64,7 +64,7 @@
               </tr>
             </thead>
             <tbody id="countries-table">
-              {% include "apps/admin_crm/partials/country/countries_table.html" %}
+              {% include "apps/admin_crm/partials/country/countries_table.html" with country_query=country_query %}
             </tbody>
           </table>
         </div>

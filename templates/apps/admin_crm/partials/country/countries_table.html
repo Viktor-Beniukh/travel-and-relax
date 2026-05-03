@@ -1,5 +1,5 @@
 {% for country in countries %}
-  {% include "apps/admin_crm/partials/country/country_row.html" with country=country %}
+  {% include "apps/admin_crm/partials/country/country_row.html" with country=country country_query=country_query %}
 {% empty %}
   <tr><td colspan="3">No countries</td></tr>
 {% endfor %}
