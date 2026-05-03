@@ -1,6 +1,6 @@
 {% load humanize %}
 
-<td
+<td width="100"
   id="room-price-{{ room.id }}"
   hx-get="{% url 'admin_crm:room_price_edit_form' room.id %}"
   hx-target="#room-price-{{ room.id }}"
