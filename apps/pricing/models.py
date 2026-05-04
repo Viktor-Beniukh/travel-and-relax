@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 
 from apps.destinations.models import Room
@@ -71,7 +72,11 @@ class SeasonalPrice(models.Model):
     price_multiplier = models.DecimalField(
         max_digits=5,
         decimal_places=2,
-        default=Decimal("1.00")
+        default=Decimal("1.00"),
+        validators=[
+            MinValueValidator(Decimal("0.1")),
+            MaxValueValidator(Decimal("5.0")),
+        ]
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
