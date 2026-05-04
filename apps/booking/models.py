@@ -95,6 +95,10 @@ class Booking(models.Model):
         ):
             raise ValidationError("Room is already booked for selected dates")
 
+        if not self.user:
+            if not self.email or not self.full_name:
+                raise ValidationError("Guest bookings require name and email")
+
     @property
     def has_unread_notes(self):
         return (
