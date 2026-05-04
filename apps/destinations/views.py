@@ -1,6 +1,7 @@
 from django.db.models import Prefetch, F
 from django.shortcuts import get_object_or_404
 
+from apps.booking.services.get_booked_ranges import get_booked_ranges
 from apps.destinations.models import Destination, Hotel, HotelImage, Room, RoomImage
 from apps.main.services.htmx_utils import render_with_htmx
 
@@ -129,10 +130,13 @@ def get_room_detail_view(request, destination_slug: str, hotel_slug: str, room_s
     )
     room.refresh_from_db()  # to display actual value
 
+    booked_ranges = get_booked_ranges(room=room)
+
     context = {
         "title": f"Travel & Relax - {room.name}",
         "room": room,
         "hotel": room.hotel,
+        "booked_ranges": booked_ranges,
         "page_name": "Room Detail"
     }
 
