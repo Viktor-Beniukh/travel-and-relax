@@ -156,6 +156,7 @@ class Room(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     notes = models.TextField(blank=True)
+    views_count = models.PositiveIntegerField(default=0)
 
     amenities = models.ManyToManyField(
         Amenity, blank=True, related_name="rooms"
