@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django import forms
 from django.contrib.auth import get_user_model
 
@@ -573,6 +575,18 @@ class RoomDiscountEditForm(BaseRoomDiscountForm):
 
 
 class SeasonalPriceCreateForm(forms.ModelForm):
+    price_multiplier = forms.DecimalField(
+        min_value=Decimal("0.1"),
+        max_value=Decimal("5.0"),
+        step_size=Decimal("0.01"),
+        help_text="Range: 0.1 (discount) → 5.0 (peak season)",
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control rounded-3",
+            }
+        )
+    )
+
     class Meta:
         model = SeasonalPrice
         fields = (
@@ -588,13 +602,6 @@ class SeasonalPriceCreateForm(forms.ModelForm):
                 attrs={
                     "class": "form-control rounded-3",
                     "placeholder": "Enter Seasonal Name...",
-                }
-            ),
-            "price_multiplier": forms.NumberInput(
-                attrs={
-                    "class": "form-control rounded-3",
-                    "min": 1,
-                    "step": "0.01"
                 }
             ),
             "room": forms.Select(
