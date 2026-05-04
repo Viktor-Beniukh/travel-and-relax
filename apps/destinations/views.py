@@ -1,5 +1,5 @@
 from django.db.models import Prefetch, F
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import get_object_or_404
 
 from apps.destinations.models import Destination, Hotel, HotelImage, Room, RoomImage
 from apps.main.services.htmx_utils import render_with_htmx
