@@ -5,12 +5,25 @@ from apps.pricing.models import RoomDiscount
 
 
 class PricingService:
-    def __init__(self, room, check_date=None):
+    def __init__(self, room, check_date=None, seasonal_prices=None, discounts=None):
         self.room = room
         self.check_date = check_date
         self.price = room.price_per_night
+        self._seasonal_prices = seasonal_prices
+        self._discounts = discounts
 
     def calculate(self):
+        """
+        Pricing rules order (IMPORTANT):
+
+        1. Apply seasonal multiplier first
+        2. Apply discounts on top of seasonal price
+
+        This means discounts are calculated from the adjusted (seasonal) price,
+        not from the base room price.
+
+        ⚠️ Do not change order without business approval.
+        """
         self.apply_seasonal()
         self.apply_discounts()
         self.apply_final_rules()
@@ -21,7 +34,13 @@ class PricingService:
             return
 
         seasonal = (
-            self.room.seasonal_prices.filter(
+            self._seasonal_prices
+            if self._seasonal_prices is not None
+            else self.room.seasonal_prices.all()
+        )
+
+        seasonal = (
+            seasonal.filter(
                 date_from__lte=self.check_date,
                 date_to__gte=self.check_date
             )
@@ -33,7 +52,11 @@ class PricingService:
             self.price *= seasonal.price_multiplier
 
     def apply_discounts(self):
-        discounts = self.room.discounts.filter(is_active=True)
+        discounts = (
+            self._discounts
+            if self._discounts is not None
+            else self.room.discounts.filter(is_active=True)
+        )
 
         if self.check_date:
             discounts = discounts.filter(
@@ -42,6 +65,8 @@ class PricingService:
             )
 
         best_discount = Decimal("0.00")
+
+        discounts = list(discounts)
 
         for discount in discounts:
             if discount.discount_type == RoomDiscount.DiscountType.PERCENT:
@@ -57,6 +82,8 @@ class PricingService:
         # safety floor
         if self.price < 0:
             self.price = Decimal("0.00")
+
+        self.price = self.price.quantize(Decimal("0.01"))
 
         # optional: min price rule (future)
         # if self.price < self.room.min_price:
