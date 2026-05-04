@@ -65,7 +65,15 @@
 
       <div class="col-12">
         <div class="text-center">
-          <a class="btn btn-primary rounded-pill py-3 px-5 mt-2 text-uppercase" href="" style="letter-spacing: 2px;">Destination More</a>
+          <a class="btn btn-primary rounded-pill py-3 px-5 mt-2 text-uppercase"
+             href="{% url 'destinations:destination_list' %}"
+             hx-get="{% url 'destinations:destination_list' %}"
+             hx-target="#main-content"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             style="letter-spacing: 2px;">
+            <i class="fa fa-map-marker-alt me-2"></i> Destination More
+          </a>
         </div>
       </div>
     </div>
