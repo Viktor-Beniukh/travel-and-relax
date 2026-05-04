@@ -68,6 +68,8 @@
   <script src="{% static 'js/apps/main/auto_dismiss.js' %}"></script>
   <script src="{% static 'js/apps/users/password_toggle.js' %}"></script>
   <script src="{% static 'js/apps/subscribers/subscribers.js' %}"></script>
+  <script src="{% static 'js/htmx_smooth.js' %}"></script>
+  <script src="{% static 'js/apps/destinations/init_gallery_modal.js' %}"></script>
   <script>
 
     // When loading a page normally
@@ -81,6 +83,7 @@
       if (evt.detail.target.id === "main-content") {
         setActiveNavLink();
         closeNavbarOnMobile();
+        smoothScrollTo(370, 500); // scroll to top: 370 in 0.5 seconds
       }
       dismissMessages()
 
