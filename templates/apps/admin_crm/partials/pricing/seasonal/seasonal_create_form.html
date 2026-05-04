@@ -21,6 +21,11 @@
   <div class="mb-3">
     {{ form.price_multiplier.label_tag }}
     {{ form.price_multiplier }}
+    {% if form.price_multiplier.help_text %}
+      <small class="form-text text-muted">
+        {{ form.price_multiplier.help_text }}
+      </small>
+    {% endif %}
     {% if form.price_multiplier.errors %}
       <div class="text-danger small">{{ form.price_multiplier.errors }}</div>
     {% endif %}

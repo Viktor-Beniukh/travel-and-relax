@@ -5,6 +5,7 @@ import logging
 from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponse
@@ -1443,12 +1444,10 @@ def seasonal_price_multiplier_update_view(request, seasonal_id):
                 raise InvalidOperation("Price multiplier is required")
 
             price_multiplier = Decimal(raw_multiplier)
-            if price_multiplier < 0:
-                error = "Price multiplier must be positive"
-                raise InvalidOperation("Price multiplier must be positive")
 
             if price_multiplier != seasonal.price_multiplier:
                 seasonal.price_multiplier = price_multiplier
+                seasonal.full_clean(exclude=["name", "room", "date_from", "date_to"])
                 seasonal.save(update_fields=["price_multiplier"])
 
             # ✅ SUCCESS → display
@@ -1463,6 +1462,10 @@ def seasonal_price_multiplier_update_view(request, seasonal_id):
             if not error:
                 error = "Invalid price multiplier. Please enter a valid number."
             logger.warning("Invalid price multiplier input.")
+
+        except ValidationError as e:
+            # 🔥 catch MinValue / MaxValue
+            error = list(e.messages)[0]
 
     # ❌ ERROR → return form back
     return render(
