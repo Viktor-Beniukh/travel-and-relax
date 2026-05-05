@@ -2,6 +2,7 @@ from decimal import Decimal
 from django.db.models import Q
 
 from apps.pricing.models import RoomDiscount
+from apps.pricing.services.breakdown_price import PriceBreakdown
 
 
 class PricingService:
@@ -14,24 +15,31 @@ class PricingService:
 
     def calculate(self):
         """
-        Pricing rules order (IMPORTANT):
-
-        1. Apply seasonal multiplier first
-        2. Apply discounts on top of seasonal price
-
-        This means discounts are calculated from the adjusted (seasonal) price,
-        not from the base room price.
-
-        ⚠️ Do not change order without business approval.
+        Returns full pricing breakdown
         """
-        self.apply_seasonal()
-        self.apply_discounts()
-        self.apply_final_rules()
-        return self.price
 
-    def apply_seasonal(self):
+        base_price = self.room.price_per_night
+
+        price = base_price
+
+        price, multiplier = self._apply_seasonal(price)
+
+        price, discount = self._apply_discounts(price)
+
+        price = self._apply_final_rules(price)
+
+        return PriceBreakdown(
+            base=base_price,
+            multiplier=multiplier,
+            discount=discount,
+            total=price,
+        )
+
+    def _apply_seasonal(self, price):
+        multiplier = Decimal("1.00")
+
         if not self.check_date:
-            return
+            return price, multiplier
 
         seasonal = (
             self._seasonal_prices
@@ -49,9 +57,14 @@ class PricingService:
         )
 
         if seasonal:
-            self.price *= seasonal.price_multiplier
+            multiplier = seasonal.price_multiplier
+            price = price * multiplier
 
-    def apply_discounts(self):
+        return price, multiplier
+
+    def _apply_discounts(self, price):
+        best_discount = Decimal("0.00")
+
         discounts = (
             self._discounts
             if self._discounts is not None
@@ -64,27 +77,18 @@ class PricingService:
                 Q(date_to__gte=self.check_date) | Q(date_to__isnull=True),
             )
 
-        best_discount = Decimal("0.00")
-
-        discounts = list(discounts)
-
         for discount in discounts:
             if discount.discount_type == RoomDiscount.DiscountType.PERCENT:
-                value = self.price * discount.value / Decimal("100")
+                value = price * discount.value / Decimal("100")
             else:
-                value = min(discount.value, self.price)
+                value = min(discount.value, price)
 
             best_discount = max(best_discount, value)
 
-        self.price -= best_discount
+        return price - best_discount, best_discount
 
-    def apply_final_rules(self):
-        # safety floor
-        if self.price < 0:
-            self.price = Decimal("0.00")
+    def _apply_final_rules(self, price):
+        if price < 0:
+            price = Decimal("0.00")
 
-        self.price = self.price.quantize(Decimal("0.01"))
-
-        # optional: min price rule (future)
-        # if self.price < self.room.min_price:
-        #     self.price = self.room.min_price
+        return price.quantize(Decimal("0.01"))
