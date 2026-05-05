@@ -91,6 +91,18 @@
         </div>
         {% endif %}
 
+        <div class="mt-4 p-3 border rounded shadow-sm bg-light">
+          <h5 class="mb-3">
+            <i class="bi bi-calendar-check me-2"></i>
+            Book this room
+          </h5>
+
+          <div id="booking-form-wrapper">
+            {% include "apps/booking/includes/booking_form.html" %}
+          </div>
+
+        </div>
+
       </div>
     </div>
 
@@ -131,3 +143,7 @@
 </div>
 
 {% include "apps/destinations/includes/image_modal.html" %}
+
+<script>
+  window.BOOKED_RANGES = {{ booked_ranges|safe }};
+</script>

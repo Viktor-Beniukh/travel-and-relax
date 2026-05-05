@@ -1,0 +1,130 @@
+{% load humanize %}
+
+<title>{{ title }}</title>
+
+{% include "includes/header.html" %}
+
+<div class="container py-5">
+
+  <div class="text-center mb-5">
+    <h2 class="text-success">
+      <i class="bi bi-check-circle me-2"></i>
+      Booking Successful!
+    </h2>
+    <p class="text-muted">Your reservation has been created.</p>
+    <p class="text-success small mt-2">
+      <i class="bi bi-envelope-check me-1"></i>
+      Confirmation details have been sent to your email.
+    </p>
+  </div>
+
+  <div class="card shadow-lg p-4 mx-auto" style="max-width: 600px;">
+
+    <h5 class="mb-3">{{ booking.room.name }}</h5>
+
+    <p class="mb-1">
+      <i class="bi bi-building me-2"></i>
+      {{ booking.room.hotel.name }}
+    </p>
+
+    <hr>
+
+    <p class="text-muted small fs-6">
+      Booking ID: #{{ booking.id }}
+    </p>
+
+    <hr>
+
+    <p>
+      <strong>Name:</strong>
+      {% if booking.full_name %}
+        {{ booking.full_name }}
+      {% elif booking.user %}
+        {{ booking.user.get_full_name }}
+      {% else %}
+        —
+      {% endif %}
+    </p>
+
+    <p>
+      <strong>Email:</strong>
+      {{ booking.email }}
+    </p>
+
+    {% if booking.phone %}
+    <p>
+      <strong>Phone:</strong>
+      {{ booking.phone }}
+    </p>
+    {% endif %}
+
+    <hr>
+
+    <p>
+      <i class="bi bi-calendar-event me-2"></i>
+      <strong>Check-in:</strong> {{ booking.check_in|date:"d.m.Y" }}
+    </p>
+
+    <p>
+      <i class="bi bi-calendar-x me-2"></i>
+      <strong>Check-out:</strong> {{ booking.check_out|date:"d.m.Y" }}
+    </p>
+
+    <p>
+      <i class="bi bi-moon me-2"></i>
+      <strong>Nights:</strong> {{ booking.nights }}
+    </p>
+
+    <p>
+      <i class="bi bi-people me-2"></i>
+      <strong>Guests:</strong> {{ booking.guests_count }}
+    </p>
+
+    <hr>
+
+    <div class="bg-light p-3 rounded">
+      <p class="mb-1 text-muted small">
+        ${{ booking.room.price_per_night|floatformat:2|intcomma }} × {{ booking.nights }} nights
+      </p>
+
+      <p class="fs-5 mb-0">
+        <strong>Total:</strong>
+        ${{ booking.total_price|floatformat:2|intcomma }}
+      </p>
+    </div>
+
+    <hr>
+
+    <span class="badge d-inline-block px-3 py-2 rounded-pill
+      {% if booking.status == 'confirmed' %}bg-success
+      {% elif booking.status == 'pending' %}bg-warning text-dark
+      {% elif booking.status == 'cancelled' %}bg-danger
+      {% else %}bg-completed{% endif %}" style="max-width: 150px">
+      {{ booking.get_status_display }}
+    </span>
+
+  </div>
+
+  <div class="d-flex justify-content-center gap-3 mt-4">
+
+    <a href="{% url 'destinations:hotel_detail' booking.room.hotel.destination.slug booking.room.hotel.slug %}"
+       hx-get="{% url 'destinations:hotel_detail' booking.room.hotel.destination.slug booking.room.hotel.slug %}"
+       hx-target="#main-content"
+       hx-push-url="true"
+       hx-swap="innerHTML"
+       class="btn btn-outline-primary rounded-pill text-center booking-btn" style="width: 200px;">
+      <i class="bi bi-arrow-left-circle me-2"></i> Back to hotel
+    </a>
+
+    <a href="{% url 'main:home' %}"
+       hx-get="{% url 'main:home' %}"
+       hx-target="#main-content"
+       hx-push-url="true"
+       hx-swap="innerHTML"
+       class="btn btn-primary rounded-pill text-center booking-btn" style="width: 200px;">
+      <i class="bi bi-house me-2"></i> Home
+    </a>
+
+  </div>
+
+</div>

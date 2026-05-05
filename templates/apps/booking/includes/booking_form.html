@@ -1,0 +1,100 @@
+{% if non_field_errors %}
+  <div class="alert alert-danger">
+    {% for error in non_field_errors %}
+      <div>{{ error }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<form id="bookingForm"
+      hx-post="{% url 'booking:booking_create' room.id %}"
+      hx-target="#booking-form-wrapper"
+      hx-swap="innerHTML">
+  {% csrf_token %}
+
+  <div id="booking-error" class="alert alert-danger d-none"></div>
+
+  {% if not request.user.is_authenticated %}
+
+    <div class="mb-2">
+      <label class="form-label">Full name</label>
+      <input type="text"
+             name="full_name"
+             class="form-control"
+             value="{{ form_data.full_name|default:'' }}"
+             required>
+
+      {% if errors.full_name %}
+        <div class="text-danger small">
+          {{ errors.full_name.0 }}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Email</label>
+      <input type="email"
+             name="email"
+             class="form-control"
+             value="{{ form_data.email|default:'' }}"
+             required>
+      {% if errors.email %}
+        <div class="text-danger small">
+          {{ errors.email.0 }}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Phone (optional)</label>
+      <input type="tel" name="phone" class="form-control">
+    </div>
+
+  {% endif %}
+
+  <!-- CHECK IN -->
+  <div class="mb-2">
+    <label class="form-label">Check-in</label>
+    <input type="date"
+           name="check_in"
+           class="form-control"
+           value="{{ form_data.check_in|default:'' }}"
+           required>
+  </div>
+
+  <!-- CHECK OUT -->
+  <div class="mb-2">
+    <label class="form-label">Check-out</label>
+    <input type="date"
+           name="check_out"
+           class="form-control"
+           value="{{ form_data.check_out|default:'' }}"
+           required>
+  </div>
+
+  <!-- GUESTS -->
+  <div class="mb-3">
+    <label class="form-label">Guests</label>
+    <input type="number"
+           name="guests_count"
+           class="form-control"
+           min="1"
+           max="{{ room.capacity }}"
+           value="{{ form_data.guests_count|default:1 }}"
+           required>
+  </div>
+
+  <!-- PRICE PREVIEW (optional later with JS) -->
+  <div class="mb-3 text-muted small">
+    Price per night: <strong>${{ room.price_per_night }}</strong>
+  </div>
+
+  <div class="alert alert-info small">
+    Room capacity: {{ room.capacity }} guests max
+  </div>
+
+  <button class="btn btn-primary w-100">
+    Book now
+  </button>
+
+</form>
