@@ -6,6 +6,7 @@ from django.shortcuts import render, get_object_or_404
 from django.urls import reverse
 
 from apps.booking.models import Booking
+from apps.booking.services.constants import CALENDAR_DAYS
 from apps.booking.services.get_booked_ranges import get_booked_ranges
 from apps.booking.services.get_parse_date import safe_parse_date
 from apps.booking.services.price_calendar import get_price_calendar
@@ -149,7 +150,7 @@ def booking_price_calendar_view(request, room_id):
     calendar = get_price_calendar(
         room=room,
         start_date=start_date,
-        days=14,
+        days=CALENDAR_DAYS,
         booked_ranges=booked_ranges
     )
 
