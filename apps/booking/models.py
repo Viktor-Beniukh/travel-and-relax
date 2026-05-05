@@ -80,7 +80,7 @@ class Booking(models.Model):
                 check_in=self.check_in,
                 check_out=self.check_out
             )
-            self.total_price = result["total"]
+            self.total_price = result.total
 
         super().save(*args, **kwargs)
 
