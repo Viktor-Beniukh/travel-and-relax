@@ -21,7 +21,7 @@ def test_price_applies_seasonal_before_discount(room, seasonal_price, discount_p
 
     result = service.calculate()
 
-    assert result == Decimal("180.00")
+    assert result.total == Decimal("180.00")
 
 
 @pytest.mark.django_db
@@ -36,7 +36,7 @@ def test_best_discount_is_applied(room, discount_percent, discount_fixed):
 
     result = service.calculate()
 
-    assert result == Decimal("70.00")
+    assert result.total == Decimal("70.00")
 
 
 @pytest.mark.django_db
@@ -48,7 +48,7 @@ def test_fixed_discount_cannot_exceed_price(room, discount_fixed):
 
     result = service.calculate()
 
-    assert result == Decimal("0.00")
+    assert result.total == Decimal("0.00")
 
 
 @pytest.mark.django_db
@@ -60,7 +60,7 @@ def test_highest_seasonal_multiplier_is_used(room, seasonal_price_factory):
 
     result = service.calculate()
 
-    assert result == Decimal("200.00")
+    assert result.total == Decimal("200.00")
 
 
 @pytest.mark.django_db
@@ -72,7 +72,7 @@ def test_discount_out_of_date_not_applied(room, discount_percent):
 
     result = service.calculate()
 
-    assert result == Decimal("100.00")
+    assert result.total == Decimal("100.00")
 
 
 @pytest.mark.django_db
@@ -83,4 +83,4 @@ def test_price_is_rounded(room, discount_percent):
 
     result = PricingService(room=room).calculate()
 
-    assert result == Decimal("100.00")
+    assert result.total == Decimal("100.00")

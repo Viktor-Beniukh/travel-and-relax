@@ -11,9 +11,9 @@ def test_booking_total_multiple_days(room):
     check_in = date(2026, 1, 1)
     check_out = date(2026, 1, 4)
 
-    total = calculate_booking_total_price(room, check_in, check_out)
+    result = calculate_booking_total_price(room, check_in, check_out)
 
-    assert total == Decimal("300.00")  # 3 nights
+    assert result.total == Decimal("300.00")  # 3 nights
 
 
 @pytest.mark.django_db
@@ -26,8 +26,8 @@ def test_booking_total_with_seasonal_variation(room, seasonal_price):
     check_in = date(2026, 1, 1)
     check_out = date(2026, 1, 3)
 
-    total = calculate_booking_total_price(room, check_in, check_out)
+    result = calculate_booking_total_price(room, check_in, check_out)
 
     # day 1 = 100
     # day 2 = 200
-    assert total == Decimal("300.00")
+    assert result.total == Decimal("300.00")
