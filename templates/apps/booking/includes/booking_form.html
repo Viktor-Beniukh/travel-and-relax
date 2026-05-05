@@ -57,6 +57,12 @@
     <label class="form-label">Check-in</label>
     <input type="date"
            name="check_in"
+           id="check-in"
+           hx-get="{% url 'booking:booking_price_preview' room.id %}"
+           hx-trigger="change"
+           hx-include="#check-in, #check-out"
+           hx-target="#price-preview"
+           hx-swap="innerHTML"
            class="form-control"
            value="{{ form_data.check_in|default:'' }}"
            required>
@@ -67,13 +73,24 @@
     <label class="form-label">Check-out</label>
     <input type="date"
            name="check_out"
+           id="check-out"
+           hx-get="{% url 'booking:booking_price_preview' room.id %}"
+           hx-trigger="change"
+           hx-include="#check-in, #check-out"
+           hx-target="#price-preview"
+           hx-swap="innerHTML"
            class="form-control"
            value="{{ form_data.check_out|default:'' }}"
            required>
   </div>
 
+  <div class="mt-3">
+    <strong>Total price:</strong>
+    <span id="price-preview">$0.00</span>
+  </div>
+
   <!-- GUESTS -->
-  <div class="mb-3">
+  <div class="mb-3 mt-3">
     <label class="form-label">Guests</label>
     <input type="number"
            name="guests_count"

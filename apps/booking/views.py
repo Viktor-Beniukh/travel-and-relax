@@ -1,5 +1,7 @@
+from datetime import datetime
+
 from django.core.exceptions import ValidationError
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, get_object_or_404
 from django.urls import reverse
 
@@ -7,6 +9,7 @@ from apps.booking.models import Booking
 from apps.booking.services.get_booked_ranges import get_booked_ranges
 from apps.destinations.models import Room
 from apps.main.services.htmx_utils import render_with_htmx
+from apps.pricing.services.calculate_booking_price import calculate_booking_total_price
 
 
 def create_booking_view(request, room_id: int):
@@ -95,3 +98,22 @@ def booking_success_view(request, booking_id: int):
         template_name="apps/booking/booking_success.html",
         context=context
     )
+
+
+def booking_price_preview(request, room_id):
+    room = get_object_or_404(Room, id=room_id)
+
+    check_in = request.GET.get("check_in")
+    check_out = request.GET.get("check_out")
+
+    if not check_in or not check_out:
+        return HttpResponse("$0.00")
+
+    check_in = datetime.strptime(check_in, "%Y-%m-%d").date()
+    check_out = datetime.strptime(check_out, "%Y-%m-%d").date()
+
+    total = calculate_booking_total_price(
+        room=room, check_in=check_in, check_out=check_out
+    )
+
+    return HttpResponse(f"${total:,.2f}")

@@ -7,4 +7,9 @@ app_name = "booking"
 urlpatterns = [
     path("create/room/<int:room_id>/", views.create_booking_view, name="booking_create"),
     path("success/<int:booking_id>/", views.booking_success_view, name="success"),
+    path(
+        "rooms/<int:room_id>/price-preview/",
+        views.booking_price_preview,
+        name="booking_price_preview"
+    ),
 ]
