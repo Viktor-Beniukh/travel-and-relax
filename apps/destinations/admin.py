@@ -121,7 +121,8 @@ class RoomAdmin(admin.ModelAdmin):
         base = obj.price_per_night
         today = timezone.now().date()
 
-        final = PricingService(obj, check_date=today).calculate()
+        result = PricingService(obj, check_date=today).calculate()
+        final = result["total"]
 
         if base == final:
             return display_price(base)

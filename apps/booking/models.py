@@ -75,11 +75,12 @@ class Booking(models.Model):
             )
 
         if should_recalculate:
-            self.total_price = calculate_booking_total_price(
+            result = calculate_booking_total_price(
                 room=self.room,
                 check_in=self.check_in,
                 check_out=self.check_out
             )
+            self.total_price = result["total"]
 
         super().save(*args, **kwargs)
 
