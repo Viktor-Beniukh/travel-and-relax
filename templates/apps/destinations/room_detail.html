@@ -97,7 +97,13 @@
             Book this room
           </h5>
 
-          <div id="booking-form-wrapper">
+          <!-- BUTTON -->
+          <button id="show-booking-btn" class="btn btn-primary w-100">
+            Reserve / Book
+          </button>
+
+          <!-- FORM (hidden by default) -->
+          <div id="booking-form-wrapper" class="mt-3 d-none">
             {% include "apps/booking/includes/booking_form.html" %}
           </div>
 
