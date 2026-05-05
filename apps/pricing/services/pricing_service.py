@@ -15,6 +15,16 @@ class PricingService:
 
     def calculate(self):
         """
+        Pricing rules order (IMPORTANT):
+
+        1. Apply seasonal multiplier first
+        2. Apply discounts on top of seasonal price
+
+        This means discounts are calculated from the adjusted (seasonal) price,
+        not from the base room price.
+
+        ⚠️ Do not change order without business approval.
+
         Returns full pricing breakdown
         """
 
