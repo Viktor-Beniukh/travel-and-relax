@@ -17,4 +17,6 @@ dependencies = [
 [dependency-groups]
 dev = [
     "django-debug-toolbar>=6.3.0",
+    "pytest>=9.0.3",
+    "pytest-django>=4.12.0",
 ]
