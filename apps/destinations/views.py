@@ -130,7 +130,7 @@ def get_room_detail_view(request, destination_slug: str, hotel_slug: str, room_s
     )
     room.refresh_from_db()  # to display actual value
 
-    booked_ranges = get_booked_ranges(room=room)
+    booked_ranges = get_booked_ranges(room=room, as_json=True)
 
     context = {
         "title": f"Travel & Relax - {room.name}",
