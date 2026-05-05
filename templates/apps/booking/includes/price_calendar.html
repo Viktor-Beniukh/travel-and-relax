@@ -1,0 +1,24 @@
+<div class="mt-3">
+  <h6>Price calendar</h6>
+
+  {% if not selected_check_in %}
+    <div class="hint state-hint text-muted small mb-2">Select check-in date</div>
+  {% elif not selected_check_out %}
+    <div class="hint state-hint text-muted small mb-2">Now select check-out date</div>
+  {% endif %}
+
+  <div class="d-flex flex-wrap gap-2">
+    {% for day in calendar %}
+      <div class="calendar-day
+      border p-2 text-center
+      {% if day.is_booked %}booked-day{% endif %}
+      {% if day.date == selected_check_in %}start-day{% endif %}
+      {% if day.date == selected_check_out %}end-day{% endif %}
+      {% if selected_check_in and selected_check_out and day.date > selected_check_in and day.date < selected_check_out %}in-range{% endif %}"
+      data-date="{{ day.date|date:'Y-m-d' }}" style="cursor: pointer; min-width: 80px;">
+        <small>{{ day.date|date:"d M" }}</small><br>
+        <strong>${{ day.price }}</strong>
+      </div>
+    {% endfor %}
+  </div>
+</div>

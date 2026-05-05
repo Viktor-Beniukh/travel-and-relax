@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse
@@ -7,6 +7,8 @@ from django.urls import reverse
 
 from apps.booking.models import Booking
 from apps.booking.services.get_booked_ranges import get_booked_ranges
+from apps.booking.services.get_parse_date import safe_parse_date
+from apps.booking.services.price_calendar import get_price_calendar
 from apps.destinations.models import Room
 from apps.main.services.htmx_utils import render_with_htmx
 from apps.pricing.services.calculate_booking_price import calculate_booking_total_price
@@ -64,7 +66,7 @@ def create_booking_view(request, room_id: int):
             non_field_errors = errors.get("__all__", [])
             field_errors = {k: v for k, v in errors.items() if k != "__all__"}
 
-    booked_ranges = get_booked_ranges(room=room)
+    booked_ranges = get_booked_ranges(room=room, as_json=True)
 
     context = {
         "room": room,
@@ -108,7 +110,7 @@ def booking_price_preview(request, room_id):
     check_out = request.GET.get("check_out")
 
     if not check_in or not check_out:
-        return HttpResponse("$0.00")
+        return HttpResponse("")
 
     check_in = datetime.strptime(check_in, "%Y-%m-%d").date()
     check_out = datetime.strptime(check_out, "%Y-%m-%d").date()
@@ -117,12 +119,49 @@ def booking_price_preview(request, room_id):
         room=room, check_in=check_in, check_out=check_out
     )
 
+    duration = (check_out - check_in).days
+
     return HttpResponse(f"""
     <div>
+      <div>Stay: {duration} night(s)</div>
       <div>Base: ${format_price(result.base)}</div>
       <div>Multiplier: x{format_price(result.multiplier)}</div>
       <div>Discount: -${format_price(result.discount)}</div>
       <hr>
-      <strong>Total: ${format_price(result.total)}</strong>
+      <strong>Total price: ${format_price(result.total)}</strong>
     </div>
     """)
+
+
+def booking_price_calendar_view(request, room_id):
+    room = get_object_or_404(Room, id=room_id)
+
+    check_in = request.GET.get("check_in")
+    check_out = request.GET.get("check_out")
+
+    parsed_check_in = safe_parse_date(value=check_in)
+    parsed_check_out = safe_parse_date(value=check_out)
+
+    start_date = parsed_check_in or date.today()
+
+    booked_ranges = get_booked_ranges(room=room)
+
+    calendar = get_price_calendar(
+        room=room,
+        start_date=start_date,
+        days=14,
+        booked_ranges=booked_ranges
+    )
+
+    context = {
+        "calendar": calendar,
+        "selected_check_in": parsed_check_in,
+        "selected_check_out": parsed_check_out,
+        "booked_ranges": booked_ranges,
+    }
+
+    return render(
+        request=request,
+        template_name="apps/booking/includes/price_calendar.html",
+        context=context
+    )

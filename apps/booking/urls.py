@@ -12,4 +12,9 @@ urlpatterns = [
         views.booking_price_preview,
         name="booking_price_preview"
     ),
+    path(
+        "rooms/<int:room_id>/price-calendar/",
+        views.booking_price_calendar_view,
+        name="booking_price_calendar"
+    ),
 ]
