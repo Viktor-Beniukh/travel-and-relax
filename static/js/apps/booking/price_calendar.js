@@ -1,60 +1,60 @@
-document.body.addEventListener("htmx:afterSwap", function (event) {
-    if (event.target.id !== "price-calendar") return;
-
+function initCalendarHandlers() {
     const days = document.querySelectorAll(".calendar-day");
     const checkInInput = document.getElementById("check-in");
     const checkOutInput = document.getElementById("check-out");
 
     if (!checkInInput || !checkOutInput) return;
 
-    let checkIn = checkInInput.value;
-    let checkOut = checkOutInput.value;
-
     days.forEach(day => {
-        day.addEventListener("click", function () {
-            // const calendar = document.getElementById("price-calendar");
-            // const hint = calendar?.querySelector(".hint");
+        // 🔥 remove old handler trick
+        const newDay = day.cloneNode(true);
+        day.parentNode.replaceChild(newDay, day);
+
+        newDay.addEventListener("click", function () {
 
             const date = this.dataset.date;
 
-            if (isBooked(date)) {
-                return; // 🚫 block click
-            }
+            if (isBooked(date)) return;
 
-            // 1️⃣ if not check_in → put it
-            if (!checkIn) {
-                checkIn = date;
+            let checkIn = checkInInput.value;
+            let checkOut = checkOutInput.value;
+
+            if (!checkIn || (checkIn && checkOut)) {
                 checkInInput.value = date;
+                checkOutInput.value = "";
             }
-
-            // 2️⃣ if there is check_in, but no check_out
             else if (!checkOut) {
+
                 if (date <= checkIn) {
-                    // 🔄 reset (new check_in)
-                    checkIn = date;
-                    checkOut = "";
                     checkInInput.value = date;
                     checkOutInput.value = "";
                 } else {
-                    checkOut = date;
                     checkOutInput.value = date;
                 }
             }
 
-            // 3️⃣ if there are both → start new select
-            else {
-                checkIn = date;
-                checkOut = "";
-                checkInInput.value = date;
-                checkOutInput.value = "";
-            }
-
-            // 🔥 trigger HTMX
             checkInInput.dispatchEvent(new Event("change"));
             checkOutInput.dispatchEvent(new Event("change"));
+
+            toggleBookButton();
         });
     });
-});
+
+    toggleBookButton();
+}
+
+function toggleBookButton() {
+    const btn = document.getElementById("book-now-btn");
+    const checkInInput = document.getElementById("check-in");
+    const checkOutInput = document.getElementById("check-out");
+
+    if (!btn || !checkInInput || !checkOutInput) return;
+
+    const checkIn = checkInInput.value;
+    const checkOut = checkOutInput.value;
+
+    btn.disabled = !(checkIn && checkOut);
+}
 
 function isBooked(dateStr) {
     const date = new Date(dateStr);
@@ -66,3 +66,16 @@ function isBooked(dateStr) {
         return date >= start && date < end;
     });
 }
+
+document.body.addEventListener("htmx:afterSwap", function (event) {
+     // 1️⃣ PRICE CALENDAR LOGIC
+    if (event.target.id === "price-calendar") {
+        initCalendarHandlers();
+        toggleBookButton();
+    }
+
+    // 2️⃣ BOOKING FORM LOGIC
+    if (event.target.id === "booking-form-wrapper") {
+        toggleBookButton();
+    }
+});
