@@ -71,7 +71,7 @@ def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
             # rooms + its images
             Prefetch(
                 "rooms",
-                queryset=Room.objects.filter(is_available=True).prefetch_related(
+                queryset=Room.objects.prefetch_related(
                     Prefetch(
                         "images",
                         queryset=RoomImage.objects.filter(is_main=True),
