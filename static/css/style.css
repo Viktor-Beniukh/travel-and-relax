@@ -75,6 +75,18 @@
     color: var(--bs-primary) !important;
 }
 
+.btn-completed {
+    background-color: #fff;
+    color: #6c6c6c;
+    border: 1px solid #6c6c6c !important;
+}
+
+.btn-completed:hover, .btn-completed.active {
+    background-color: #6c6c6c;
+    color: #f4f4f4;
+    border: 1px solid #6c6c6c !important;
+}
+
 .btn.btn-light {
     box-shadow: inset 0 0 0 0 var(--bs-primary);
 }
