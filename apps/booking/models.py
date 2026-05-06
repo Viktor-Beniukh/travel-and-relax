@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -5,8 +7,11 @@ from django.db import models
 from phonenumber_field.modelfields import PhoneNumberField
 
 from apps.booking.services.room_availability import is_room_available
+from apps.booking.services.status_transition import can_transition
 from apps.destinations.models import Room
 from apps.pricing.services.calculate_booking_price import calculate_booking_total_price
+
+logger = logging.getLogger(__name__)
 
 
 class Booking(models.Model):
@@ -115,3 +120,45 @@ class Booking(models.Model):
         if self.check_in and self.check_out:
             return (self.check_out - self.check_in).days
         return 0
+
+    def change_status(self, new_status):
+        if self.status == new_status:
+            return
+
+        if not can_transition(self.status, new_status):
+            raise ValueError("Invalid status transition")
+
+        old_status = self.status
+        self.status = new_status
+        self.save(update_fields=["status", "updated_at"])
+
+        # hooks
+        self._run_status_hooks(old_status, new_status)
+
+    def _run_status_hooks(self, old_status, new_status):
+        if old_status == self.Status.PENDING and new_status == self.Status.CONFIRMED:
+            self.on_confirmed()
+
+        if new_status == self.Status.CANCELLED:
+            self.on_cancelled(old_status)
+
+        if new_status == self.Status.COMPLETED:
+            self.on_completed(old_status)
+
+    def on_confirmed(self):
+        logger.info(f"Booking {self.id} confirmed")
+        # while empty, but then:
+        # - email
+        # - лог
+
+    def on_cancelled(self, old_status):
+        logger.info(f"Booking {self.id} cancelled")
+        if old_status == self.Status.CONFIRMED:
+            # for example:
+            # refund
+            pass
+
+    def on_completed(self, old_status):
+        # for example:
+        # credit bonus points / allow review
+        pass
