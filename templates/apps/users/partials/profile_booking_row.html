@@ -1,6 +1,14 @@
 <tr id="user-booking-{{ booking.id }}">
   <td>
-    <strong>{{ booking.room.name }}</strong><br>
+    <a href="{% url 'destinations:room_detail' booking.room.hotel.destination.slug booking.room.hotel.slug booking.room.slug %}"
+       hx-get="{% url 'destinations:room_detail' booking.room.hotel.destination.slug booking.room.hotel.slug booking.room.slug %}"
+       hx-target="#main-content"
+       hx-push-url="true"
+       hx-swap="innerHTML"
+       class="booking-room-name">
+      <strong>{{ booking.room.name }}</strong>
+    </a><br>
+
     <small class="text-muted">
       {{ booking.room.hotel.name }}
     </small>
