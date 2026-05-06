@@ -345,4 +345,14 @@ urlpatterns = [
         views.booking_notes_cell_view,
         name="booking_note_cell"
     ),
+    path(
+        "bookings/<int:booking_id>/confirm/",
+        views.booking_confirm_view,
+        name="booking_confirm"
+    ),
+    path(
+        "bookings/<int:booking_id>/cancel/",
+        views.booking_cancel_view,
+        name="booking_cancel"
+    ),
 ]

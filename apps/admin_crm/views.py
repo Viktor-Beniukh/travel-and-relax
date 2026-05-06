@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render, get_object_or_404
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -1643,4 +1643,50 @@ def booking_notes_cell_view(request, booking_id):
         request=request,
         template_name="apps/admin_crm/partials/bookings/booking_notes_cell.html",
         context={"booking": booking},
+    )
+
+
+@admin_required
+def booking_confirm_view(request, booking_id):
+    if request.method != "POST":
+        return HttpResponseBadRequest("Invalid request")
+
+    booking = get_object_or_404(Booking, pk=booking_id)
+
+    if booking.status != Booking.Status.PENDING:
+        return HttpResponseBadRequest("Cannot confirm this booking")
+
+    booking.change_status(Booking.Status.CONFIRMED)
+
+    context = {
+        "booking": booking,
+    }
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/bookings/booking_row.html",
+        context=context
+    )
+
+
+@admin_required
+def booking_cancel_view(request, booking_id):
+    if request.method != "POST":
+        return HttpResponseBadRequest("Invalid request")
+
+    booking = get_object_or_404(Booking, pk=booking_id)
+
+    try:
+        booking.change_status(Booking.Status.CANCELLED)
+    except ValueError:
+        return HttpResponseBadRequest("Invalid status transition")
+
+    context = {
+        "booking": booking,
+    }
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/bookings/booking_row.html",
+        context=context
     )

@@ -73,6 +73,27 @@
           title="Edit Note">
         <i class="bi bi-pencil fs-6"></i>
       </button>
+      {% if booking.status == "pending" %}
+        <button
+            class="btn btn-sm text-success p-0 border-0"
+            hx-post="{% url 'admin_crm:booking_confirm' booking.id %}"
+            hx-target="#booking-row-{{ booking.id }}"
+            hx-swap="outerHTML"
+            title="Confirm booking">
+          <i class="bi bi-check-circle fs-6"></i>
+        </button>
+      {% endif %}
+      {% if booking.status == "pending" or booking.status == "confirmed" %}
+        <button
+            class="btn btn-sm text-danger p-0 border-0"
+            hx-post="{% url 'admin_crm:booking_cancel' booking.id %}"
+            hx-target="#booking-row-{{ booking.id }}"
+            hx-swap="outerHTML"
+            hx-confirm="Are you sure you want to cancel this booking?"
+            title="Cancel booking">
+          <i class="bi bi-x-circle fs-6"></i>
+        </button>
+      {% endif %}
     </div>
   </td>
 </tr>
