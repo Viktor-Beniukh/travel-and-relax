@@ -9,12 +9,15 @@ from django.contrib.auth.forms import (
     PasswordChangeForm
 )
 from django.contrib.auth.tokens import default_token_generator
+from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import urlsafe_base64_decode
 
+from apps.booking.models import Booking
 from apps.main.services.htmx_utils import render_with_htmx
+from apps.pricing.services.get_prices import get_currency_symbol
 from apps.users.forms import (
     UserRegisterForm,
     UserLoginForm,
@@ -150,11 +153,37 @@ def profile_view(request):
     context = {
         "title": "Travel & Relax - Profile",
         "page_name": "Profile",
-        "profile": profile
+        "profile": profile,
+        "currency": get_currency_symbol(),
     }
     return render_with_htmx(
         request=request,
         template_name="apps/users/profile.html",
+        context=context
+    )
+
+
+@login_required
+def user_bookings_view(request):
+    bookings_qs = (
+        Booking.objects
+        .filter(user=request.user)
+        .select_related("room", "room__hotel", "room__hotel__destination")
+        .order_by("-created_at")
+    )
+
+    paginator = Paginator(bookings_qs, 5)  # 5 on page
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "bookings": page_obj,
+        "currency": get_currency_symbol(),
+    }
+
+    return render(
+        request=request,
+        template_name="apps/users/partials/profile_bookings.html",
         context=context
     )
 
