@@ -1,0 +1,39 @@
+<!-- FILTER -->
+<div class="btn-group btn-group-sm">
+
+  <button class="btn btn-outline-primary {% if status == 'all' %}active{% endif %}"
+          hx-get="{% url 'users:user_bookings' %}?status=all"
+          hx-target="#user-bookings-container"
+          hx-swap="innerHTML">
+    All
+  </button>
+
+  <button class="btn btn-outline-warning {% if status == 'pending' %}active{% endif %}"
+          hx-get="{% url 'users:user_bookings' %}?status=pending"
+          hx-target="#user-bookings-container"
+          hx-swap="innerHTML">
+    Pending
+  </button>
+
+  <button class="btn btn-outline-success {% if status == 'confirmed' %}active{% endif %}"
+          hx-get="{% url 'users:user_bookings' %}?status=confirmed"
+          hx-target="#user-bookings-container"
+          hx-swap="innerHTML">
+    Confirmed
+  </button>
+
+  <button class="btn btn-outline-danger {% if status == 'cancelled' %}active{% endif %}"
+          hx-get="{% url 'users:user_bookings' %}?status=cancelled"
+          hx-target="#user-bookings-container"
+          hx-swap="innerHTML">
+    Cancelled
+  </button>
+
+  <button class="btn btn-completed {% if status == 'completed' %}active{% endif %}"
+          hx-get="{% url 'users:user_bookings' %}?status=completed"
+          hx-target="#user-bookings-container"
+          hx-swap="innerHTML">
+    Completed
+  </button>
+
+</div>

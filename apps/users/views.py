@@ -165,12 +165,18 @@ def profile_view(request):
 
 @login_required
 def user_bookings_view(request):
+    status = request.GET.get("status", "all")
+
     bookings_qs = (
         Booking.objects
         .filter(user=request.user)
         .select_related("room", "room__hotel", "room__hotel__destination")
         .order_by("-created_at")
     )
+
+    # 🔹 filter by status
+    if status != "all":
+        bookings_qs = bookings_qs.filter(status=status)
 
     paginator = Paginator(bookings_qs, 5)  # 5 on page
     page_number = request.GET.get("page")
@@ -179,6 +185,7 @@ def user_bookings_view(request):
     context = {
         "bookings": page_obj,
         "currency": get_currency_symbol(),
+        "status": status,
     }
 
     return render(
