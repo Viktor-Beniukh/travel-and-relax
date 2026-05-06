@@ -1,0 +1,39 @@
+<div class="card shadow-sm mb-4 mt-3">
+  <div class="card-header bg-white">
+    <h5 class="mb-0">My Reservations</h5>
+  </div>
+
+  <div class="card-body p-2">
+
+    {% if bookings %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Room</th>
+              <th>Dates</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for booking in bookings %}
+              {% include "apps/users/partials/profile_booking_row.html" with currency=currency %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGINATION -->
+      {% include "apps/users/includes/bookings_pagination.html" %}
+
+    {% else %}
+      <div class="p-3 text-muted text-center">
+        You have no bookings yet
+      </div>
+    {% endif %}
+
+  </div>
+</div>

@@ -1,0 +1,28 @@
+<!-- PAGINATION -->
+{% if bookings.has_other_pages %}
+  <div class="d-flex justify-content-center mt-3 gap-2">
+
+    {% if bookings.has_previous %}
+      <button class="btn btn-sm btn-outline-primary"
+              hx-get="{% url 'users:user_bookings' %}?page={{ bookings.previous_page_number }}"
+              hx-target="#user-bookings-container"
+              hx-swap="innerHTML">
+        <i class="bi bi-chevron-double-left"></i> Prev
+      </button>
+    {% endif %}
+
+    <span class="align-self-center small text-muted">
+      Page {{ bookings.number }} of {{ bookings.paginator.num_pages }}
+    </span>
+
+    {% if bookings.has_next %}
+      <button class="btn btn-sm btn-outline-primary"
+              hx-get="{% url 'users:user_bookings' %}?page={{ bookings.next_page_number }}"
+              hx-target="#user-bookings-container"
+              hx-swap="innerHTML">
+        Next <i class="bi bi-chevron-double-right"></i>
+      </button>
+    {% endif %}
+
+  </div>
+{% endif %}

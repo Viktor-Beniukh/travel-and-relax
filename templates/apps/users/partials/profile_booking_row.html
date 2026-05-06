@@ -1,0 +1,44 @@
+<tr id="user-booking-{{ booking.id }}">
+  <td>
+    <strong>{{ booking.room.name }}</strong><br>
+    <small class="text-muted">
+      {{ booking.room.hotel.name }}
+    </small>
+  </td>
+
+  <td>
+    {{ booking.check_in|date:"d M" }} → {{ booking.check_out|date:"d M" }}<br>
+    <small class="text-muted">{{ booking.nights }} nights</small>
+  </td>
+
+  <td>
+    {% if booking.status == "pending" %}
+      <span class="badge bg-warning text-dark p-2">Pending</span>
+    {% elif booking.status == "confirmed" %}
+      <span class="badge bg-success p-2">Confirmed</span>
+    {% elif booking.status == "cancelled" %}
+      <span class="badge bg-danger p-2">Cancelled</span>
+    {% elif booking.status == "completed" %}
+      <span class="badge bg-completed p-2">Completed</span>
+    {% endif %}
+  </td>
+
+  <td>
+    {{ currency }}{{ booking.total_price }}
+  </td>
+
+  <td class="text-end">
+
+    {% if booking.status == "pending" or booking.status == "confirmed" %}
+      <button
+          class="btn btn-sm btn-outline-danger"
+          hx-post="{% url 'booking:user_cancel' booking.id %}"
+          hx-target="#user-booking-{{ booking.id }}"
+          hx-swap="outerHTML"
+          hx-confirm="Cancel this booking?">
+        Cancel
+      </button>
+    {% endif %}
+
+  </td>
+</tr>
