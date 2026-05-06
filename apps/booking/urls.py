@@ -17,4 +17,9 @@ urlpatterns = [
         views.booking_price_calendar_view,
         name="booking_price_calendar"
     ),
+    path(
+        "<int:booking_id>/user/cancel/",
+        views.user_cancel_booking_view,
+        name="user_cancel"
+    ),
 ]

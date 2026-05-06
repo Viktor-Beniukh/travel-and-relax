@@ -1,7 +1,8 @@
 from datetime import datetime, date
 
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render, get_object_or_404
 from django.urls import reverse
 
@@ -168,4 +169,30 @@ def booking_price_calendar_view(request, room_id):
         request=request,
         template_name="apps/booking/includes/price_calendar.html",
         context=context
+    )
+
+
+@login_required
+def user_cancel_booking_view(request, booking_id):
+    if request.method != "POST":
+        return HttpResponseBadRequest()
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id,
+        user=request.user
+    )
+
+    if not booking.can_user_cancel():
+        return HttpResponseBadRequest("Cannot cancel booking")
+
+    try:
+        booking.change_status(Booking.Status.CANCELLED)
+    except ValueError:
+        return HttpResponseBadRequest("Invalid status transition")
+
+    return render(
+        request=request,
+        template_name="apps/users/partials/profile_booking_row.html",
+        context={"booking": booking}
     )
