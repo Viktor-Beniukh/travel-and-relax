@@ -9,8 +9,13 @@ def format_price(value):
     return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def display_price(value):
+def get_currency_symbol():
     symbol = settings.CURRENCY_SYMBOLS.get(
         settings.DEFAULT_CURRENCY, "$"
     )
+    return symbol
+
+
+def display_price(value):
+    symbol = get_currency_symbol()
     return f"{symbol}{format_price(value)}"
