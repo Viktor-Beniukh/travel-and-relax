@@ -3,6 +3,7 @@ import logging
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 from phonenumber_field.modelfields import PhoneNumberField
 
@@ -162,3 +163,9 @@ class Booking(models.Model):
         # for example:
         # credit bonus points / allow review
         pass
+
+    def can_user_cancel(self):
+        return (
+                self.status in [self.Status.PENDING, self.Status.CONFIRMED]
+                and self.check_in > timezone.now().date()
+        )
