@@ -169,3 +169,9 @@ class Booking(models.Model):
                 self.status in [self.Status.PENDING, self.Status.CONFIRMED]
                 and self.check_in > timezone.now().date()
         )
+
+    def can_review(self):
+        return (
+                self.status == self.Status.COMPLETED
+                and not hasattr(self, "review")
+        )
