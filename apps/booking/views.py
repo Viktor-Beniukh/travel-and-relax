@@ -13,7 +13,7 @@ from apps.booking.services.price_calendar import get_price_calendar
 from apps.destinations.models import Room
 from apps.main.services.htmx_utils import render_with_htmx
 from apps.pricing.services.calculate_booking_price import calculate_booking_total_price
-from apps.pricing.services.get_prices import format_price
+from apps.pricing.services.get_prices import format_price, display_price, get_currency_symbol
 
 
 def create_booking_view(request, room_id: int):
@@ -76,6 +76,7 @@ def create_booking_view(request, room_id: int):
         "non_field_errors": non_field_errors,
         "form_data": form_data,
         "booked_ranges": booked_ranges,
+        "currency": get_currency_symbol(),
     }
 
     return render(
@@ -94,6 +95,7 @@ def booking_success_view(request, booking_id: int):
     context = {
         "title": "Travel & Relax - Booking Confirmed",
         "booking": booking,
+        "currency": get_currency_symbol(),
         "page_name": "Booking Confirmed"
     }
 
@@ -125,11 +127,11 @@ def booking_price_preview(request, room_id):
     return HttpResponse(f"""
     <div>
       <div>Stay: {duration} night(s)</div>
-      <div>Base: ${format_price(result.base)}</div>
+      <div>Base: {display_price(result.base)}</div>
       <div>Multiplier: x{format_price(result.multiplier)}</div>
-      <div>Discount: -${format_price(result.discount)}</div>
+      <div>Discount: -{display_price(result.discount)}</div>
       <hr>
-      <strong>Total price: ${format_price(result.total)}</strong>
+      <strong>Total price: {display_price(result.total)}</strong>
     </div>
     """)
 
@@ -159,6 +161,7 @@ def booking_price_calendar_view(request, room_id):
         "selected_check_in": parsed_check_in,
         "selected_check_out": parsed_check_out,
         "booked_ranges": booked_ranges,
+        "currency": get_currency_symbol(),
     }
 
     return render(

@@ -5,10 +5,10 @@
   hx-get="{% url 'admin_crm:discount_value_edit_form' discount.id %}"
   hx-target="#discount-value-{{ discount.id }}"
   hx-swap="outerHTML"
-  style="cursor: pointer;">
+  style="cursor: pointer; width: 100px">
   {% if discount.discount_type == "percent" %}
       {{ discount.value }}<i class="bi bi-percent"></i>
     {% elif discount.discount_type == "fixed" %}
-      <i class="bi bi-currency-dollar"></i>{{ discount.value|floatformat:2|intcomma }}
+      {{ currency }}{{ discount.value|floatformat:2|intcomma }}
   {% endif %}
 </td>

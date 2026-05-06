@@ -1,5 +1,5 @@
 {% for booking in bookings %}
-  {% include "apps/admin_crm/partials/bookings/booking_row.html" with booking=booking index=start_index|add:forloop.counter0 %}
+  {% include "apps/admin_crm/partials/bookings/booking_row.html" with booking=booking currency=currency index=start_index|add:forloop.counter0 %}
 {% empty %}
   <tr>
     <td colspan="9">No bookings yet</td>

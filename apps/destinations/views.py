@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404
 from apps.booking.services.get_booked_ranges import get_booked_ranges
 from apps.destinations.models import Destination, Hotel, HotelImage, Room, RoomImage
 from apps.main.services.htmx_utils import render_with_htmx
+from apps.pricing.services.get_prices import get_currency_symbol
 
 
 def get_all_destinations_view(request):
@@ -90,6 +91,7 @@ def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
         "title": f"Travel & Relax - {hotel.name}",
         "hotel": hotel,
         "rooms": hotel.rooms.all(),
+        "currency": get_currency_symbol(),
         "page_name": "Hotel Detail"
     }
 
@@ -137,6 +139,7 @@ def get_room_detail_view(request, destination_slug: str, hotel_slug: str, room_s
         "room": room,
         "hotel": room.hotel,
         "booked_ranges": booked_ranges,
+        "currency": get_currency_symbol(),
         "page_name": "Room Detail"
     }
 

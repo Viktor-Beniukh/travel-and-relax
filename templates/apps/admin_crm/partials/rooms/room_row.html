@@ -3,7 +3,7 @@
   <td>{{ room.name }}</td>
   <td>{{ room.capacity }}</td>
 
-  {% include "apps/admin_crm/partials/rooms/room_price_cell.html" %}
+  {% include "apps/admin_crm/partials/rooms/room_price_cell.html" with currency=currency %}
 
   <td>{{ room.hotel }}</td>
 

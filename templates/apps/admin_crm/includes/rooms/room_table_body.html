@@ -1,5 +1,5 @@
 {% for room in rooms %}
-  {% include "apps/admin_crm/partials/rooms/room_row.html" with room=room index=start_index|add:forloop.counter0 %}
+  {% include "apps/admin_crm/partials/rooms/room_row.html" with room=room currency=currency index=start_index|add:forloop.counter0 %}
 {% empty %}
   <tr>
     <td colspan="9">No rooms yet</td>

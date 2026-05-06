@@ -17,7 +17,7 @@
   </p>
 
   <p class="mb-3">
-     <strong>Price</strong> (per night): <i class="bi bi-currency-dollar"></i><span class="text-muted">{{ room.price_per_night|floatformat:2|intcomma }}</span>
+     <strong>Price</strong> (per night): {{ currency }}<span class="text-muted">{{ room.price_per_night|floatformat:2|intcomma }}</span>
   </p>
 
   <hr>

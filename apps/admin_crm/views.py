@@ -79,6 +79,7 @@ from apps.destinations.models import (
 )
 from apps.main.models import Review
 from apps.pricing.models import RoomDiscount, SeasonalPrice
+from apps.pricing.services.get_prices import get_currency_symbol
 
 logger = logging.getLogger(__name__)
 
@@ -757,6 +758,7 @@ def room_list_view(request):
 
     context.update({
         "form": RoomCreateForm(),
+        "currency": get_currency_symbol(),
         "title": "Travel & Relax - Rooms",
     })
 
@@ -770,6 +772,10 @@ def room_list_view(request):
 @admin_required
 def room_block_view(request):
     context = get_rooms_context(request=request)
+
+    context.update({
+        "currency": get_currency_symbol()
+    })
 
     return render(
         request=request,
@@ -791,6 +797,7 @@ def room_detail_view(request, room_id: int):
         "room": room,
         "room_form": RoomEditForm(instance=room),
         "room_image_form": RoomImageForm(),
+        "currency": get_currency_symbol()
     }
 
     return render_crm_with_htmx(
@@ -833,7 +840,8 @@ def room_edit_view(request, room_id: int):
             context = {
                 "title": f"Travel & Relax - {room.name}",
                 "room_form": form,
-                "room": room
+                "room": room,
+                "currency": get_currency_symbol()
             }
 
             response = render(
@@ -1034,7 +1042,7 @@ def room_price_update_view(request, room_id):
             return render(
                 request=request,
                 template_name="apps/admin_crm/partials/rooms/room_price_cell.html",
-                context={"room": room}
+                context={"room": room, "currency": get_currency_symbol()}
             )
         except (InvalidOperation, TypeError):
             if not error:
@@ -1070,6 +1078,7 @@ def discount_list_view(request):
 
     context.update({
         "form": RoomDiscountCreateForm(),
+        "currency": get_currency_symbol(),
         "title": "Travel & Relax - Discounts",
     })
 
@@ -1083,6 +1092,10 @@ def discount_list_view(request):
 @admin_required
 def discount_block_view(request):
     context = get_discounts_context(request=request)
+
+    context.update({
+        "currency": get_currency_symbol(),
+    })
 
     return render_crm_with_htmx(
         request=request,
@@ -1158,7 +1171,7 @@ def discount_edit_view(request, discount_id: int):
             response = render(
                 request=request,
                 template_name="apps/admin_crm/partials/pricing/discounts/discount_row.html",
-                context={"discount": discount},
+                context={"discount": discount, "currency": get_currency_symbol()},
             )
 
             response["HX-Trigger"] = json.dumps({
@@ -1186,6 +1199,10 @@ def discount_delete_view(request, discount_id: int):
         discount.delete()
 
         context = get_discounts_context(request=request)
+
+        context.update({
+            "currency": get_currency_symbol(),
+        })
 
         return render(
             request=request,
@@ -1224,7 +1241,7 @@ def discount_value_update_view(request, discount_id):
                 template_name=(
                     "apps/admin_crm/partials/pricing/discounts/discount_value_cell.html"
                 ),
-                context={"discount": discount}
+                context={"discount": discount, "currency": get_currency_symbol()}
             )
         except (InvalidOperation, TypeError):
             if not error:
@@ -1500,6 +1517,7 @@ def booking_list_view(request):
 
     context.update({
         "title": "Travel & Relax - All Bookings",
+        "currency": get_currency_symbol()
     })
 
     return render_crm_with_htmx(
@@ -1512,6 +1530,10 @@ def booking_list_view(request):
 @admin_required
 def booking_block_view(request):
     context = get_bookings_context(request=request)
+
+    context.update({
+        "currency": get_currency_symbol()
+    })
 
     return render(
         request=request,

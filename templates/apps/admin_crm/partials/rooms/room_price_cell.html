@@ -6,5 +6,5 @@
   hx-target="#room-price-{{ room.id }}"
   hx-swap="outerHTML"
   style="cursor: pointer;">
-  <i class="bi bi-currency-dollar"></i>{{ room.price_per_night|floatformat:2|intcomma }}
+  {{ currency }}{{ room.price_per_night|floatformat:2|intcomma }}
 </td>

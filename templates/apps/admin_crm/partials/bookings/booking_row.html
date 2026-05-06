@@ -40,7 +40,7 @@
     {% endif %}
   </td>
   <td class="fw-semibold">
-    <i class="bi bi-currency-dollar"></i>{{ booking.total_price|floatformat:2|intcomma }}
+    {{ currency }}{{ booking.total_price|floatformat:2|intcomma }}
   </td>
   <td><i class="bi bi-people-fill"></i> {{ booking.guests_count }}</td>
   <td>

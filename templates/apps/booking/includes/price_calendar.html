@@ -17,7 +17,7 @@
       {% if selected_check_in and selected_check_out and day.date > selected_check_in and day.date < selected_check_out %}in-range{% endif %}"
       data-date="{{ day.date|date:'Y-m-d' }}" style="cursor: pointer; min-width: 80px;">
         <small>{{ day.date|date:"d M" }}</small><br>
-        <strong>${{ day.price }}</strong>
+        <strong>{{ currency }}{{ day.price }}</strong>
       </div>
     {% endfor %}
   </div>

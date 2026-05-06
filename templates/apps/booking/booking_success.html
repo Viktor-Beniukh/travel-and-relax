@@ -84,12 +84,12 @@
 
     <div class="bg-light p-3 rounded">
       <p class="mb-1 text-muted small">
-        ${{ booking.room.price_per_night|floatformat:2|intcomma }} × {{ booking.nights }} nights
+        {{ currency }}{{ booking.room.price_per_night|floatformat:2|intcomma }} × {{ booking.nights }} nights
       </p>
 
       <p class="fs-5 mb-0">
         <strong>Total:</strong>
-        ${{ booking.total_price|floatformat:2|intcomma }}
+        {{ currency }}{{ booking.total_price|floatformat:2|intcomma }}
       </p>
     </div>
 
