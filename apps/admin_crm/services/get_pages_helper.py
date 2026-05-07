@@ -48,6 +48,15 @@ def get_filtered_page(
             elif filter_type == "str":
                 qs = qs.filter(**{field: value})
 
+    # 📝 REVIEW TYPE
+    review_type = request.GET.get("review_type")
+
+    if review_type == "reviews":
+        qs = qs.filter(parent__isnull=True)
+
+    elif review_type == "replies":
+        qs = qs.filter(parent__isnull=False)
+
     # 🔃 SORTING
     sort = request.GET.get("sort")
     if sort_map and sort in sort_map:
