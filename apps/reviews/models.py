@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 
@@ -70,3 +71,11 @@ class HotelReview(models.Model):
 
     def is_root(self):
         return self.parent_id is None
+
+    def clean(self):
+        if self.parent and self.parent.parent_id is not None:
+            raise ValidationError("Nested replies are not allowed")
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
