@@ -1,0 +1,10 @@
+<form
+    hx-post="{% url 'reviews:review_create' booking.id %}"
+    hx-target="#user-booking-{{ booking.id }}"
+    hx-swap="outerHTML"
+    class="p-3">
+  {{ form.as_p }}
+  <button class="btn btn-primary rounded-pill">
+    <i class="bi bi-plus-circle me-2"></i> Submit
+  </button>
+</form>

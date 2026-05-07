@@ -1,0 +1,19 @@
+<!-- Review Modal -->
+<div class="modal fade" id="reviewHotelModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div id="modal-hotel-review-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.body.addEventListener("reviewHotelCreated", function () {
+      const modalEl = document.getElementById('reviewHotelModal')
+      const modal = bootstrap.Modal.getInstance(modalEl)
+
+      if (modal) {
+          modal.hide()
+      }
+  })
+</script>

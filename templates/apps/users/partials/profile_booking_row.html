@@ -36,17 +36,32 @@
   </td>
 
   <td class="text-end">
+    <div class="d-flex flex-wrap justify-content-end gap-2">
 
-    {% if booking.status == "pending" or booking.status == "confirmed" %}
-      <button
-          class="btn btn-sm btn-outline-danger"
-          hx-post="{% url 'booking:user_cancel' booking.id %}"
-          hx-target="#user-booking-{{ booking.id }}"
-          hx-swap="outerHTML"
-          hx-confirm="Cancel this booking?">
-        Cancel
-      </button>
-    {% endif %}
+      {% if booking.status == "pending" or booking.status == "confirmed" %}
+        <button
+            class="btn btn-sm btn-outline-danger"
+            hx-post="{% url 'booking:user_cancel' booking.id %}"
+            hx-target="#user-booking-{{ booking.id }}"
+            hx-swap="outerHTML"
+            hx-confirm="Cancel this booking?"
+            title="Cancel Booking">
+          <i class="bi bi-trash fs-6"></i>
+        </button>
+      {% endif %}
 
+      {% if booking.can_review %}
+        <button type="button"
+            class="btn btn-sm btn-outline-primary"
+            hx-get="{% url 'reviews:review_create' booking.id %}"
+            hx-target="#modal-hotel-review-body"
+            data-bs-toggle="modal"
+            data-bs-target="#reviewHotelModal"
+            title="Leave Review">
+            <i class="bi bi-chat-dots-fill fs-6"></i>
+        </button>
+      {% endif %}
+
+    </div>
   </td>
 </tr>
