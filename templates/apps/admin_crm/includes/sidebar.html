@@ -63,7 +63,7 @@
              hx-push-url="true"
              hx-swap="innerHTML"
              class="sidebar-link">
-            <i class="bi bi-chat-dots-fill fs-6"></i> Reviews
+            <i class="bi bi-chat-square-text fs-6"></i> Reviews
           </a>
         </li>
       </ul>
@@ -207,6 +207,22 @@
           </ul>
         </li>
       </ul>
+    </li>
+
+    <li class="sidebar-item">
+      <a href="{% url 'admin_crm:hotel_review_list' %}"
+         hx-get="{% url 'admin_crm:hotel_review_list' %}"
+         hx-target="#crm-container"
+         hx-push-url="true"
+         hx-swap="innerHTML"
+         title="Hotel Reviews"
+         class="sidebar-link"
+         data-bs-toggle="tooltip"
+         data-bs-placement="right"
+         data-bs-offset="0,8">
+        <i class="bi bi-chat-square-text"></i>
+        <span>Hotel Reviews</span>
+      </a>
     </li>
 
   </ul>
