@@ -1,0 +1,29 @@
+<!-- REPLY FORM -->
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body">
+    <h5 class="mb-3">Add Reply</h5>
+
+    <div id="reply-error" class="text-danger mb-2"></div>
+
+    <form
+        hx-post="{% url 'admin_crm:create_review_reply' review.id %}"
+        hx-target="#review-replies-container"
+        hx-swap="innerHTML">
+
+      {% csrf_token %}
+
+      <textarea
+          name="comment"
+          rows="4"
+          class="form-control mb-3"
+          placeholder="Write your reply..."
+          required></textarea>
+
+      <div class="text-end">
+        <button type="submit" class="btn btn-primary rounded-pill px-4">
+          <i class="bi bi-reply-fill me-2"></i> Send Reply
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

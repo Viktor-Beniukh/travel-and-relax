@@ -12,6 +12,7 @@ from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render, get_object_or_404
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from apps.admin_crm.decorators import admin_required
 from apps.admin_crm.forms import (
@@ -39,6 +40,7 @@ from apps.admin_crm.services.discount_helper import (
     get_discounts_context,
     get_discount_with_related
 )
+from apps.admin_crm.services.hotel_reviews_helper import get_hotel_reviews
 from apps.admin_crm.services.hotels_helper import (
     get_hotels_context,
     get_hotel_with_related
@@ -80,6 +82,7 @@ from apps.destinations.models import (
 from apps.main.models import Review
 from apps.pricing.models import RoomDiscount, SeasonalPrice
 from apps.pricing.services.get_prices import get_currency_symbol
+from apps.reviews.models import HotelReview
 
 logger = logging.getLogger(__name__)
 
@@ -1688,5 +1691,164 @@ def booking_cancel_view(request, booking_id):
     return render(
         request=request,
         template_name="apps/admin_crm/partials/bookings/booking_row.html",
+        context=context
+    )
+
+
+@admin_required
+def get_all_hotel_reviews(request):
+    reviews = get_hotel_reviews()
+
+    context = {
+        "title": "Travel & Relax - Hotel Reviews",
+        "reviews": reviews
+    }
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/hotel_review_list.html",
+        context=context
+    )
+
+
+@admin_required
+def get_all_hotel_reviews_block(request):
+    reviews = get_hotel_reviews()
+
+    context = {
+        "reviews": reviews
+    }
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/includes/hotel_reviews/hotel_review_block.html",
+        context=context
+    )
+
+
+@admin_required
+def get_all_hotel_reviews_table_body(request):
+    reviews = get_hotel_reviews()
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/hotel_reviews/hotel_reviews_table_body.html",
+        context={"reviews": reviews}
+    )
+
+
+@admin_required
+def hotel_review_detail_view(request, review_id):
+
+    review = get_object_or_404(
+        HotelReview.objects.select_related(
+            "user",
+            "user__profile",
+            "hotel",
+            "booking",
+        ).prefetch_related(
+            "hotelreview_set"
+        ),
+        pk=review_id
+    )
+
+    context = {
+        "review": review
+    }
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/hotel_reviews/hotel_review_detail.html",
+        context=context
+    )
+
+
+@admin_required
+def toggle_hotel_reviews_field_view(request, review_id: int, field: str):
+    allowed_fields = {
+        "is_published": "apps/admin_crm/partials/hotel_reviews/hotel_reviews_published_cell.html",
+    }
+
+    if field not in allowed_fields:
+        return HttpResponse(status=400)
+
+    review = get_object_or_404(HotelReview, pk=review_id)
+
+    current_value = getattr(review, field)
+    setattr(review, field, not current_value)
+    review.save(update_fields=[field])
+
+    html = render_to_string(
+        template_name=allowed_fields[field],
+        context={"review": review},
+        request=request,
+    )
+
+    return HttpResponse(html)
+
+
+@admin_required
+@require_POST
+def create_review_reply_view(request, review_id):
+
+    review = get_object_or_404(
+        HotelReview,
+        pk=review_id,
+        parent__isnull=True
+    )
+
+    if review.user_id == request.user.id:
+        return render(
+            request=request,
+            template_name="apps/admin_crm/partials/hotel_reviews/reply_error.html",
+            context={"error": "Cannot reply to your own review"}
+        )
+
+    comment = request.POST.get("comment", "").strip()
+
+    if not comment:
+        return render(
+            request=request,
+            template_name="apps/admin_crm/partials/hotel_reviews/reply_error.html",
+            context={"error": "Comment is required"}
+        )
+
+    HotelReview.objects.create(
+        user=request.user,
+        hotel=review.hotel,
+        parent=review,
+        comment=comment,
+        is_published=True,
+    )
+
+    review.refresh_from_db()
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/hotel_reviews/reply_success.html",
+        context={"review": review}
+    )
+
+
+@admin_required
+@require_POST
+def hotel_review_delete_view(request, review_id: int):
+
+    review = get_object_or_404(
+        HotelReview,
+        pk=review_id,
+        parent__isnull=False
+    )
+    review.delete()
+
+    reviews = get_hotel_reviews()
+
+    context = {
+        "reviews": reviews
+    }
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/hotel_reviews/hotel_review_block.html",
         context=context
     )

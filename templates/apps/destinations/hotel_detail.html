@@ -184,6 +184,10 @@
       <p class="text-muted text-center fs-5">There are no rooms of this hotel here</p>
     {% endif %}
 
+    <!-- REVIEWS START -->
+    {% include "apps/reviews/includes/hotel_reviews_block.html" %}
+    <!-- REVIEWS END -->
+
     <div class="mt-5 text-center">
       <a href="{% url 'destinations:destination_detail' hotel.destination.slug %}"
          class="back-link"

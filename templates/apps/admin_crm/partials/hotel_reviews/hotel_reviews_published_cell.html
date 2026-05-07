@@ -1,0 +1,23 @@
+<td class="hotel-review-published-cell"
+    hx-post="{% url 'admin_crm:hotel_review_toggle' review.id 'is_published' %}"
+    hx-target="#hotel-review-published-{{ review.id }}"
+    hx-swap="outerHTML"
+    hx-trigger="click"
+    id="hotel-review-published-{{ review.id }}"
+    style="cursor:pointer;">
+  {% if review.is_published %}
+    <span class="badge bg-success">Published</span>
+  {% else %}
+    <span class="badge bg-warning text-dark">Pending</span>
+  {% endif %}
+</td>
+
+<script>
+  document.body.addEventListener('htmx:afterSwap', function(event) {
+    const el = event.target.closest('.hotel-review-published-cell');
+    if (el) {
+      el.classList.add('htmx-updated');
+      setTimeout(() => el.classList.remove('htmx-updated'), 2000);
+    }
+  });
+</script>

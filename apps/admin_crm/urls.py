@@ -355,4 +355,39 @@ urlpatterns = [
         views.booking_cancel_view,
         name="booking_cancel"
     ),
+    path(
+        "hotel-reviews/",
+        views.get_all_hotel_reviews,
+        name="hotel_review_list"
+    ),
+    path(
+        "hotel-reviews/block/",
+        views.get_all_hotel_reviews_block,
+        name="hotel_review_block"
+    ),
+    path(
+        "hotel-reviews/table-body/",
+        views.get_all_hotel_reviews_table_body,
+        name="hotel_reviews_table_body"
+    ),
+    path(
+        "hotel-reviews/<int:review_id>/detail/",
+        views.hotel_review_detail_view,
+        name="hotel_review_detail",
+    ),
+    path(
+        "hotel-reviews/<int:review_id>/toggle/<str:field>/",
+        views.toggle_hotel_reviews_field_view,
+        name="hotel_review_toggle",
+    ),
+    path(
+        "hotel-reviews/<int:review_id>/reply/",
+        views.create_review_reply_view,
+        name="create_review_reply"
+    ),
+    path(
+        "hotel-reviews/<int:review_id>/delete/",
+        views.hotel_review_delete_view,
+        name="hotel_review_delete"
+    ),
 ]

@@ -1,0 +1,13 @@
+{% for review in reviews %}
+  {% include "apps/admin_crm/partials/hotel_reviews/hotel_reviews_row.html" with review=review index=forloop.counter %}
+{% empty %}
+  <tr>
+    <td colspan="8" class="text-center py-5">
+      <i class="bi bi-chat-square-text fs-1 text-muted"></i>
+
+      <h5 class="mt-3">
+        No reviews found
+      </h5>
+    </td>
+  </tr>
+{% endfor %}

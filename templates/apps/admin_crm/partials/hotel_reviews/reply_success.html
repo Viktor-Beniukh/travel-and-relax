@@ -1,0 +1,10 @@
+<div
+    hx-get="{% url 'admin_crm:hotel_reviews_table_body' %}"
+    hx-target="#hotel-reviews-table-body"
+    hx-swap="innerHTML"
+    hx-trigger="load">
+</div>
+
+<script>
+    bootstrap.Modal.getInstance(document.getElementById('reviewDetailModal'))?.hide();
+</script>

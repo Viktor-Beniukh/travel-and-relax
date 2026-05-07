@@ -1,0 +1,19 @@
+<div class="table-responsive">
+  <table class="table align-middle mb-0">
+    <thead class="table-light">
+    <tr>
+      <th>User</th>
+      <th>Hotel</th>
+      <th>Rating</th>
+      <th>Comment</th>
+      <th>Type</th>
+      <th>Status</th>
+      <th>Created</th>
+      <th class="text-end">Actions</th>
+    </tr>
+    </thead>
+    <tbody id="hotel-reviews-table-body">
+      {% include "apps/admin_crm/includes/hotel_reviews/hotel_reviews_table_body.html" with reviews=reviews %}
+    </tbody>
+  </table>
+</div>
