@@ -1,0 +1,92 @@
+<form
+  hx-get="{% url 'admin_crm:hotel_review_block' %}"
+  hx-target="#hotel-review-block"
+  hx-swap="innerHTML"
+  hx-trigger="submit, keyup changed delay:400ms from:input, change from:select"
+  class="row g-2 mb-4 bg-light rounded-3 p-2">
+
+    <div class="col-md-2">
+      <div class="input-group">
+        <span class="input-group-text">
+          <i class="bi bi-search"></i>
+        </span>
+
+        <input type="text"
+               name="search"
+               class="form-control"
+               value="{{ request.GET.search }}"
+               placeholder="Search...">
+
+        {% if request.GET.search %}
+          <button
+            type="button"
+            class="btn btn-sm"
+            style="background-color: lightgray; color: #454d55;"
+            hx-get="{% url 'admin_crm:hotel_review_block' %}"
+            hx-target="#hotel-review-block"
+            hx-include="closest form"
+            hx-on:click="this.closest('form').querySelector('input[name=search]').value=''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-md-2">
+      <select name="user" class="form-select">
+        <option value="">All Users</option>
+        {% for user in users %}
+          <option value="{{ user.id }}"
+            {% if request.GET.user == user.id|stringformat:"s" %}selected{% endif %}>
+            {{ user.get_full_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="hotel" class="form-select">
+        <option value="">All hotels</option>
+        {% for hotel in hotels %}
+          <option value="{{ hotel.id }}"
+            {% if request.GET.hotel == hotel.id|stringformat:"s" %}selected{% endif %}>
+            {{ hotel.name }} ({{ hotel.destination.name }}, {{ hotel.destination.country.name }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="is_published" class="form-select">
+        <option value="">All Reviews</option>
+        <option value="true" {% if request.GET.is_published == "true" %}selected{% endif %}>Published</option>
+        <option value="false" {% if request.GET.is_published == "false" %}selected{% endif %}>Not Published</option>
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="review_type" class="form-select">
+        <option value="">All Reviews</option>
+        <option value="reviews" {% if request.GET.review_type == "reviews" %}selected{% endif %}>Reviews</option>
+        <option value="replies" {% if request.GET.review_type == "replies" %}selected{% endif %}>Replies</option>
+      </select>
+    </div>
+
+    <div class="col-md-1">
+      <select name="sort" class="form-select">
+        <option value="" {% if not request.GET.sort %}selected{% endif %}>Created</option>
+        <option value="created_desc" {% if request.GET.sort == "created_desc" %}selected{% endif %}>New → Old</option>
+        <option value="created_asc" {% if request.GET.sort == "created_asc" %}selected{% endif %}>Old → New</option>
+      </select>
+    </div>
+
+    <div class="col-md-1">
+      <button type="button"
+              hx-get="{% url 'admin_crm:hotel_review_block' %}"
+              hx-target="#hotel-review-block"
+              class="btn btn-outline-danger rounded-pill">
+        <i class="fas fa-redo-alt me-1"></i> Clear
+      </button>
+    </div>
+
+</form>

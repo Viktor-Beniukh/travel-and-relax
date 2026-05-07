@@ -40,7 +40,7 @@ from apps.admin_crm.services.discount_helper import (
     get_discounts_context,
     get_discount_with_related
 )
-from apps.admin_crm.services.hotel_reviews_helper import get_hotel_reviews
+from apps.admin_crm.services.hotel_reviews_helper import get_hotel_reviews, get_hotel_reviews_context
 from apps.admin_crm.services.hotels_helper import (
     get_hotels_context,
     get_hotel_with_related
@@ -1697,12 +1697,10 @@ def booking_cancel_view(request, booking_id):
 
 @admin_required
 def get_all_hotel_reviews(request):
-    reviews = get_hotel_reviews()
-
-    context = {
+    context = get_hotel_reviews_context(request=request)
+    context.update({
         "title": "Travel & Relax - Hotel Reviews",
-        "reviews": reviews
-    }
+    })
 
     return render_crm_with_htmx(
         request=request,
@@ -1713,11 +1711,7 @@ def get_all_hotel_reviews(request):
 
 @admin_required
 def get_all_hotel_reviews_block(request):
-    reviews = get_hotel_reviews()
-
-    context = {
-        "reviews": reviews
-    }
+    context = get_hotel_reviews_context(request=request)
 
     return render_crm_with_htmx(
         request=request,
