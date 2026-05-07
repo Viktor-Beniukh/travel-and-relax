@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 
@@ -66,45 +65,8 @@ class HotelReview(models.Model):
             return f"Reply by {self.user}"
         return f"{self.user} - {self.rating}★"
 
-    def save(self, *args, **kwargs):
-        self.full_clean()
+    def is_reply(self):
+        return self.parent_id is not None
 
-        if self.parent:
-            self.is_published = True
-
-        super().save(*args, **kwargs)
-
-    def clean(self):
-        if not self.parent:
-            # ROOT REVIEW
-            if not self.booking:
-                raise ValidationError("Root review must have booking")
-
-            if self.rating is None:
-                raise ValidationError("Root review must have rating")
-
-            if self.hotel != self.booking.room.hotel:
-                raise ValidationError("Hotel must match booking hotel")
-
-            if self.booking.status != Booking.Status.COMPLETED:
-                raise ValidationError("Review allowed only for completed bookings")
-
-            if self.user != self.booking.user:
-                raise ValidationError("User must match booking owner")
-
-        else:
-            # REPLY
-            if self.booking:
-                raise ValidationError("Reply cannot have booking")
-
-            if self.rating is not None:
-                raise ValidationError("Reply cannot have rating")
-
-            if self.hotel != self.parent.hotel:
-                raise ValidationError("Reply must belong to the same hotel")
-
-            if self.parent.parent:
-                raise ValidationError("Only one level of replies allowed")
-
-            if self.user == self.parent.user:
-                raise ValidationError("User cannot reply to own review")
+    def is_root(self):
+        return self.parent_id is None
