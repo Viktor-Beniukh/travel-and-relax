@@ -142,6 +142,27 @@ class Hotel(models.Model):
 
         super().save(*args, **kwargs)
 
+    @property
+    def rating_label(self):
+        rating = getattr(self, "average_rating", None)
+
+        if rating is None:
+            return None
+
+        if rating >= 4.5:
+            return "Excellent"
+
+        if rating >= 4:
+            return "Very Good"
+
+        if rating >= 3:
+            return "Good"
+
+        if rating >= 2:
+            return "Average"
+
+        return "Poor"
+
 
 class Room(models.Model):
     name = models.CharField(max_length=255)

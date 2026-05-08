@@ -60,6 +60,29 @@
             {% endfor %}
         </div>
 
+        <!-- Guest Rating -->
+        {% if hotel.average_rating %}
+        <div class="d-flex align-items-center gap-2 mb-3">
+
+          <span class="badge bg-primary px-3 py-2 rounded-pill fs-5">
+            {{ hotel.average_rating|floatformat:1 }}
+          </span>
+
+          <div class="d-flex flex-column">
+
+            <span class="fw-semibold fs-6">
+              <i class="bi bi-star-fill text-warning me-1"></i>
+              {{ hotel.rating_label }}
+            </span>
+
+            <small class="text-muted">
+              {{ hotel.total_reviews }} review{{ hotel.total_reviews|pluralize }}
+            </small>
+
+          </div>
+        </div>
+        {% endif %}
+
         <!-- Location -->
         <p class="text-muted mb-2">
           <i class="bi bi-geo-alt-fill me-2"></i>

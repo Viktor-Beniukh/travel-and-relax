@@ -1,5 +1,5 @@
 from django.core.paginator import Paginator
-from django.db.models import Prefetch, F
+from django.db.models import Prefetch, F, Avg, Count, Q
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
@@ -109,9 +109,9 @@ def get_destination_hotels_view(request, destination_id: int):
 
 def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
     hotel = get_object_or_404(
-        Hotel.objects.select_related("destination", "destination__country")
+        Hotel.objects
+        .select_related("destination", "destination__country")
         .prefetch_related(
-            # all hotel images
             Prefetch(
                 "images",
                 queryset=HotelImage.objects.filter(is_main=True),
@@ -123,6 +123,23 @@ def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
                 to_attr="gallery_images"
             ),
             "amenities"
+        )
+        .annotate(
+            average_rating=Avg(
+                "hotel_reviews__rating",
+                filter=Q(
+                    hotel_reviews__is_published=True,
+                    hotel_reviews__parent__isnull=True,
+                    hotel_reviews__rating__isnull=False
+                )
+            ),
+            total_reviews=Count(
+                "hotel_reviews",
+                filter=Q(
+                    hotel_reviews__is_published=True,
+                    hotel_reviews__parent__isnull=True,
+                )
+            )
         ),
         slug=hotel_slug,
         destination__slug=destination_slug,
