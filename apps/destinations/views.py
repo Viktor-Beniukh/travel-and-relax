@@ -1,6 +1,7 @@
 from django.core.paginator import Paginator
 from django.db.models import Prefetch, F
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 
 from apps.booking.services.get_booked_ranges import get_booked_ranges
 from apps.destinations.models import Destination, Hotel, HotelImage, Room, RoomImage
@@ -36,6 +37,9 @@ def get_block_destinations_view(request):
     context = {
         "destinations": page.object_list,
         "page": page,
+        "hx_url": reverse(
+            "destinations:destinations_block"
+        )
     }
     return render(
         request=request,
@@ -84,6 +88,10 @@ def get_destination_hotels_view(request, destination_id: int):
         "destination": destination,
         "hotels": page.object_list,
         "page": page,
+        "hx_url": reverse(
+            "destinations:hotels_block",
+            args=[destination.id]
+        )
     }
 
     return render(
@@ -159,6 +167,10 @@ def get_hotel_rooms_view(request, hotel_id: int):
         "rooms": page.object_list,
         "currency": get_currency_symbol(),
         "page": page,
+        "hx_url": reverse(
+            "destinations:hotel_rooms_block",
+            args=[hotel.id]
+        )
     }
 
     return render(
