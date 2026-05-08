@@ -1,4 +1,6 @@
-{% if destinations %}
+<div id="destinations-content">
+
+  {% if destinations %}
   <div class="destination-batch mt-4">
     <div class="row g-4 justify-content-center" id="destination-list">
       {% include "apps/destinations/partials/destinations_cards.html" %}
@@ -6,6 +8,7 @@
   {% else %}
     <p class="text-muted text-center fs-5">There are no destinations here</p>
   {% endif %}
-</div>
+  </div>
 
-{% include "apps/destinations/includes/load_more_button.html" %}
+  {% include "apps/destinations/includes/load_more_button.html" %}
+</div>

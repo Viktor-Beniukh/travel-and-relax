@@ -16,6 +16,8 @@
       </p>
     </div>
 
+    {% include "apps/destinations/includes/destinations_filter.html" %}
+
     <div id="destinations-block"
          hx-get="{% url 'destinations:destinations_block' %}"
          hx-trigger="load"

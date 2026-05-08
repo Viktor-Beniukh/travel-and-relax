@@ -1,0 +1,44 @@
+<!-- SEARCH + FILTER -->
+<div class="container mb-5">
+
+  <div class="search-panel shadow-sm rounded-pill p-3">
+    <form
+      hx-get="{% url 'destinations:destinations_block' %}"
+      hx-target="#destinations-block"
+      hx-trigger="keyup changed delay:400ms from:#destination-search, change from:#country-filter">
+
+      <div class="row g-3 align-items-center">
+        <!-- SEARCH -->
+        <div class="col-lg-8">
+          <div class="position-relative">
+            <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+            <input
+              type="text"
+              name="search"
+              id="destination-search"
+              class="form-control rounded-pill ps-5 py-3"
+              placeholder="Search destinations or countries..."
+              value="{{ search_query }}">
+          </div>
+        </div>
+
+        <!-- COUNTRY FILTER -->
+        <div class="col-lg-4">
+          <select
+            name="country"
+            id="country-filter"
+            class="form-select rounded-pill py-3">
+            <option value="">All countries</option>
+            {% for country in countries %}
+              <option value="{{ country.id }}"
+                  {% if selected_country == country.id|stringformat:"s" %}selected{% endif %}>
+                {{ country.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
