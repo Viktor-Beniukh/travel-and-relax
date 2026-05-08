@@ -1,0 +1,38 @@
+<div
+    class="blog-info d-flex align-items-center border border-start-0 border-end-0"
+    id="hotel-reactions-{{ hotel.id }}">
+
+    <small class="flex-fill text-center border-end py-2">
+        <i class="bi bi-star-fill text-primary me-2"></i>
+        {{ hotel.stars }}
+    </small>
+
+    <!-- LIKE -->
+    <button
+        hx-post="{% url 'reviews:hotel_reaction' hotel.id %}"
+        hx-vals='{"reaction":"like"}'
+        hx-target="#hotel-reactions-{{ hotel.id }}"
+        hx-swap="outerHTML"
+        class="btn-hover flex-fill text-center text-white border-end py-2 border-0 bg-transparent
+        {% if user_reaction and user_reaction.is_like %}
+            active-reaction
+        {% endif %}">
+        <i class="fa fa-thumbs-up text-primary me-2"></i>
+        {{ likes_count|default:0 }}
+    </button>
+
+    <!-- DISLIKE -->
+    <button
+        hx-post="{% url 'reviews:hotel_reaction' hotel.id %}"
+        hx-vals='{"reaction":"dislike"}'
+        hx-target="#hotel-reactions-{{ hotel.id }}"
+        hx-swap="outerHTML"
+        class="btn-hover flex-fill text-center text-white py-2 border-0 bg-transparent
+        {% if user_reaction and not user_reaction.is_like %}
+            active-reaction
+        {% endif %}">
+        <i class="fa fa-thumbs-down text-primary me-2"></i>
+        {{ dislikes_count|default:0 }}
+    </button>
+
+</div>

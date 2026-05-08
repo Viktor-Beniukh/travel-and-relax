@@ -15,4 +15,9 @@ urlpatterns = [
         views.get_hotel_reviews_view,
         name="hotel_review_block"
     ),
+    path(
+        "hotel/<int:hotel_id>/reaction/",
+        views.hotel_reaction_view,
+        name="hotel_reaction"
+    ),
 ]

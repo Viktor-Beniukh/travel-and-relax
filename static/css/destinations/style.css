@@ -124,3 +124,8 @@ a.disabled {
     pointer-events: none;
     opacity: 0.5;
 }
+
+/* Reaction (like-dislike) */
+.active-reaction i {
+    color: #0d6efd !important;
+}

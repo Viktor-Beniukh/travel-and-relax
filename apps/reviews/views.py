@@ -5,11 +5,12 @@ from django.core.paginator import Paginator
 from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
+from django.views.decorators.http import require_POST
 
 from apps.booking.models import Booking
 from apps.destinations.models import Hotel
 from apps.reviews.forms import HotelReviewForm
-from apps.reviews.models import HotelReview
+from apps.reviews.models import HotelReview, HotelReaction
 
 
 @login_required
@@ -96,5 +97,58 @@ def get_hotel_reviews_view(request, hotel_id: int):
         context={
             "reviews": reviews,
             "hotel": hotel,
+        }
+    )
+
+
+@login_required
+@require_POST
+def hotel_reaction_view(request, hotel_id):
+    hotel = get_object_or_404(Hotel, id=hotel_id)
+
+    reaction_type = request.POST.get("reaction")
+
+    is_like = reaction_type == "like"
+
+    reaction = HotelReaction.objects.filter(
+        user=request.user,
+        hotel=hotel
+    ).first()
+
+    # no reaction -> create
+    if reaction is None:
+        HotelReaction.objects.create(
+            user=request.user,
+            hotel=hotel,
+            is_like=is_like
+        )
+
+    else:
+        # same reaction -> remove
+        if reaction.is_like == is_like:
+            reaction.delete()
+
+        # switch reaction
+        else:
+            reaction.is_like = is_like
+            reaction.save(update_fields=["is_like"])
+
+    likes_count = hotel.reactions.filter(is_like=True).count()
+    dislikes_count = hotel.reactions.filter(is_like=False).count()
+
+    user_reaction = (
+        hotel.reactions
+        .filter(user=request.user)
+        .first()
+    )
+
+    return render(
+        request=request,
+        template_name="apps/reviews/includes/hotel_reactions.html",
+        context={
+            "hotel": hotel,
+            "likes_count": likes_count,
+            "dislikes_count": dislikes_count,
+            "user_reaction": user_reaction,
         }
     )
