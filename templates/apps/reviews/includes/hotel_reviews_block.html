@@ -1,15 +1,13 @@
 {% load static %}
 {% load star_range %}
 {% load humanize %}
+
 <!-- REVIEWS START -->
-<div class="mt-5 fade-in">
+<div class="mt-5 fade-in shadow-lg rounded-top p-4">
 
   <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <div>
       <h3 class="mb-1">Guest Reviews</h3>
-      <p class="text-muted mb-0">
-        What our guests say about this hotel
-      </p>
     </div>
 
     <div>
@@ -24,7 +22,7 @@
     <div class="d-flex flex-column gap-4">
 
       {% for review in reviews %}
-        <div class="card border-0 shadow-lg bg-light rounded-4 p-4">
+        <div class="card border-0 shadow-sm bg-light rounded-4 p-4">
 
           <!-- HEADER -->
           <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
@@ -73,10 +71,10 @@
             {{ review.comment|linebreaksbr }}
           </p>
           {% endif %}
-          <!-- REPLIES -->{% if review.hotelreview_set.all %}
+          <!-- REPLIES -->{% if review.replies %}
           <div class="mt-4 ms-md-5 border-start ps-4">
 
-            {% for reply in review.hotelreview_set.all %}
+            {% for reply in review.replies %}
               <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
                   <div class="d-flex align-items-center gap-3">
@@ -138,5 +136,7 @@
 
   {% endif %}
 
+
+{% include "apps/reviews/includes/hotel_review_pagination.html" %}
 </div>
 <!-- REVIEWS END -->
