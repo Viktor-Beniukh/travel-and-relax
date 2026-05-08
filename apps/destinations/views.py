@@ -4,16 +4,29 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
 from apps.booking.services.get_booked_ranges import get_booked_ranges
-from apps.destinations.models import Destination, Hotel, HotelImage, Room, RoomImage
+from apps.destinations.models import Destination, Hotel, HotelImage, Room, RoomImage, Country
+from apps.destinations.services.destinations_filter_data import get_destinations_filters_data
 from apps.main.services.htmx_utils import render_with_htmx
 from apps.pricing.services.get_prices import get_currency_symbol
 
 
 def get_all_destinations_view(request):
+    _, search_query, country_id = (
+        get_destinations_filters_data(request=request)
+    )
+
     context = {
         "title": "Travel & Relax - All Destinations",
-        "page_name": "Destinations"
+        "page_name": "Destinations",
+
+        # filters state
+        "search_query": search_query,
+        "selected_country": country_id,
+
+        # filter options
+        "countries": Country.objects.order_by("name"),
     }
+
     return render_with_htmx(
         request=request,
         template_name="apps/destinations/destination_list.html",
@@ -22,10 +35,8 @@ def get_all_destinations_view(request):
 
 
 def get_block_destinations_view(request):
-    destinations_queryset = (
-        Destination.objects.filter(is_active=True)
-        .select_related("country")
-        .order_by("-is_popular")
+    destinations_queryset, _, _ = (
+        get_destinations_filters_data(request=request)
     )
 
     paginator = Paginator(destinations_queryset, 3)
@@ -37,6 +48,8 @@ def get_block_destinations_view(request):
     context = {
         "destinations": page.object_list,
         "page": page,
+
+        # load more
         "hx_url": reverse(
             "destinations:destinations_block"
         ),
