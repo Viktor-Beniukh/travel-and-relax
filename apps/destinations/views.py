@@ -80,14 +80,16 @@ def get_destination_hotels_view(request, destination_id: int):
 
     page = paginator.get_page(page_number)
 
+    context = {
+        "destination": destination,
+        "hotels": page.object_list,
+        "page": page,
+    }
+
     return render(
         request=request,
         template_name="apps/destinations/includes/hotels_block.html",
-        context={
-            "destination": destination,
-            "hotels": page.object_list,
-            "page": page,
-        }
+        context=context
     )
 
 
@@ -152,15 +154,17 @@ def get_hotel_rooms_view(request, hotel_id: int):
 
     page = paginator.get_page(page_number)
 
+    context = {
+        "hotel": hotel,
+        "rooms": page.object_list,
+        "currency": get_currency_symbol(),
+        "page": page,
+    }
+
     return render(
         request=request,
         template_name="apps/destinations/includes/hotel_rooms_block.html",
-        context={
-            "hotel": hotel,
-            "rooms": page.object_list,
-            "currency": get_currency_symbol(),
-            "page": page,
-        }
+        context=context
     )
 
 
