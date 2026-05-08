@@ -117,72 +117,12 @@
       <h3 class="mb-4">Our Stunning Apartments</h3>
     </div>
 
-    {% if rooms %}
-    <div class="row g-4 justify-content-center">
-      {% for room in rooms %}
-      <div class="col-lg-4 col-md-6">
-        <div class="blog-item shadow-lg">
-          <div class="blog-img">
-            <div class="blog-img-inner">
-              {% if room.main_images %}
-                <img class="img-fluid w-100 rounded-top"
-                     style="max-height: 270px"
-                     src="{{ room.main_images.0.image.url }}"
-                     alt="{{ room.name }}">
-                <!-- STATUS BADGE -->
-                <div class="position-absolute top-0 end-0 m-2">
-                  {% if room.is_available %}
-                    <span class="badge bg-success p-2 rounded-pill">Available</span>
-                  {% else %}
-                    <span class="badge bg-completed p-2 rounded-pill">Unavailable</span>
-                  {% endif %}
-                </div>
-                <div class="blog-icon">
-                  <a href="#" class="my-auto"><i class="fas fa-link fa-2x text-white"></i></a>
-                </div>
-                <div class="blog-info d-flex align-items-center border border-start-0 border-end-0">
-                  <small class="flex-fill text-center border-end py-2">
-                    <i class="bi bi-people-fill text-primary me-2"></i>
-                    {{ room.capacity }}
-                  </small>
-                  <a href="#" class="btn-hover flex-fill text-center text-white border-end py-2">
-                    <i class="bi bi-cash text-primary me-2"></i> {{ currency }}{{ room.price_per_night|floatformat:2|intcomma }}
-                  </a>
-                  <a href="#" class="btn-hover flex-fill text-center text-white py-2">
-                    <i class="fa fa-eye text-primary me-2"></i>{{ room.views_count }}
-                  </a>
-                </div>
-              {% else %}
-                <img class="img-fluid w-100 rounded-top" src="{% static 'img/no_image.png' %}" alt="No Image">
-              {% endif %}
-            </div>
-          </div>
-          <div class="blog-content border border-top-0 rounded-bottom p-4">
-            <a href="#" class="h4">{{ room.name }}</a>
-            <p class="my-3">{{ room.description|truncatewords:20|safe }}</p>
-            <a href="{% url 'destinations:room_detail' hotel.destination.slug hotel.slug room.slug %}"
-               hx-get="{% url 'destinations:room_detail' hotel.destination.slug hotel.slug room.slug %}"
-               hx-target="#main-content"
-               hx-push-url="true"
-               hx-swap="innerHTML"
-               class="btn btn-primary rounded-pill py-2 px-4 {% if not room.is_available %}disabled{% endif %}"
-               {% if not room.is_available %}aria-disabled="true" tabindex="-1"{% endif %}>
-
-              {% if room.is_available %}
-                <i class="fa fa-eye me-2"></i> Show Details
-              {% else %}
-                <i class="fa fa-eye-slash me-2"></i> Unavailable
-              {% endif %}
-            </a>
-          </div>
-        </div>
-      </div>
-      {% endfor %}
-
+    <div id="hotel-room-block"
+         hx-get="{% url 'destinations:hotel_rooms_block' hotel.id %}"
+         hx-trigger="load"
+         hx-target="this"
+         hx-swap="innerHTML">
     </div>
-    {% else %}
-      <p class="text-muted text-center fs-5">There are no rooms of this hotel here</p>
-    {% endif %}
 
     <div class="mx-auto text-center mt-5" style="max-width: 900px;">
       <h5 class="section-title px-3 mt-5 mb-4">Reviews</h5>

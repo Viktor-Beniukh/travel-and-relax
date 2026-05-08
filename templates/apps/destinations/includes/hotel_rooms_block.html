@@ -1,0 +1,12 @@
+{% load humanize %}
+{% load static %}
+
+{% if rooms %}
+  <div class="row g-4 justify-content-center" id="hotel-room-list">
+    {% include "apps/destinations/partials/hotel_rooms_cards.html" %}
+  </div>
+{% else %}
+  <p class="text-muted text-center fs-5">There are no rooms of this hotel here</p>
+{% endif %}
+
+{% include "apps/destinations/includes/hotel_rooms_pagination.html" %}
