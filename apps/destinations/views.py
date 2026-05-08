@@ -88,30 +88,11 @@ def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
         is_active=True
     )
 
-    reviews = (
-        HotelReview.objects
-        .filter(
-            hotel=hotel,
-            is_published=True,
-            parent__isnull=True,
-        )
-        .select_related("user", "user__profile")
-        .prefetch_related(
-            Prefetch(
-                "hotelreview_set",
-                queryset=HotelReview.objects.filter(
-                    is_published=True
-                ).select_related("user", "user__profile")
-            )
-        )
-    )
-
     context = {
         "title": f"Travel & Relax - {hotel.name}",
         "hotel": hotel,
         "rooms": hotel.rooms.all(),
         "currency": get_currency_symbol(),
-        "reviews": reviews,
         "page_name": "Hotel Detail"
     }
 
