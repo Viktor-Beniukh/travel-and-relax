@@ -37,7 +37,7 @@ def get_block_destinations_view(request):
         "destinations": page.object_list,
         "page": page,
     }
-    return render_with_htmx(
+    return render(
         request=request,
         template_name="apps/destinations/includes/destination_block.html",
         context=context
