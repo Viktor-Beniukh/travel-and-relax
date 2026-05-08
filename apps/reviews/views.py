@@ -1,11 +1,15 @@
 import json
 
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
 
 from apps.booking.models import Booking
+from apps.destinations.models import Hotel
 from apps.reviews.forms import HotelReviewForm
+from apps.reviews.models import HotelReview
 
 
 @login_required
@@ -52,4 +56,45 @@ def create_hotel_review_view(request, booking_id):
         request=request,
         template_name="apps/reviews/partials/hotel_review_form.html",
         context={"form": form, "booking": booking}
+    )
+
+
+def get_hotel_reviews_view(request, hotel_id: int):
+    hotel = get_object_or_404(Hotel, id=hotel_id)
+
+    reviews_queryset = (
+        HotelReview.objects
+        .filter(
+            hotel=hotel,
+            is_published=True,
+            parent__isnull=True,
+        )
+        .select_related("user", "user__profile")
+        .prefetch_related(
+            Prefetch(
+                "hotelreview_set",
+                queryset=HotelReview.objects.filter(
+                    is_published=True
+                )
+                .select_related("user", "user__profile")
+                .order_by("created_at"),
+                to_attr="replies"
+            )
+        )
+        .order_by("-created_at")
+    )
+
+    paginator = Paginator(reviews_queryset, 5)
+
+    page_number = request.GET.get("page")
+
+    reviews = paginator.get_page(page_number)
+
+    return render(
+        request=request,
+        template_name="apps/reviews/includes/hotel_reviews_block.html",
+        context={
+            "reviews": reviews,
+            "hotel": hotel,
+        }
     )

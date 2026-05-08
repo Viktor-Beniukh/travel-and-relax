@@ -10,4 +10,9 @@ urlpatterns = [
         views.create_hotel_review_view,
         name="review_create"
     ),
+    path(
+        "hotel/<int:hotel_id>/",
+        views.get_hotel_reviews_view,
+        name="hotel_review_block"
+    ),
 ]
