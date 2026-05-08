@@ -79,3 +79,34 @@ class HotelReview(models.Model):
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)
+
+
+class HotelReaction(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="reactions"
+    )
+    hotel = models.ForeignKey(
+        Hotel,
+        on_delete=models.CASCADE,
+        related_name="reactions"
+    )
+
+    is_like = models.BooleanField()  # True = like, False = dislike
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        verbose_name = "Hotel Reaction"
+        verbose_name_plural = "Hotel Reactions"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "hotel"],
+                name="unique_user_reaction_per_hotel"
+            )
+        ]
+
+    def __str__(self):
+        return f"Reaction ({self.user} - {self.hotel}):{self.is_like}"
