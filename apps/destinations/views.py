@@ -1,5 +1,6 @@
+from django.core.paginator import Paginator
 from django.db.models import Prefetch, F
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 
 from apps.booking.services.get_booked_ranges import get_booked_ranges
 from apps.destinations.models import Destination, Hotel, HotelImage, Room, RoomImage
@@ -69,18 +70,6 @@ def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
                 queryset=HotelImage.objects.filter(is_main=False),
                 to_attr="gallery_images"
             ),
-
-            # rooms + its images
-            Prefetch(
-                "rooms",
-                queryset=Room.objects.prefetch_related(
-                    Prefetch(
-                        "images",
-                        queryset=RoomImage.objects.filter(is_main=True),
-                        to_attr="main_images"
-                    )
-                )
-            ),
             "amenities"
         ),
         slug=hotel_slug,
@@ -91,7 +80,6 @@ def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
     context = {
         "title": f"Travel & Relax - {hotel.name}",
         "hotel": hotel,
-        "rooms": hotel.rooms.all(),
         "currency": get_currency_symbol(),
         "page_name": "Hotel Detail"
     }
@@ -100,6 +88,43 @@ def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
         request=request,
         template_name="apps/destinations/hotel_detail.html",
         context=context
+    )
+
+
+def get_hotel_rooms_view(request, hotel_id: int):
+    hotel = get_object_or_404(Hotel, id=hotel_id)
+
+    rooms_queryset = (
+        Room.objects
+        .filter(
+            hotel=hotel,
+            is_available=True
+        )
+        .prefetch_related(
+            Prefetch(
+                "images",
+                queryset=RoomImage.objects.filter(is_main=True),
+                to_attr="main_images"
+            )
+        )
+        .order_by("price_per_night")
+    )
+
+    paginator = Paginator(rooms_queryset, 3)
+
+    page_number = request.GET.get("page")
+
+    page = paginator.get_page(page_number)
+
+    return render(
+        request=request,
+        template_name="apps/destinations/includes/hotel_rooms_block.html",
+        context={
+            "hotel": hotel,
+            "rooms": page.object_list,
+            "currency": get_currency_symbol(),
+            "page": page,
+        }
     )
 
 
