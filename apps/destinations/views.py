@@ -39,7 +39,10 @@ def get_block_destinations_view(request):
         "page": page,
         "hx_url": reverse(
             "destinations:destinations_block"
-        )
+        ),
+        "load_more_id": "destinations-load-more",
+        "spinner_id": "destinations-spinner",
+        "button_text": "Show more places"
     }
     return render(
         request=request,
@@ -91,7 +94,10 @@ def get_destination_hotels_view(request, destination_id: int):
         "hx_url": reverse(
             "destinations:hotels_block",
             args=[destination.id]
-        )
+        ),
+        "load_more_id": "hotels-load-more",
+        "spinner_id": "hotels-spinner",
+        "button_text": "Show more hotels"
     }
 
     return render(
@@ -170,7 +176,10 @@ def get_hotel_rooms_view(request, hotel_id: int):
         "hx_url": reverse(
             "destinations:hotel_rooms_block",
             args=[hotel.id]
-        )
+        ),
+        "load_more_id": "hotel_rooms-load-more",
+        "spinner_id": "hotel_rooms-spinner",
+        "button_text": "Show more rooms"
     }
 
     return render(

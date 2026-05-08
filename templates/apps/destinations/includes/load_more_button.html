@@ -1,18 +1,22 @@
 {% if page.has_next %}
-  <div class="text-center mt-5 mb-5" id="load-more">
+  <div class="text-center mt-5 mb-5" id="{{ load_more_id }}">
+
     <button
       hx-get="{{ hx_url }}?page={{ page.next_page_number }}"
-      hx-target="#load-more"
+      hx-target="#{{ load_more_id }}"
       hx-swap="outerHTML"
-      hx-indicator="#load-more-spinner"
+      hx-indicator="#{{ spinner_id }}"
       class="btn btn-primary rounded-pill px-4 py-2">
-      <span>Show more</span>
+
+      <span>{{ button_text|default:"Show more" }}</span>
+
     </button>
 
-    <div id="load-more-spinner"
+    <div id="{{ spinner_id }}"
          class="spinner-border text-primary mt-3 htmx-indicator spinner-load-more"
          role="status"
          style="display:none; width: 1.5rem; height: 1.5rem;">
     </div>
+
   </div>
 {% endif %}
