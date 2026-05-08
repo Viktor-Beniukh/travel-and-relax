@@ -6,24 +6,40 @@ from apps.booking.services.get_booked_ranges import get_booked_ranges
 from apps.destinations.models import Destination, Hotel, HotelImage, Room, RoomImage
 from apps.main.services.htmx_utils import render_with_htmx
 from apps.pricing.services.get_prices import get_currency_symbol
-from apps.reviews.models import HotelReview
 
 
 def get_all_destinations_view(request):
-    destinations = (
-        Destination.objects.filter(is_active=True)
-        .select_related("country")
-        .order_by("-is_popular")
-    )
-
     context = {
         "title": "Travel & Relax - All Destinations",
-        "destinations": destinations,
         "page_name": "Destinations"
     }
     return render_with_htmx(
         request=request,
         template_name="apps/destinations/destination_list.html",
+        context=context
+    )
+
+
+def get_block_destinations_view(request):
+    destinations_queryset = (
+        Destination.objects.filter(is_active=True)
+        .select_related("country")
+        .order_by("-is_popular")
+    )
+
+    paginator = Paginator(destinations_queryset, 3)
+
+    page_number = request.GET.get("page")
+
+    page = paginator.get_page(page_number)
+
+    context = {
+        "destinations": page.object_list,
+        "page": page,
+    }
+    return render_with_htmx(
+        request=request,
+        template_name="apps/destinations/includes/destination_block.html",
         context=context
     )
 

@@ -6,6 +6,7 @@ app_name = "destinations"
 
 urlpatterns = [
     path("", views.get_all_destinations_view, name="destination_list"),
+    path("block/", views.get_block_destinations_view, name="destinations_block"),
     path(
         "hotel/<int:hotel_id>/rooms/",
         views.get_hotel_rooms_view,
