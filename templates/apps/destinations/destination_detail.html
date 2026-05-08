@@ -61,51 +61,12 @@
       <h3 class="mb-4">Our Luxury Hotels</h3>
     </div>
 
-    {% if hotels %}
-    <div class="row g-4 justify-content-center">
-      {% for hotel in hotels %}
-      <div class="col-lg-4 col-md-6">
-        <div class="blog-item shadow-lg">
-          <div class="blog-img">
-            <div class="blog-img-inner">
-              {% if hotel.main_images %}
-                <img class="img-fluid w-100 rounded-top" style="max-height: 270px" src="{{ hotel.main_images.0.image.url }}" alt="{{ hotel.name }}">
-                <div class="blog-icon">
-                  <a href="#" class="my-auto"><i class="fas fa-link fa-2x text-white"></i></a>
-                </div>
-                <div class="blog-info d-flex align-items-center border border-start-0 border-end-0">
-                  <small class="flex-fill text-center border-end py-2">
-                    <i class="bi bi-star-fill text-primary me-2"></i>
-                    {{ hotel.stars }}
-                  </small>
-                  <a href="#" class="btn-hover flex-fill text-center text-white border-end py-2"><i class="fa fa-thumbs-up text-primary me-2"></i>1.7K</a>
-                  <a href="#" class="btn-hover flex-fill text-center text-white py-2"><i class="fa fa-thumbs-down text-primary me-2"></i>1K</a>
-                </div>
-              {% else %}
-                <img class="img-fluid w-100 rounded-top" src="{% static 'img/no_image.png' %}" alt="No Image">
-              {% endif %}
-            </div>
-          </div>
-          <div class="blog-content border border-top-0 rounded-bottom p-4">
-            <a href="#" class="h4">{{ hotel.name }}</a>
-            <p class="my-3">{{ hotel.description|truncatewords:25|safe }}</p>
-            <a href="{% url 'destinations:hotel_detail' destination.slug hotel.slug %}"
-               hx-get="{% url 'destinations:hotel_detail' destination.slug hotel.slug %}"
-               hx-target="#main-content"
-               hx-push-url="true"
-               hx-swap="innerHTML"
-               class="btn btn-primary rounded-pill py-2 px-4">
-              <i class="fa fa-eye fs-6 me-2" aria-hidden="true"></i> Show Details
-            </a>
-          </div>
-        </div>
-      </div>
-      {% endfor %}
-
+    <div id="hotels-block"
+         hx-get="{% url 'destinations:hotels_block' destination.id %}"
+         hx-trigger="load"
+         hx-target="this"
+         hx-swap="innerHTML">
     </div>
-    {% else %}
-      <p class="text-muted text-center fs-5">There are no hotels of this destination here</p>
-    {% endif %}
 
     <div class="mt-5 text-center">
       <a href="{% url 'destinations:destination_list' %}"

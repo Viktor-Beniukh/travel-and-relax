@@ -30,7 +30,23 @@ def get_all_destinations_view(request):
 
 def get_destination_detail_view(request, destination_slug: str):
     destination = get_object_or_404(Destination, slug=destination_slug)
-    hotels = (
+
+    context = {
+        "title": f"Travel & Relax - {destination.name}",
+        "destination": destination,
+        "page_name": "Destination Detail"
+    }
+    return render_with_htmx(
+        request=request,
+        template_name="apps/destinations/destination_detail.html",
+        context=context
+    )
+
+
+def get_destination_hotels_view(request, destination_id: int):
+    destination = get_object_or_404(Destination, id=destination_id)
+
+    hotels_queryset = (
         Hotel.objects.filter(is_active=True, destination=destination)
         .select_related("destination", "destination__country")
         .prefetch_related(
@@ -42,16 +58,20 @@ def get_destination_detail_view(request, destination_slug: str):
         )
     )
 
-    context = {
-        "title": f"Travel & Relax - {destination.name}",
-        "destination": destination,
-        "hotels": hotels,
-        "page_name": "Destination Detail"
-    }
-    return render_with_htmx(
+    paginator = Paginator(hotels_queryset, 3)
+
+    page_number = request.GET.get("page")
+
+    page = paginator.get_page(page_number)
+
+    return render(
         request=request,
-        template_name="apps/destinations/destination_detail.html",
-        context=context
+        template_name="apps/destinations/includes/hotels_block.html",
+        context={
+            "destination": destination,
+            "hotels": page.object_list,
+            "page": page,
+        }
     )
 
 

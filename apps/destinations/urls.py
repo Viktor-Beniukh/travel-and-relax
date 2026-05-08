@@ -12,6 +12,11 @@ urlpatterns = [
         name="hotel_rooms_block"
     ),
     path(
+        "<int:destination_id>/hotels/",
+        views.get_destination_hotels_view,
+        name="hotels_block"
+    ),
+    path(
         "<str:destination_slug>/",
         views.get_destination_detail_view,
         name="destination_detail"

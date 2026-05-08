@@ -1,0 +1,11 @@
+{% if hotels %}
+  <div class="hotel-batch mt-4">
+    <div class="row g-4 justify-content-center" id="hotel-list">
+      {% include "apps/destinations/partials/hotels_cards.html" %}
+    </div>
+  {% else %}
+    <p class="text-muted text-center fs-5">There are no hotels of this destination here</p>
+  {% endif %}
+</div>
+
+{% include "apps/destinations/includes/hotels_pagination.html" %}
