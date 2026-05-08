@@ -1,0 +1,29 @@
+{% if reviews.has_other_pages %}
+  <div class="d-flex justify-content-center mt-4 gap-2">
+
+    {% if reviews.has_previous %}
+      <button
+          class="btn btn-outline-primary"
+          hx-get="{% url 'reviews:hotel_review_block' hotel.id %}?page={{ reviews.previous_page_number }}"
+          hx-target="#hotel-review-block"
+          hx-swap="innerHTML">
+        <i class="bi bi-chevron-double-left"></i> Previous
+      </button>
+    {% endif %}
+
+    <span class="align-self-center">
+      Page {{ reviews.number }} of {{ reviews.paginator.num_pages }}
+    </span>
+
+    {% if reviews.has_next %}
+      <button
+          class="btn btn-outline-primary"
+          hx-get="{% url 'reviews:hotel_review_block' hotel.id %}?page={{ reviews.next_page_number }}"
+          hx-target="#hotel-review-block"
+          hx-swap="innerHTML">
+        Next <i class="bi bi-chevron-double-right"></i>
+      </button>
+    {% endif %}
+
+  </div>
+{% endif %}
