@@ -184,8 +184,18 @@
       <p class="text-muted text-center fs-5">There are no rooms of this hotel here</p>
     {% endif %}
 
+    <div class="mx-auto text-center mt-5" style="max-width: 900px;">
+      <h5 class="section-title px-3 mt-5 mb-4">Reviews</h5>
+      <h3 class="mb-4">What our guests say about this hotel</h3>
+    </div>
+
     <!-- REVIEWS START -->
-    {% include "apps/reviews/includes/hotel_reviews_block.html" %}
+    <div id="hotel-review-block"
+         hx-get="{% url 'reviews:hotel_review_block' hotel.id %}"
+         hx-trigger="load"
+         hx-target="this"
+         hx-swap="innerHTML">
+    </div>
     <!-- REVIEWS END -->
 
     <div class="mt-5 text-center">
