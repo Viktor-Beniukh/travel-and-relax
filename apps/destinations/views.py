@@ -79,6 +79,11 @@ def get_destination_hotels_view(request, destination_id: int):
                 to_attr="main_images"
             )
         )
+        .annotate(
+            likes_count=Count("reactions", filter=Q(reactions__is_like=True)),
+            dislikes_count=Count("reactions", filter=Q(reactions__is_like=False)),
+        )
+        .order_by("name")
     )
 
     paginator = Paginator(hotels_queryset, 3)
