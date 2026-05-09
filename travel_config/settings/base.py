@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "apps.reviews.apps.ReviewsConfig",
     "apps.pricing.apps.PricingConfig",
     "apps.booking.apps.BookingConfig",
+    "apps.payments.apps.PaymentsConfig",
     "apps.admin_crm.apps.AdminCrmConfig",
 
     "django_cleanup.apps.CleanupConfig",
