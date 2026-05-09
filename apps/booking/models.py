@@ -175,3 +175,19 @@ class Booking(models.Model):
                 self.status == self.Status.COMPLETED
                 and not hasattr(self, "review")
         )
+
+    @property
+    def customer_email(self):
+
+        if self.user:
+            return self.user.email
+
+        return self.email
+
+    @property
+    def customer_name(self):
+
+        if self.user:
+            return self.user.full_name
+
+        return self.full_name
