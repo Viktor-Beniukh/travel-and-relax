@@ -1,7 +1,7 @@
 from django.db.models import Q, Prefetch, Count
 
 from apps.destinations.models import Hotel, HotelImage
-from apps.destinations.services.filter_helper import apply_search
+from apps.destinations.helpers.filter_helper import apply_search
 
 
 def get_hotels_filters_data(request, destination):

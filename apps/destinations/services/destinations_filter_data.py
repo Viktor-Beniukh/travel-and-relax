@@ -1,5 +1,5 @@
 from apps.destinations.models import Destination
-from apps.destinations.services.filter_helper import apply_search
+from apps.destinations.helpers.filter_helper import apply_search
 
 
 def get_destinations_filters_data(request):

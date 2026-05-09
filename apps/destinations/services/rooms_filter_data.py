@@ -1,7 +1,7 @@
 from django.db.models import Prefetch
 
 from apps.destinations.models import Room, RoomImage
-from apps.destinations.services.filter_helper import (
+from apps.destinations.helpers.filter_helper import (
     apply_search,
     apply_ordering,
     apply_boolean_filter
