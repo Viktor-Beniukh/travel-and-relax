@@ -178,16 +178,8 @@ class Booking(models.Model):
 
     @property
     def customer_email(self):
-
-        if self.user:
-            return self.user.email
-
-        return self.email
+        return self.user.email if self.user else self.email
 
     @property
     def customer_name(self):
-
-        if self.user:
-            return self.user.full_name
-
-        return self.full_name
+        return self.user.full_name if self.user else self.full_name
