@@ -1,18 +1,18 @@
 {% if page.has_next %}
-  <div class="text-center mt-5 mb-5" id="load-more-replies">
+  <div class="text-center mt-5 mb-5" id="load-more-replies-{{ review.id }}">
 
     <button
       hx-get="{{ hx_url }}?page={{ page.next_page_number }}&{{ request.GET.urlencode|cut:'page=' }}"
-      hx-target="#load-more-replies"
+      hx-target="#load-more-replies-{{ review.id }}"
       hx-swap="outerHTML"
-      hx-indicator="#load-more-replies-spinner"
+      hx-indicator="#load-more-replies-{{ review.id }}-spinner"
       class="btn btn-primary rounded-pill px-4 py-2">
 
       <span>Show more replies</span>
 
     </button>
 
-    <div id="load-more-replies-spinner"
+    <div id="load-more-replies-{{ review.id }}-spinner"
          class="spinner-border text-primary mt-3 htmx-indicator spinner-load-more"
          role="status"
          style="display:none; width: 1.5rem; height: 1.5rem;">

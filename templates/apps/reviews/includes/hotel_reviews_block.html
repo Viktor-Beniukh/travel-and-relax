@@ -73,7 +73,7 @@
           {% endif %}
 
           <!-- REPLIES -->
-          <div id="replies-block"
+          <div id="replies-block-{{ review.id }}"
                hx-get="{% url 'reviews:replies_block' review.id %}"
                hx-trigger="load"
                hx-target="this"
