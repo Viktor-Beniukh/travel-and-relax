@@ -1,12 +1,14 @@
 from django.core.paginator import Paginator
-from django.db.models import Prefetch, F, Avg, Count, Q
+from django.db.models import F
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
 from apps.booking.services.get_booked_ranges import get_booked_ranges
-from apps.destinations.models import Destination, Hotel, HotelImage, Room, RoomImage, Country
+from apps.destinations.models import Destination, Hotel, Room, Country
 from apps.destinations.services.destinations_filter_data import get_destinations_filters_data
+from apps.destinations.services.hotel_related import get_related_hotel
 from apps.destinations.services.hotels_filter_data import get_hotels_filters_data
+from apps.destinations.services.room_related import get_related_room
 from apps.destinations.services.rooms_filter_data import get_rooms_filters_data
 from apps.main.services.htmx_utils import render_with_htmx
 from apps.pricing.services.get_prices import get_currency_symbol
@@ -124,42 +126,8 @@ def get_destination_hotels_view(request, destination_id: int):
 
 
 def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
-    hotel = get_object_or_404(
-        Hotel.objects
-        .select_related("destination", "destination__country")
-        .prefetch_related(
-            Prefetch(
-                "images",
-                queryset=HotelImage.objects.filter(is_main=True),
-                to_attr="main_images"
-            ),
-            Prefetch(
-                "images",
-                queryset=HotelImage.objects.filter(is_main=False),
-                to_attr="gallery_images"
-            ),
-            "amenities"
-        )
-        .annotate(
-            average_rating=Avg(
-                "hotel_reviews__rating",
-                filter=Q(
-                    hotel_reviews__is_published=True,
-                    hotel_reviews__parent__isnull=True,
-                    hotel_reviews__rating__isnull=False
-                )
-            ),
-            total_reviews=Count(
-                "hotel_reviews",
-                filter=Q(
-                    hotel_reviews__is_published=True,
-                    hotel_reviews__parent__isnull=True,
-                )
-            )
-        ),
-        slug=hotel_slug,
-        destination__slug=destination_slug,
-        is_active=True
+    hotel = get_related_hotel(
+        destination_slug=destination_slug, hotel_slug=hotel_slug
     )
 
     _, search_query, available, price = (
@@ -222,27 +190,10 @@ def get_hotel_rooms_view(request, hotel_id: int):
 
 
 def get_room_detail_view(request, destination_slug: str, hotel_slug: str, room_slug: str):
-    room = get_object_or_404(
-        Room.objects.select_related(
-            "hotel", "hotel__destination", "hotel__destination__country"
-        ).prefetch_related(
-            Prefetch(
-                "images",
-                queryset=RoomImage.objects.filter(is_main=True),
-                to_attr="main_images"
-            ),
-            Prefetch(
-                "images",
-                queryset=RoomImage.objects.filter(is_main=False),
-                to_attr="gallery_images"
-            ),
-            "amenities"
-        ),
-        slug=room_slug,
-        hotel__slug=hotel_slug,
-        hotel__destination__slug=destination_slug,
-        hotel__is_active=True,
-        is_available=True
+    room = get_related_room(
+        destination_slug=destination_slug,
+        hotel_slug=hotel_slug,
+        room_slug=room_slug
     )
 
     # increment views_count (IMPORTANT)
