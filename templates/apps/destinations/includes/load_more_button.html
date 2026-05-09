@@ -5,7 +5,7 @@
       hx-get="{{ hx_url }}?page={{ page.next_page_number }}&{{ request.GET.urlencode|cut:'page=' }}"
       hx-target="#{{ load_more_id }}"
       hx-swap="outerHTML"
-      hx-include="[name='search'], [name='country'], [name='destination']"
+      hx-include="[name='search'], [name='country'], [name='available'], [name='price']"
       hx-indicator="#{{ spinner_id }}"
       class="btn btn-primary rounded-pill px-4 py-2">
 

@@ -1,0 +1,50 @@
+<!-- SEARCH + FILTER -->
+<div class="container mb-5">
+
+  <div class="search-panel shadow-sm rounded-pill p-2">
+    <form
+      hx-get="{% url 'destinations:hotel_rooms_block' hotel.id %}"
+      hx-target="#hotel-room-block"
+      hx-trigger="keyup changed delay:400ms from:#room-search, change from:select">
+
+      <div class="row g-3 align-items-center">
+        <!-- SEARCH -->
+        <div class="col-lg-6">
+          <div class="position-relative">
+            <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+            <input
+              type="text"
+              name="search"
+              id="room-search"
+              class="form-control rounded-pill ps-5 py-3"
+              placeholder="Search rooms..."
+              value="{{ search_query }}">
+          </div>
+        </div>
+
+        <!-- AVAILABLE FILTER -->
+        <div class="col-lg-3">
+          <select name="available"
+                  id="available-sorting"
+                  class="form-select rounded-pill py-3">
+            <option value="">All rooms</option>
+            <option value="available" {% if request.GET.available == "available" %}selected{% endif %}>Available</option>
+            <option value="unavailable" {% if request.GET.available == "unavailable" %}selected{% endif %}> Not Available</option>
+          </select>
+        </div>
+
+        <!-- PRICE SORTING -->
+        <div class="col-lg-3">
+          <select name="price"
+                  id="price-sorting"
+                  class="form-select rounded-pill py-3">
+            <option value="">Price Sort</option>
+            <option value="asc" {% if request.GET.price == "asc" %}selected{% endif %}>Low → High</option>
+            <option value="desc" {% if request.GET.price == "desc" %}selected{% endif %}>High → Low</option>
+          </select>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>

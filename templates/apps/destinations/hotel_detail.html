@@ -140,6 +140,8 @@
       <h3 class="mb-4">Our Stunning Apartments</h3>
     </div>
 
+    {% include "apps/destinations/includes/rooms_filter.html" %}
+
     <div id="hotel-room-block"
          hx-get="{% url 'destinations:hotel_rooms_block' hotel.id %}"
          hx-trigger="load"

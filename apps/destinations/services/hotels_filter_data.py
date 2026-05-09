@@ -5,7 +5,6 @@ from apps.destinations.models import Hotel, HotelImage
 
 def get_hotels_filters_data(request, destination):
     search_query = request.GET.get("search", "").strip()
-    destination_id = request.GET.get("destination")
 
     queryset = (
         Hotel.objects.filter(is_active=True, destination=destination)
@@ -26,9 +25,6 @@ def get_hotels_filters_data(request, destination):
     if search_query:
         queryset = queryset.filter(Q(name__icontains=search_query))
 
-    if destination_id:
-        queryset = queryset.filter(destination_id=destination_id)
-
     queryset = queryset.order_by("name")
 
-    return queryset, search_query, destination_id
+    return queryset, search_query
