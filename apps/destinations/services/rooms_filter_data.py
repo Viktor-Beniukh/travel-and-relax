@@ -1,6 +1,11 @@
-from django.db.models import Q, Prefetch
+from django.db.models import Prefetch
 
 from apps.destinations.models import Room, RoomImage
+from apps.destinations.services.filter_helper import (
+    apply_search,
+    apply_ordering,
+    apply_boolean_filter
+)
 
 
 def get_rooms_filters_data(request, hotel):
@@ -19,24 +24,28 @@ def get_rooms_filters_data(request, hotel):
         )
     )
 
-    if search_query:
-        queryset = queryset.filter(Q(name__icontains=search_query))
+    queryset = apply_search(
+        queryset=queryset,
+        search_query=search_query,
+        fields=["name"]
+    )
 
     # available filter
-    if available == "available":
-        queryset = queryset.filter(is_available=True)
-
-    elif available == "unavailable":
-        queryset = queryset.filter(is_available=False)
+    queryset = apply_boolean_filter(
+        queryset=queryset,
+        value=available,
+        field_name="is_available"
+    )
 
     # price sorting
-    if price == "asc":
-        queryset = queryset.order_by("price_per_night")
-
-    elif price == "desc":
-        queryset = queryset.order_by("-price_per_night")
-
-    else:
-        queryset = queryset.order_by("id")
+    queryset = apply_ordering(
+        queryset=queryset,
+        ordering_param=price,
+        ordering_map={
+            "asc": ["price_per_night"],
+            "desc": ["-price_per_night"],
+        },
+        default_ordering=["id"]
+    )
 
     return queryset, search_query, available, price

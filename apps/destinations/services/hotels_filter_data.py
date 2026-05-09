@@ -1,6 +1,7 @@
 from django.db.models import Q, Prefetch, Count
 
 from apps.destinations.models import Hotel, HotelImage
+from apps.destinations.services.filter_helper import apply_search
 
 
 def get_hotels_filters_data(request, destination):
@@ -22,8 +23,11 @@ def get_hotels_filters_data(request, destination):
         )
     )
 
-    if search_query:
-        queryset = queryset.filter(Q(name__icontains=search_query))
+    queryset = apply_search(
+        queryset=queryset,
+        search_query=search_query,
+        fields=["name"]
+    )
 
     queryset = queryset.order_by("name")
 

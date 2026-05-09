@@ -1,6 +1,5 @@
-from django.db.models import Q
-
 from apps.destinations.models import Destination
+from apps.destinations.services.filter_helper import apply_search
 
 
 def get_destinations_filters_data(request):
@@ -12,11 +11,11 @@ def get_destinations_filters_data(request):
         .select_related("country")
     )
 
-    if search_query:
-        queryset = queryset.filter(
-            Q(name__icontains=search_query) |
-            Q(country__name__icontains=search_query)
-        )
+    queryset = apply_search(
+        queryset=queryset,
+        search_query=search_query,
+        fields=["name", "country__name"]
+    )
 
     if country_id:
         queryset = queryset.filter(
