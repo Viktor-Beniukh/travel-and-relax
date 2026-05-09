@@ -5,6 +5,7 @@ from django.core.paginator import Paginator
 from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.booking.models import Booking
@@ -71,17 +72,6 @@ def get_hotel_reviews_view(request, hotel_id: int):
             parent__isnull=True,
         )
         .select_related("user", "user__profile")
-        .prefetch_related(
-            Prefetch(
-                "hotelreview_set",
-                queryset=HotelReview.objects.filter(
-                    is_published=True
-                )
-                .select_related("user", "user__profile")
-                .order_by("created_at"),
-                to_attr="replies"
-            )
-        )
         .order_by("-created_at")
     )
 
@@ -98,6 +88,48 @@ def get_hotel_reviews_view(request, hotel_id: int):
             "reviews": reviews,
             "hotel": hotel,
         }
+    )
+
+
+def get_review_replies_view(request, review_id):
+    review = get_object_or_404(
+        HotelReview,
+        id=review_id,
+        parent__isnull=True
+    )
+
+    replies_queryset = (
+        HotelReview.objects
+        .filter(
+            parent=review,
+            is_published=True
+        )
+        .select_related("user", "user__profile")
+        .order_by("created_at")
+    )
+
+    paginator = Paginator(replies_queryset, 3)
+
+    page_number = request.GET.get("page")
+
+    page = paginator.get_page(page_number)
+
+    context = {
+        "review": review,
+        "replies": page.object_list,
+        "page": page,
+
+        # load more
+        "hx_url": reverse(
+            "reviews:replies_block",
+            args=[review.id]
+        ),
+    }
+
+    return render(
+        request=request,
+        template_name="apps/reviews/partials/review_replies_block.html",
+        context=context
     )
 
 

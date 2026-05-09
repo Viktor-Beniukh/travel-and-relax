@@ -1,0 +1,51 @@
+{% load humanize %}
+{% load static %}
+
+<!-- REPLIES -->
+{% if replies %}
+  <div class="mt-4 ms-md-5 border-start ps-4">
+
+    {% for reply in replies %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+          <div class="d-flex align-items-center gap-3">
+
+            <!-- AVATAR -->
+            <div class="flex-shrink-0">
+              {% if reply.user.profile.image %}
+                <img src="{{ reply.user.profile.image.url }}"
+                     alt="{{ reply.user.username }}"
+                     class="rounded-circle shadow-sm"
+                     style="width: 45px; height: 45px; object-fit: cover;">
+              {% else %}
+                <img src="{% static 'img/default-profile-account.jpg' %}"
+                     alt="Default avatar"
+                     class="rounded-circle shadow-sm"
+                     style="width: 45px; height: 45px; object-fit: cover;">
+              {% endif %}
+            </div>
+
+            <!-- USER INFO -->
+            <div>
+              <h6 class="mb-1 text-primary fw-semibold">
+                {{ reply.user.get_full_name|default:reply.user.username }}
+              </h6>
+
+              <small class="text-muted">
+                {{ reply.created_at|naturaltime }}
+              </small>
+            </div>
+
+          </div>
+
+        </div>
+
+        {% if reply.comment %}<p class="mb-0 text-muted">{{ reply.comment|linebreaksbr }}</p>{% endif %}
+      </div>
+
+    {% endfor %}
+
+  </div>
+{% endif %}
+
+{% include "apps/reviews/includes/load_more_replies.html" with hx_url=hx_url page=page %}
