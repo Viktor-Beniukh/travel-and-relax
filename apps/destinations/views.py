@@ -6,6 +6,7 @@ from django.urls import reverse
 from apps.booking.services.get_booked_ranges import get_booked_ranges
 from apps.destinations.models import Destination, Hotel, HotelImage, Room, RoomImage, Country
 from apps.destinations.services.destinations_filter_data import get_destinations_filters_data
+from apps.destinations.services.hotels_filter_data import get_hotels_filters_data
 from apps.main.services.htmx_utils import render_with_htmx
 from apps.pricing.services.get_prices import get_currency_symbol
 
@@ -67,10 +68,24 @@ def get_block_destinations_view(request):
 def get_destination_detail_view(request, destination_slug: str):
     destination = get_object_or_404(Destination, slug=destination_slug)
 
+    _, search_query, destination_id = (
+        get_hotels_filters_data(request=request, destination=destination)
+    )
+
     context = {
         "title": f"Travel & Relax - {destination.name}",
         "destination": destination,
-        "page_name": "Destination Detail"
+        "page_name": "Destination Detail",
+
+        # filters state
+        "search_query": search_query,
+        "selected_destination": destination_id,
+
+        # filter options
+        "destinations": (
+            Destination.objects.select_related("country")
+            .order_by("name")
+        ),
     }
     return render_with_htmx(
         request=request,
@@ -82,21 +97,8 @@ def get_destination_detail_view(request, destination_slug: str):
 def get_destination_hotels_view(request, destination_id: int):
     destination = get_object_or_404(Destination, id=destination_id)
 
-    hotels_queryset = (
-        Hotel.objects.filter(is_active=True, destination=destination)
-        .select_related("destination", "destination__country")
-        .prefetch_related(
-            Prefetch(
-                "images",
-                queryset=HotelImage.objects.filter(is_main=True),
-                to_attr="main_images"
-            )
-        )
-        .annotate(
-            likes_count=Count("reactions", filter=Q(reactions__is_like=True)),
-            dislikes_count=Count("reactions", filter=Q(reactions__is_like=False)),
-        )
-        .order_by("name")
+    hotels_queryset, _, _ = (
+        get_hotels_filters_data(request=request, destination=destination)
     )
 
     paginator = Paginator(hotels_queryset, 3)
@@ -109,6 +111,8 @@ def get_destination_hotels_view(request, destination_id: int):
         "destination": destination,
         "hotels": page.object_list,
         "page": page,
+
+        # load more
         "hx_url": reverse(
             "destinations:hotels_block",
             args=[destination.id]

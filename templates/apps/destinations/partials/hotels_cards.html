@@ -11,7 +11,7 @@
               <a href="#" class="my-auto"><i class="fas fa-link fa-2x text-white"></i></a>
             </div>
 
-            {% include "apps/reviews/includes/hotel_reactions.html" %}
+            {% include "apps/reviews/includes/hotel_reactions.html" with hotel=hotel likes_count=hotel.likes_count dislikes_count=hotel.dislikes_count %}
 
           {% else %}
             <img class="img-fluid w-100 rounded-top" src="{% static 'img/no_image.png' %}" alt="No Image">
