@@ -174,9 +174,9 @@ def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
 
         # filters state
         "search_query": search_query,
+        "available": available,
 
         # sorting options
-        "available": available,
         "price": price,
     }
 
