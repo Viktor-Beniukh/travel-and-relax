@@ -102,3 +102,21 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"Payment {self.id} - {self.booking_id}"
+
+
+class StripeWebhookEvent(models.Model):
+    event_id = models.CharField(max_length=255, unique=True, db_index=True)
+    event_type = models.CharField(max_length=100, db_index=True)
+    payload = models.JSONField(default=dict)
+    is_processed = models.BooleanField(default=False)
+    processing_error = models.TextField(blank=True)
+    processed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Stripe Webhook Event"
+        verbose_name_plural = "Stripe Webhook Events"
+
+    def __str__(self):
+        return f"Webhook {self.id}: {self.event_type} | {self.event_id}"

@@ -19,8 +19,10 @@ class Booking(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
         CONFIRMED = "confirmed", "Confirmed"
+        ACTIVE = "active", "Active"
         CANCELLED = "cancelled", "Cancelled"
         COMPLETED = "completed", "Completed"
+        EXPIRED = "expired", "Expired"
 
     class PaymentStatus(models.TextChoices):
         PENDING = "pending", "Pending"
@@ -76,6 +78,9 @@ class Booking(models.Model):
     )
     remaining_amount = models.DecimalField(
         max_digits=10, decimal_places=2, default=0
+    )
+    paid_until = models.DateField(
+        null=True, blank=True
     )
 
     class Meta:

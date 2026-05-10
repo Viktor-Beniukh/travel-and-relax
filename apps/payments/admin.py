@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from apps.payments.models import Payment
+from apps.payments.models import Payment, StripeWebhookEvent
 
 
 @admin.register(Payment)
@@ -122,3 +122,18 @@ class PaymentAdmin(admin.ModelAdmin):
             color,
             obj.get_status_display()
         )
+
+
+@admin.register(StripeWebhookEvent)
+class StripeWebhookEventAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "id",
+        "event_id",
+        "event_type",
+        "created_at",
+    )
+    list_filter = (
+        "event_type",
+        "created_at",
+    )
