@@ -28,9 +28,7 @@ class Booking(models.Model):
         PENDING = "pending", "Pending"
         PARTIALLY_PAID = "partially_paid", "Partially Paid"
         PAID = "paid", "Paid"
-        FAILED = "failed", "Failed"
         REFUNDED = "refunded", "Refunded"
-        CANCELLED = "cancelled", "Cancelled"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
