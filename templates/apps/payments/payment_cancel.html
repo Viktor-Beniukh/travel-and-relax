@@ -1,0 +1,38 @@
+<title>{{ title }}</title>
+
+<!-- Page Header Start -->
+{% include "includes/header.html" %}
+<!-- Page Header End -->
+
+<div class="container py-5 text-center mb-5">
+
+  <div class="mb-4">
+    <i class="bi bi-x-circle-fill text-danger" style="font-size: 4rem;"></i>
+  </div>
+
+  <h2 class="mb-3">Payment Cancelled</h2>
+
+  <p class="text-muted mb-4">
+    Your payment was not completed.
+    You can try again whenever you're ready.
+  </p>
+
+  <div class="d-flex justify-content-center gap-3">
+
+    <a href="{% url 'main:home' %}"
+       hx-get="{% url 'main:home' %}"
+       hx-target="#main-content"
+       hx-push-url="true"
+       hx-swap="innerHTML"
+       class="btn btn-primary rounded-pill text-center px-4">
+      <i class="bi bi-house me-2"></i> Back to Home
+  </a>
+
+    <a href="{% url 'payments:create_checkout_session' booking_id payment_type %}"
+       class="btn btn-primary rounded-pill px-4">
+      <i class="bi bi-arrow-clockwise me-2"></i> Try Again
+    </a>
+
+  </div>
+
+</div>
