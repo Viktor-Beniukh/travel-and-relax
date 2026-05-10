@@ -22,6 +22,14 @@ class Booking(models.Model):
         CANCELLED = "cancelled", "Cancelled"
         COMPLETED = "completed", "Completed"
 
+    class PaymentStatus(models.TextChoices):
+        PENDING = "pending", "Pending"
+        PARTIALLY_PAID = "partially_paid", "Partially Paid"
+        PAID = "paid", "Paid"
+        FAILED = "failed", "Failed"
+        REFUNDED = "refunded", "Refunded"
+        CANCELLED = "cancelled", "Cancelled"
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -57,6 +65,18 @@ class Booking(models.Model):
 
     last_note_update = models.DateTimeField(null=True, blank=True)
     last_note_read = models.DateTimeField(null=True, blank=True)
+
+    payment_status = models.CharField(
+        max_length=30,
+        choices=PaymentStatus.choices,
+        default=PaymentStatus.PENDING
+    )
+    paid_amount = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0
+    )
+    remaining_amount = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0
+    )
 
     class Meta:
         ordering = ["-created_at"]

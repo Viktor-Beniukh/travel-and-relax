@@ -15,6 +15,9 @@ class BookingAdmin(admin.ModelAdmin):
         "status",
         "guests_count",
         "total_price",
+        "payment_status",
+        "paid_amount",
+        "remaining_amount",
         "created_at",
     )
 
@@ -22,6 +25,7 @@ class BookingAdmin(admin.ModelAdmin):
 
     list_filter = (
         "status",
+        "payment_status",
         ("check_in", DateRangeFilter),
         ("check_out", DateRangeFilter),
         ("created_at", DateRangeFilter),
