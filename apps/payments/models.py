@@ -64,7 +64,11 @@ class Payment(models.Model):
     )
 
     stripe_payment_intent_id = models.CharField(
-        max_length=255, blank=True, null=True
+        max_length=255,
+        blank=True,
+        null=True,
+        unique=True,
+        db_index=True,
     )
 
     stripe_checkout_session_id = models.CharField(

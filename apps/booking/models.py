@@ -111,6 +111,9 @@ class Booking(models.Model):
             )
             self.total_price = result.total
 
+            if not self.paid_amount:
+                self.remaining_amount = self.total_price
+
         super().save(*args, **kwargs)
 
     def clean(self):
