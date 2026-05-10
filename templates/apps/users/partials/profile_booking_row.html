@@ -48,7 +48,29 @@
             title="Cancel Booking">
           <i class="bi bi-trash fs-6"></i>
         </button>
+        {% if booking.payment_status == "pending" %}
+
+          <a href="{% url 'payments:create_checkout_session' booking.id 'partial' %}"
+             class="btn btn-sm btn-outline-warning" title="Pay 1 Night">
+              <i class="bi bi-credit-card-2-front-fill"></i>
+          </a>
+
+          <a href="{% url 'payments:create_checkout_session' booking.id 'full' %}"
+             class="btn btn-sm btn-success" title="Pay Full">
+              <i class="bi bi-credit-card-2-front"></i>
+          </a>
+
+        {% elif booking.payment_status == "partially_paid" %}
+
+          <a href="{% url 'payments:create_checkout_session' booking.id 'full' %}"
+             class="btn btn-sm btn-success" title="Complete Payment">
+              <i class="bi bi-credit-card-2-front"></i>
+          </a>
+
+        {% endif %}
       {% endif %}
+
+
 
       {% if booking.can_review %}
         <button type="button"
