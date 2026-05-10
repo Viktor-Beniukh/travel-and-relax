@@ -1,1 +1,11 @@
 /* Travel & Relax */
+
+```shell
+stripe login
+stripe version
+stripe listen --forward-to http://localhost:8000/payments/webhook/stripe
+stripe listen --forward-to http://127.0.0.1:8000/payments/webhook/stripe/
+stripe listen --forward-to http://127.0.0.1:8000/refunds/webhook/stripe
+```
+
+stripe_account_id = acct_1MjNfGJxnePGJ0dK
