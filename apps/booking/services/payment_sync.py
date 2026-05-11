@@ -40,7 +40,7 @@ class BookingPaymentSyncService:
             booking.payment_status = Booking.PaymentStatus.PAID
 
         # paid_until
-        price_per_night = booking.room.price_per_night
+        price_per_night = booking.price_per_night_snapshot
 
         if remaining_amount <= 0:
             booking.paid_until = booking.check_out

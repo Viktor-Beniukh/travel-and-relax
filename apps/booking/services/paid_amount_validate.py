@@ -12,7 +12,7 @@ class BookingPaymentValidationService:
             )
 
         price_per_night = (
-            booking.room.price_per_night
+            booking.price_per_night_snapshot
         )
 
         if amount < price_per_night:

@@ -40,6 +40,7 @@ def create_booking_view(request, room_id: int):
             check_in=request.POST.get("check_in"),
             check_out=request.POST.get("check_out"),
             guests_count=guests_count,
+            price_per_night_snapshot=room.price_per_night
         )
 
         # authenticated user

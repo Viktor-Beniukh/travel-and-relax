@@ -31,7 +31,7 @@ def create_checkout_session_view(request, booking_id: int, payment_type: str):
     booking = get_object_or_404(Booking, id=booking_id)
 
     if payment_type == "partial":
-        amount = booking.room.price_per_night
+        amount = booking.price_per_night_snapshot
 
         BookingPaymentValidationService.validate_partial_payment_amount(
             booking=booking, amount=amount
