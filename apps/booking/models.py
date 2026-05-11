@@ -103,7 +103,9 @@ class Booking(models.Model):
         if not self.pk:
             should_recalculate = True
         else:
-            old = Booking.objects.get(pk=self.pk)
+            old = Booking.objects.only(
+                "room_id", "check_in", "check_out"
+            ).get(pk=self.pk)
             should_recalculate = (
                     old.room_id != self.room_id
                     or old.check_in != self.check_in
@@ -118,7 +120,7 @@ class Booking(models.Model):
             )
             self.total_price = result.total
 
-            if not self.paid_amount:
+            if not self.pk or not self.payments.exists():
                 self.remaining_amount = self.total_price
 
         super().save(*args, **kwargs)
@@ -164,9 +166,18 @@ class Booking(models.Model):
 
         old_status = self.status
         self.status = new_status
-        self.save(update_fields=["status", "updated_at"])
 
-        # hooks
+        update_fields = ["status", "updated_at"]
+
+        if (
+                new_status == self.Status.CANCELLED
+                and not self.cancelled_at
+        ):
+            self.cancelled_at = timezone.now()
+            update_fields.append("cancelled_at")
+
+        self.save(update_fields=update_fields)
+
         self._run_status_hooks(old_status, new_status)
 
     def _run_status_hooks(self, old_status, new_status):
