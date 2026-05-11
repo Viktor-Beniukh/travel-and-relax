@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     "apps.payments.apps.PaymentsConfig",
     "apps.admin_crm.apps.AdminCrmConfig",
 
+    "apps.devtools.apps.DevtoolsConfig",
+
     "django_cleanup.apps.CleanupConfig",
 ]
 
