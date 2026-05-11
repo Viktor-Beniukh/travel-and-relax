@@ -10,6 +10,8 @@ from phonenumber_field.modelfields import PhoneNumberField
 from apps.booking.services.room_availability import is_room_available
 from apps.booking.services.status_transition import can_transition
 from apps.destinations.models import Room
+from apps.payments.models import RefundGroup
+from apps.payments.services.refunds.stripe_refunds import RefundExecutionService
 from apps.pricing.services.calculate_booking_price import calculate_booking_total_price
 
 logger = logging.getLogger(__name__)
@@ -157,26 +159,28 @@ class Booking(models.Model):
             return (self.check_out - self.check_in).days
         return 0
 
-    def change_status(self, new_status):
+    def change_status(self, new_status, *, by_system=False):
         if self.status == new_status:
             return
 
         if not can_transition(self.status, new_status):
             raise ValueError("Invalid status transition")
 
+        if new_status == self.Status.CANCELLED:
+
+            if by_system:
+                if not self.can_be_cancelled_system():
+                    raise ValueError("System cannot cancel in this state")
+            else:
+                if not self.can_user_cancel():
+                    raise ValueError("User cannot cancel booking")
+
+            self.cancelled_at = timezone.now()
+
         old_status = self.status
         self.status = new_status
 
-        update_fields = ["status", "updated_at"]
-
-        if (
-                new_status == self.Status.CANCELLED
-                and not self.cancelled_at
-        ):
-            self.cancelled_at = timezone.now()
-            update_fields.append("cancelled_at")
-
-        self.save(update_fields=update_fields)
+        self.save(update_fields=["status", "cancelled_at", "updated_at"])
 
         self._run_status_hooks(old_status, new_status)
 
@@ -199,9 +203,17 @@ class Booking(models.Model):
     def on_cancelled(self, old_status):
         logger.info(f"Booking {self.id} cancelled")
         if old_status == self.Status.CONFIRMED:
-            # for example:
-            # refund
-            pass
+            return
+
+            # 🔥 GUARD (VERY IMPORTANT)
+        if hasattr(self, "refund_group"):
+            if self.refund_group.status in [
+                RefundGroup.Status.PROCESSING,
+                RefundGroup.Status.SUCCEEDED
+            ]:
+                return
+
+        RefundExecutionService.execute(self)
 
     def on_completed(self, old_status):
         # for example:
@@ -213,6 +225,13 @@ class Booking(models.Model):
                 self.status in [self.Status.PENDING, self.Status.CONFIRMED]
                 and self.check_in > timezone.now().date()
         )
+
+    def can_be_cancelled_system(self):
+        return self.status in [
+            self.Status.PENDING,
+            self.Status.CONFIRMED,
+            self.Status.ACTIVE,
+        ]
 
     def can_review(self):
         return (
