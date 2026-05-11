@@ -214,3 +214,32 @@ class Refund(models.Model):
 
     def __str__(self):
         return f"Refund #{self.id}"
+
+
+class RefundGroup(models.Model):
+
+    class Status(models.TextChoices):
+        PROCESSING = "processing", "Processing"
+        SUCCEEDED = "succeeded", "Succeeded"
+        FAILED = "failed", "Failed"
+
+    booking = models.OneToOneField(
+        Booking,
+        on_delete=models.CASCADE,
+        related_name="refund_group"
+    )
+
+    reason = models.CharField(max_length=50)
+    status = models.CharField(
+        max_length=30,
+        choices=Status.choices,
+        default=Status.PROCESSING
+    )
+
+    refund_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
