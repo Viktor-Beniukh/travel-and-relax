@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 
@@ -124,3 +125,92 @@ class StripeWebhookEvent(models.Model):
 
     def __str__(self):
         return f"Webhook {self.id}: {self.event_type} | {self.event_id}"
+
+
+class Refund(models.Model):
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        PROCESSING = "processing", "Processing"
+        SUCCEEDED = "succeeded", "Succeeded"
+        FAILED = "failed", "Failed"
+
+    class Reason(models.TextChoices):
+        EARLY_CANCELLATION = (
+            "early_cancellation",
+            "Early cancellation"
+        )
+        LATE_CANCELLATION = (
+            "late_cancellation",
+            "Late cancellation"
+        )
+        FORCE_MAJEURE = (
+            "force_majeure",
+            "Force majeure"
+        )
+        MANUAL = (
+            "manual",
+            "Manual"
+        )
+
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.CASCADE,
+        related_name="refunds"
+    )
+
+    payment = models.ForeignKey(
+        Payment,
+        on_delete=models.CASCADE,
+        related_name="refunds"
+    )
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_refunds"
+    )
+
+    amount = models.DecimalField(
+        max_digits=10, decimal_places=2
+    )
+
+    reason = models.CharField(
+        max_length=50, choices=Reason.choices
+    )
+
+    status = models.CharField(
+        max_length=30,
+        choices=Status.choices,
+        default=Status.PENDING
+    )
+
+    stripe_refund_id = models.CharField(
+        max_length=255,
+        blank=True,
+        unique=True,
+        null=True
+    )
+
+    description = models.TextField(blank=True)
+
+    metadata = models.JSONField(default=dict, blank=True)
+    succeeded_at = models.DateTimeField(null=True, blank=True)
+
+    failed_reason = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status"]),
+            models.Index(fields=["reason"]),
+            models.Index(fields=["created_at"]),
+        ]
+
+    def __str__(self):
+        return f"Refund #{self.id}"

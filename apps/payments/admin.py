@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from apps.payments.models import Payment, StripeWebhookEvent
+from apps.payments.models import Payment, StripeWebhookEvent, Refund
 
 
 @admin.register(Payment)
@@ -137,3 +137,29 @@ class StripeWebhookEventAdmin(admin.ModelAdmin):
         "event_type",
         "created_at",
     )
+
+
+@admin.register(Refund)
+class RefundAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "id",
+        "booking",
+        "payment",
+        "created_by",
+        "amount",
+        "reason",
+        "status",
+        "stripe_refund_id",
+        "succeeded_at",
+        "created_at",
+    )
+    list_filter = (
+        "booking",
+        "payment",
+        "created_by",
+        "status",
+        "succeeded_at",
+        "created_at",
+    )
+
