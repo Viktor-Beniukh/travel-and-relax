@@ -3,7 +3,7 @@ import logging
 from django.db import transaction
 from django.utils import timezone
 
-from apps.payments.models import Payment
+from apps.payments.models import Payment, Refund, RefundGroup
 from apps.booking.services.payment_sync import BookingPaymentSyncService
 from apps.payments.services.normalize_stripe import normalize_stripe_object
 
@@ -102,3 +102,57 @@ def handle_checkout_expired(event):
 
     payment.status = Payment.PaymentStatus.CANCELLED
     payment.save(update_fields=["status"])
+
+
+def handle_refund_updated(event):
+    refund_data = event["data"]["object"]
+
+    stripe_refund_id = refund_data["id"]
+    status = refund_data["status"]
+
+    refund = Refund.objects.select_related("refund_group").get(
+        stripe_refund_id=stripe_refund_id
+    )
+
+    # 🧠 IDEMPOTENCY GUARD (NEW)
+    if refund.status in [
+        Refund.Status.SUCCEEDED,
+        Refund.Status.FAILED
+    ]:
+        return
+
+    if status == "succeeded":
+        refund.status = Refund.Status.SUCCEEDED
+        refund.succeeded_at = timezone.now()
+
+    elif status == "failed":
+        refund.status = Refund.Status.FAILED
+        refund.failed_reason = refund_data.get("failure_reason", "")
+
+    else:
+        return
+
+    refund.save(update_fields=[
+        "status",
+        "succeeded_at",
+        "failed_reason",
+        "updated_at",
+    ])
+
+    _update_refund_group(group=refund.refund_group)
+
+
+def _update_refund_group(group):
+
+    refunds = group.refunds.all()
+
+    if any(r.status == Refund.Status.FAILED for r in refunds):
+        group.status = RefundGroup.Status.FAILED
+
+    elif all(r.status == Refund.Status.SUCCEEDED for r in refunds):
+        group.status = RefundGroup.Status.SUCCEEDED
+
+    else:
+        group.status = RefundGroup.Status.PROCESSING
+
+    group.save(update_fields=["status", "updated_at"])

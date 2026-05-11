@@ -18,7 +18,8 @@ from apps.payments.services.payment_handler import (
     handle_checkout_completed,
     handle_payment_succeeded,
     handle_payment_failed,
-    handle_checkout_expired
+    handle_checkout_expired,
+    handle_refund_updated
 )
 from apps.payments.services.payment_service import PaymentService
 from apps.payments.services.stripe_service import StripeCheckoutService
@@ -145,6 +146,9 @@ def stripe_webhook_view(request):
         "checkout.session.expired",
         "payment_intent.succeeded",
         "payment_intent.payment_failed",
+
+        # NEW
+        "refund.updated",
     }
 
     if event_type not in SUPPORTED:
@@ -162,6 +166,9 @@ def stripe_webhook_view(request):
 
         elif event_type == "checkout.session.expired":
             handle_checkout_expired(event=event)
+
+        elif event_type == "refund.updated":
+            handle_refund_updated(event=event)
 
         # 4. MARK AS SUCCESS
         webhook_event.is_processed = True
