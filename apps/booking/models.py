@@ -80,6 +80,13 @@ class Booking(models.Model):
     paid_until = models.DateField(
         null=True, blank=True
     )
+    price_per_night_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
+    cancelled_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
