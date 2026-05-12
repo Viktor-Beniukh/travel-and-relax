@@ -1680,7 +1680,11 @@ def booking_cancel_view(request, booking_id):
     booking = get_object_or_404(Booking, pk=booking_id)
 
     try:
-        booking.change_status(Booking.Status.CANCELLED, by_system=True)
+        booking.change_status(
+            new_status=Booking.Status.CANCELLED,
+            by_system=True,
+            changed_by=request.user
+        )
     except ValueError:
         return HttpResponseBadRequest("Invalid status transition")
 

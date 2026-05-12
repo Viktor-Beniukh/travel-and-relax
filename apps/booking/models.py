@@ -157,7 +157,7 @@ class Booking(models.Model):
             return (self.check_out - self.check_in).days
         return 0
 
-    def change_status(self, new_status, *, by_system=False):
+    def change_status(self, new_status, *, by_system=False, changed_by=None):
         if self.status == new_status:
             return
 
@@ -180,14 +180,20 @@ class Booking(models.Model):
 
         self.save(update_fields=["status", "cancelled_at", "updated_at"])
 
-        self._run_status_hooks(old_status, new_status)
+        self._run_status_hooks(
+            old_status=old_status,
+            new_status=new_status,
+            changed_by=changed_by
+        )
 
-    def _run_status_hooks(self, old_status, new_status):
+    def _run_status_hooks(self, old_status, new_status, changed_by=None):
         if old_status == self.Status.PENDING and new_status == self.Status.CONFIRMED:
             self.on_confirmed()
 
         if new_status == self.Status.CANCELLED:
-            self.on_cancelled(old_status)
+            self.on_cancelled(
+                old_status=old_status, changed_by=changed_by
+            )
 
         if new_status == self.Status.COMPLETED:
             self.on_completed(old_status)
@@ -198,11 +204,16 @@ class Booking(models.Model):
         # - email
         # - лог
 
-    def on_cancelled(self, old_status):
+    def on_cancelled(self, old_status, changed_by=None):
         from apps.payments.models import RefundGroup
         from apps.payments.services.refunds.stripe_refunds import RefundExecutionService
         logger.info(f"Booking {self.id} cancelled")
-        if old_status == self.Status.CONFIRMED:
+
+        # Refund only for paid bookings
+        if old_status not in [
+            self.Status.CONFIRMED,
+            self.Status.ACTIVE,
+        ]:
             return
 
             # 🔥 GUARD (VERY IMPORTANT)
@@ -213,7 +224,10 @@ class Booking(models.Model):
             ]:
                 return
 
-        RefundExecutionService.execute(self)
+        logger.warning("REFUND EXECUTION STARTED")
+        RefundExecutionService.execute(
+            booking=self, created_by=changed_by
+        )
 
     def on_completed(self, old_status):
         # for example:
