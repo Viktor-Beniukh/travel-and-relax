@@ -22,6 +22,13 @@
     Confirmed
   </button>
 
+  <button class="btn btn-outline-info {% if status == 'active' %}active{% endif %}"
+          hx-get="{% url 'users:user_bookings' %}?status=active"
+          hx-target="#user-bookings-container"
+          hx-swap="innerHTML">
+    Active
+  </button>
+
   <button class="btn btn-outline-danger {% if status == 'cancelled' %}active{% endif %}"
           hx-get="{% url 'users:user_bookings' %}?status=cancelled"
           hx-target="#user-bookings-container"
