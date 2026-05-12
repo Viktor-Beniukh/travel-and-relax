@@ -3,9 +3,10 @@ import logging
 from django.db import transaction
 from django.utils import timezone
 
-from apps.payments.models import Payment, Refund, RefundGroup
+from apps.payments.models import Payment, Refund
 from apps.booking.services.payment_sync import BookingPaymentSyncService
 from apps.payments.services.normalize_stripe import normalize_stripe_object
+from apps.payments.services.refunds.refund_group_service import update_refund_group
 
 logger = logging.getLogger(__name__)
 
@@ -115,10 +116,7 @@ def handle_refund_updated(event):
     )
 
     # 🧠 IDEMPOTENCY GUARD (NEW)
-    if refund.status in [
-        Refund.Status.SUCCEEDED,
-        Refund.Status.FAILED
-    ]:
+    if refund.status == Refund.Status.FAILED:
         return
 
     if status == "succeeded":
@@ -139,20 +137,4 @@ def handle_refund_updated(event):
         "updated_at",
     ])
 
-    _update_refund_group(group=refund.refund_group)
-
-
-def _update_refund_group(group):
-
-    refunds = group.refunds.all()
-
-    if any(r.status == Refund.Status.FAILED for r in refunds):
-        group.status = RefundGroup.Status.FAILED
-
-    elif all(r.status == Refund.Status.SUCCEEDED for r in refunds):
-        group.status = RefundGroup.Status.SUCCEEDED
-
-    else:
-        group.status = RefundGroup.Status.PROCESSING
-
-    group.save(update_fields=["status", "updated_at"])
+    update_refund_group(group=refund.refund_group)
