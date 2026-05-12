@@ -10,8 +10,10 @@ dependencies = [
     "django-cleanup>=9.0.0",
     "django-htmx>=1.27.0",
     "django-phonenumber-field[phonenumbers]>=8.4.0",
+    "django-redis>=6.0.0",
     "pillow>=12.2.0",
     "python-dotenv>=1.2.2",
+    "redis>=7.4.0",
     "stripe>=15.1.0",
 ]
 
