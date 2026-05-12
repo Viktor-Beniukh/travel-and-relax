@@ -127,6 +127,8 @@ def stripe_webhook_view(request):
     event_id = event["id"]
     event_type = event["type"]
 
+    logger.warning(f"WEBHOOK EVENT: {event_type}")
+
     # 2. IDEMPOTENCY + GET OR CREATE (IMPORTANT IMPROVEMENT)
     webhook_event, created = StripeWebhookEvent.objects.get_or_create(
         event_id=event_id,
