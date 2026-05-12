@@ -140,6 +140,14 @@ class RefundGroup(models.Model):
         related_name="refund_group"
     )
 
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_refund_groups"
+    )
+
     reason = models.CharField(max_length=50)
     status = models.CharField(
         max_length=30,
