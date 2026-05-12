@@ -6,6 +6,10 @@ stripe version
 stripe listen --forward-to http://localhost:8000/payments/webhook/stripe
 stripe listen --forward-to http://127.0.0.1:8000/payments/webhook/stripe/
 stripe listen --forward-to http://127.0.0.1:8000/refunds/webhook/stripe
+
+stripe listen --events checkout.session.completed,payment_intent.succeeded,payment_intent.payment_failed,refund.updated --forward-to http://127.0.0.1:8000/payments/webhook/stripe/
+
+stripe listen --events refund.updated --forward-to http://127.0.0.1:8000/payments/webhook/stripe/
 ```
 
 stripe_account_id = acct_1MjNfGJxnePGJ0dK
