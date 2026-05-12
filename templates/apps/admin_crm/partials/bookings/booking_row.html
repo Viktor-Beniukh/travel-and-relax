@@ -33,6 +33,8 @@
       <span class="badge bg-warning text-dark p-2">Pending</span>
     {% elif booking.status == "confirmed" %}
       <span class="badge bg-success p-2">Confirmed</span>
+    {% elif booking.status == "active" %}
+      <span class="badge bg-info p-2">Active</span>
     {% elif booking.status == "cancelled" %}
       <span class="badge bg-danger p-2">Cancelled</span>
     {% elif booking.status == "completed" %}
@@ -83,7 +85,7 @@
           <i class="bi bi-check-circle fs-6"></i>
         </button>
       {% endif %}
-      {% if booking.status == "pending" or booking.status == "confirmed" %}
+      {% if booking.status == "pending" or booking.status == "confirmed" or booking.status == "active" %}
         <button
             class="btn btn-sm text-danger p-0 border-0"
             hx-post="{% url 'admin_crm:booking_cancel' booking.id %}"
