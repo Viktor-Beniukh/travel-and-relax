@@ -4,7 +4,8 @@ CALENDAR_DAYS = 14
 
 ALLOWED_TRANSITIONS = {
     "pending": ["confirmed", "cancelled"],
-    "confirmed": ["completed", "cancelled"],
+    "confirmed": ["active", "completed", "cancelled"],
+    "active": ["completed", "cancelled"],
     "cancelled": [],
     "completed": [],
 }
