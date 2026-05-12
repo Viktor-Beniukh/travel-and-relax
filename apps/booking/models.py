@@ -10,8 +10,6 @@ from phonenumber_field.modelfields import PhoneNumberField
 from apps.booking.services.room_availability import is_room_available
 from apps.booking.services.status_transition import can_transition
 from apps.destinations.models import Room
-from apps.payments.models import RefundGroup
-from apps.payments.services.refunds.stripe_refunds import RefundExecutionService
 from apps.pricing.services.calculate_booking_price import calculate_booking_total_price
 
 logger = logging.getLogger(__name__)
@@ -201,6 +199,8 @@ class Booking(models.Model):
         # - лог
 
     def on_cancelled(self, old_status):
+        from apps.payments.models import RefundGroup
+        from apps.payments.services.refunds.stripe_refunds import RefundExecutionService
         logger.info(f"Booking {self.id} cancelled")
         if old_status == self.Status.CONFIRMED:
             return
