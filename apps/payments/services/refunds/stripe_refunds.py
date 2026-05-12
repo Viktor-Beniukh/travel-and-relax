@@ -1,13 +1,18 @@
 import stripe
+import logging
 
 from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 
 from apps.booking.models import Booking
 from apps.payments.models import Refund, RefundGroup
 from apps.payments.services.refunds.calculation import RefundCalculationService
+from apps.payments.services.refunds.refund_group_service import update_refund_group
+
+logger = logging.getLogger(__name__)
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -16,7 +21,7 @@ class RefundExecutionService:
 
     @classmethod
     @transaction.atomic
-    def execute(cls, booking: Booking):
+    def execute(cls, booking: Booking, created_by=None):
 
         booking = Booking.objects.select_for_update().get(id=booking.id)
 
@@ -35,6 +40,7 @@ class RefundExecutionService:
         # 3. CREATE GROUP
         refund_group = RefundGroup.objects.create(
             booking=booking,
+            created_by=created_by,
             reason=calculation.reason,
             refund_amount=calculation.refund_amount,
             status=RefundGroup.Status.PROCESSING,
@@ -73,12 +79,26 @@ class RefundExecutionService:
                     amount=int(amount * 100),
                 )
 
-                refund.status = Refund.Status.PROCESSING
+                stripe_status = stripe_refund.status
+
                 refund.stripe_refund_id = stripe_refund.id
+
+                if stripe_status == "succeeded":
+                    refund.status = Refund.Status.SUCCEEDED
+                    refund.succeeded_at = timezone.now()
+
+                elif stripe_status == "failed":
+                    refund.status = Refund.Status.FAILED
+                    refund.failed_reason = stripe_refund.failure_reason or ""
+
+                else:
+                    refund.status = Refund.Status.PROCESSING
 
                 refund.save(update_fields=[
                     "status",
                     "stripe_refund_id",
+                    "succeeded_at",
+                    "failed_reason",
                     "updated_at",
                 ])
 
@@ -97,33 +117,16 @@ class RefundExecutionService:
 
                 raise
 
+            except Exception as exc:
+                logger.exception(exc)
+                raise
+
             remaining_amount -= amount
             refunds.append(refund)
 
-        # 5. FINALIZE GROUP
-        has_failed = any(r.status == Refund.Status.FAILED for r in refunds)
+        # FINAL GROUP STATE SYNC
+        update_refund_group(group=refund_group)
 
-        refund_group.status = (
-            RefundGroup.Status.FAILED
-            if has_failed
-            else RefundGroup.Status.SUCCEEDED
-        )
-
-        refund_group.save(update_fields=["status", "updated_at"])
-
-        # 6. UPDATE BOOKING
-        cls._update_booking_payment_status(booking)
+        logger.warning(f"Creating refund for booking {booking.id}")
 
         return refunds
-
-    @staticmethod
-    def _update_booking_payment_status(booking: Booking):
-
-        refund_group = getattr(booking, "refund_group", None)
-
-        if not refund_group:
-            return
-
-        if refund_group.status == RefundGroup.Status.SUCCEEDED:
-            booking.payment_status = Booking.PaymentStatus.REFUNDED
-            booking.save(update_fields=["payment_status", "updated_at"])
