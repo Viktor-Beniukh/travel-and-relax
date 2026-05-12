@@ -13,3 +13,9 @@ stripe listen --events refund.updated --forward-to http://127.0.0.1:8000/payment
 ```
 
 stripe_account_id = acct_1MjNfGJxnePGJ0dK
+
+```shell
+celery -A travel_config worker -l INFO --pool=solo
+celery -A travel_config beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+celery -A travel_config flower --address=127.0.0.1
+```
