@@ -88,6 +88,11 @@ class Booking(models.Model):
     )
     cancelled_at = models.DateTimeField(null=True, blank=True)
     review_opened_at = models.DateTimeField(null=True, blank=True)
+    status_reason = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True
+    )
 
     class Meta:
         ordering = ["-created_at"]
@@ -162,6 +167,10 @@ class Booking(models.Model):
         if self.status == new_status:
             return
 
+        # 🔒 guard against race conditions
+        if self.status in [self.Status.EXPIRED, self.Status.COMPLETED]:
+            raise ValueError("Final status cannot be changed")
+
         if not can_transition(self.status, new_status):
             raise ValueError("Invalid status transition")
 
@@ -198,6 +207,9 @@ class Booking(models.Model):
 
         if new_status == self.Status.COMPLETED:
             self.on_completed()
+
+        if new_status == self.Status.EXPIRED:
+            self.on_expired()
 
     def on_confirmed(self):
         logger.info(f"Booking {self.id} confirmed")
@@ -237,6 +249,14 @@ class Booking(models.Model):
         self.review_opened_at = timezone.now()
         self.save(update_fields=["review_opened_at"])
 
+    def on_expired(self):
+        logger.info(f"Booking {self.id} expired due to unpaid balance")
+
+        # optional:
+        # - lock room availability
+        # - notify user
+        # - trigger partial refund rules
+
     def can_user_cancel(self):
         return (
                 self.status in [self.Status.PENDING, self.Status.CONFIRMED]
@@ -254,6 +274,12 @@ class Booking(models.Model):
         return (
                 self.review_opened_at is not None
                 and not hasattr(self, "review")
+        )
+
+    def can_be_expired(self):
+        return (
+                self.status == self.Status.CONFIRMED
+                and self.payment_status == self.PaymentStatus.PARTIALLY_PAID
         )
 
     @property
