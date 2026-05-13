@@ -197,7 +197,7 @@ class Booking(models.Model):
             )
 
         if new_status == self.Status.COMPLETED:
-            self.on_completed(old_status)
+            self.on_completed()
 
     def on_confirmed(self):
         logger.info(f"Booking {self.id} confirmed")
@@ -208,6 +208,7 @@ class Booking(models.Model):
     def on_cancelled(self, old_status, changed_by=None):
         from apps.payments.models import RefundGroup
         from apps.payments.services.refunds.stripe_refunds import RefundExecutionService
+
         logger.info(f"Booking {self.id} cancelled")
 
         # Refund only for paid bookings
@@ -230,10 +231,11 @@ class Booking(models.Model):
             booking=self, created_by=changed_by
         )
 
-    def on_completed(self, old_status):
-        # for example:
-        # credit bonus points / allow review
-        pass
+    def on_completed(self):
+        logger.info(f"Booking {self.id} completed")
+
+        self.review_opened_at = timezone.now()
+        self.save(update_fields=["review_opened_at"])
 
     def can_user_cancel(self):
         return (
@@ -250,7 +252,7 @@ class Booking(models.Model):
 
     def can_review(self):
         return (
-                self.status == self.Status.COMPLETED
+                self.review_opened_at is not None
                 and not hasattr(self, "review")
         )
 
