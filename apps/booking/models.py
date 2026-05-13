@@ -87,6 +87,7 @@ class Booking(models.Model):
         blank=True
     )
     cancelled_at = models.DateTimeField(null=True, blank=True)
+    review_opened_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
