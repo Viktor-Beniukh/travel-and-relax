@@ -7,3 +7,17 @@ services:
     command: redis-server
     ports:
       - "6379:6379"
+
+  maildev:
+    image: maildev/maildev
+    environment:
+      TZ: ${TZ}
+      MAILDEV_WEB_PORT: ${MAILDEV_WEB_PORT}
+      MAILDEV_SMTP_PORT: ${MAILDEV_SMTP_PORT}
+    ports:
+      - "8080:1080"
+      - "1025:1025"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
