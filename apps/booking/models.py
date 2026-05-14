@@ -163,7 +163,9 @@ class Booking(models.Model):
             return (self.check_out - self.check_in).days
         return 0
 
-    def change_status(self, new_status, *, by_system=False, changed_by=None):
+    def change_status(
+        self, new_status, *, by_system=False, changed_by=None, reason=None
+    ):
         if self.status == new_status:
             return
 
@@ -187,8 +189,11 @@ class Booking(models.Model):
 
         old_status = self.status
         self.status = new_status
+        self.status_reason = reason
 
-        self.save(update_fields=["status", "cancelled_at", "updated_at"])
+        self.save(update_fields=[
+            "status", "cancelled_at", "updated_at", "status_reason"
+        ])
 
         self._run_status_hooks(
             old_status=old_status,
