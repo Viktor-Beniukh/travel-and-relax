@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     "apps.payments.apps.PaymentsConfig",
     "apps.admin_crm.apps.AdminCrmConfig",
 
+    "apps.notifications.apps.NotificationsConfig",
+
     "apps.devtools.apps.DevtoolsConfig",
 
     "django_cleanup.apps.CleanupConfig",
