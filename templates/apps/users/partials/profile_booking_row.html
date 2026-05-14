@@ -24,6 +24,8 @@
       <span class="badge bg-warning text-dark p-2">Pending</span>
     {% elif booking.status == "confirmed" %}
       <span class="badge bg-success p-2">Confirmed</span>
+    {% elif booking.status == "active" %}
+      <span class="badge bg-info p-2">Active</span>
     {% elif booking.status == "cancelled" %}
       <span class="badge bg-danger p-2">Cancelled</span>
     {% elif booking.status == "completed" %}
