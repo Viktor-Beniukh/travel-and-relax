@@ -2,6 +2,7 @@ from datetime import datetime, date
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render, get_object_or_404
 from django.urls import reverse
@@ -15,6 +16,7 @@ from apps.destinations.models import Room
 from apps.main.services.htmx_utils import render_with_htmx
 from apps.pricing.services.calculate_booking_price import calculate_booking_total_price
 from apps.pricing.services.get_prices import format_price, display_price, get_currency_symbol
+from apps.notifications.tasks.email_tasks import send_booking_created_email_task
 
 
 def create_booking_view(request, room_id: int):
@@ -56,11 +58,16 @@ def create_booking_view(request, room_id: int):
             booking.full_clean()
             booking.save()
 
+            transaction.on_commit(
+                lambda: send_booking_created_email_task.delay(booking_id=booking.id)
+            )
+
             response = HttpResponse("")
             response["HX-Redirect"] = reverse(
                 "booking:success",
                 kwargs={"booking_id": booking.id}
             )
+
             return response
 
         except ValidationError as e:
