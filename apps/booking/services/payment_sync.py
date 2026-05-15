@@ -12,6 +12,9 @@ class BookingPaymentSyncService:
     @staticmethod
     def sync(booking):
 
+        old_status = booking.status
+        old_payment_status = booking.payment_status
+
         paid_amount = (
             booking.payments.filter(
                 status=Payment.PaymentStatus.SUCCEEDED
@@ -67,6 +70,11 @@ class BookingPaymentSyncService:
             if booking.status in (Booking.Status.PENDING, Booking.Status.EXPIRED):
                 booking.status = Booking.Status.CONFIRMED
 
+        status_changed = (
+            old_status != booking.status
+            or old_payment_status != booking.payment_status
+        )
+
         Booking.objects.filter(id=booking.id).update(
             paid_amount=booking.paid_amount,
             remaining_amount=booking.remaining_amount,
@@ -74,3 +82,8 @@ class BookingPaymentSyncService:
             paid_until=booking.paid_until,
             status=booking.status,
         )
+
+        return {
+            "status_changed": status_changed,
+            "new_status": booking.status,
+        }
