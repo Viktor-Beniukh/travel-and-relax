@@ -1,0 +1,14 @@
+<h2>Your booking has been confirmed</h2>
+
+<p>Hello, {{ booking.customer_name }}</p>
+
+<ul>
+    <li>Booking ID: {{ booking.id }}</li>
+    <li>Hotel: {{ booking.room.hotel.name }}</li>
+    <li>Room: {{ booking.room.name }}</li>
+    <li>Check in: {{ booking.check_in }}</li>
+    <li>Check out: {{ booking.check_out }}</li>
+    <li>Status: {{ booking.status }}</li>
+</ul>
+
+<p>Thank you!</p>

@@ -1,0 +1,16 @@
+Hello, {{ booking.customer_name }}
+
+Your booking has been successfully created.
+
+Booking ID: {{ booking.id }}
+Hotel: {{ booking.room.hotel.name }}
+Room: {{ booking.room.nameq }}
+
+Check in: {{ booking.check_in }}
+Check out: {{ booking.check_out }}
+
+Total price: {{ currency }}{{ booking.total_price }}
+
+Status: {{ booking.status }}
+
+Thank you for choosing our service.
