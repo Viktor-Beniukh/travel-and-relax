@@ -1,0 +1,11 @@
+Hello, {{ refund_group.booking.customer_name }}
+
+Your refund has been successfully processed.
+
+Booking ID: {{ refund_group.booking.id }}
+Refund Amount: {{ currency }}{{ refund_group.refund_amount }}
+Reason: {{ refund_group.reason }}
+Status: {{ refund_group.get_reason_display }}
+Processed On: {{ refund_group.updated_at }}
+
+Thank you!

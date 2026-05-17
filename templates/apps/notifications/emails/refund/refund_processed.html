@@ -1,0 +1,78 @@
+{% load reason_display %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>Refund Procession</title>
+</head>
+
+<body style="margin:0; padding:0; background-color:#f6f9fc; font-family:Arial, sans-serif;">
+
+  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%"
+         style="background-color:#f6f9fc; padding:30px 0;">
+    <tr>
+      <td align="center">
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600"
+               style="background-color:#ffffff; border-radius:10px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.1);">
+
+          <!-- Header -->
+          <tr>
+            <td align="center" style="padding:25px; background-color: #13357B; color:#ffffff;">
+              <h1 style="margin:0; font-size:22px;">Refund Procession</h1>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:25px; color:#333333;">
+              <h2 style="margin-top:0;">Hello, {{ refund_group.booking.customer_name }}</h2>
+              <p style="font-size:16px; line-height:1.5;">
+                Your refund for booking <strong>#{{ refund_group.booking.id }}</strong> has been successfully processed!
+              </p>
+
+              <h3 style="color:#13357B;; margin-bottom:10px;">Refund Details</h3>
+              <p style="font-size:16px; line-height:1.6;">
+                <strong>Refund Amount:</strong> {{ currency }}{{ refund_group.refund_amount }}<br>
+                <strong>Reason:</strong> {{ refund_group.reason|refund_reason_display }}<br>
+                <strong>Status:</strong> {{ refund_group.get_status_display }}<br>
+                <strong>Processed On:</strong> {{ refund_group.updated_at }}
+              </p>
+
+              <!-- Button -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center"
+                     style="margin:25px auto;">
+                <tr>
+                  <td style="border-radius:5px; background-color: #13357B;">
+                    <a href="{{ travel_home_link }}" target="_blank"
+                       style="display:inline-block; padding:12px 25px; font-size:16px; color:#ffffff; text-decoration:none; font-weight:bold;">
+                      Welcome to Travel & Relax
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="font-size:14px; color:#555555;">
+                If you have any questions, please contact our support team at
+                <a href="mailto:support@travel-relax-site.com" style="color:#13357B;; text-decoration:none;">support@travel-relax-site.com</a>.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" bgcolor="#f1f1f1" style="padding:15px; font-size:13px; color:#555555;">
+              © 2026 Travel & Relax Team. All rights reserved.<br>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>
