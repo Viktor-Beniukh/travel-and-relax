@@ -13,6 +13,7 @@ class BookingEmailService:
         context = {
             "booking": booking,
             "currency": get_currency_symbol(),
+            "travel_home_link": settings.HOME_URL,
         }
 
         text_content = render_to_string(
@@ -43,6 +44,7 @@ class BookingEmailService:
         context = {
             "booking": booking,
             "currency": get_currency_symbol(),
+            "travel_home_link": settings.HOME_URL,
         }
 
         text_content = render_to_string(
