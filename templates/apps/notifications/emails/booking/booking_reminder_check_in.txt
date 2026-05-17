@@ -1,0 +1,15 @@
+Your stay starts soon
+
+Dear {{ booking.customer_name }},
+
+This is a reminder that your check-in is scheduled in 3 days.
+
+Booking ID: {{ booking.id }}
+Hotel: {{ booking.room.hotel.name }}
+Room: {{ booking.room.name }}
+Check-in: {{ booking.check_in }}
+Check-out: {{ booking.check_out }}
+Guests: {{ booking.guests_count }}
+Total price: {{ currency }}{{ booking.total_price }}
+
+We look forward to welcoming you.
