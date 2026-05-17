@@ -29,6 +29,13 @@
     Active
   </button>
 
+  <button class="btn btn-outline-secondary {% if status == 'expired' %}active{% endif %}"
+          hx-get="{% url 'users:user_bookings' %}?status=expired"
+          hx-target="#user-bookings-container"
+          hx-swap="innerHTML">
+    Expired
+  </button>
+
   <button class="btn btn-outline-danger {% if status == 'cancelled' %}active{% endif %}"
           hx-get="{% url 'users:user_bookings' %}?status=cancelled"
           hx-target="#user-bookings-container"
