@@ -30,3 +30,5 @@ def update_refund_group(group):
         "payment_status",
         "updated_at",
     ])
+
+    return group.status

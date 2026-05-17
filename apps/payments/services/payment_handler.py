@@ -4,11 +4,14 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.booking.models import Booking
-from apps.payments.models import Payment, Refund
+from apps.payments.models import Payment, Refund, RefundGroup
 from apps.booking.services.payment_sync import BookingPaymentSyncService
 from apps.payments.services.normalize_stripe import normalize_stripe_object
 from apps.payments.services.refunds.refund_group_service import update_refund_group
-from apps.notifications.tasks.email_tasks import send_booking_confirmed_email_task
+from apps.notifications.tasks.email_tasks import (
+    send_booking_confirmed_email_task,
+    send_refund_processed_email_task
+)
 
 logger = logging.getLogger(__name__)
 
@@ -166,4 +169,11 @@ def handle_refund_updated(event):
             "updated_at",
         ])
 
-        update_refund_group(group=refund.refund_group)
+        group = refund.refund_group
+
+        group_status = update_refund_group(group=group)
+
+        if group_status == RefundGroup.Status.SUCCEEDED:
+            transaction.on_commit(
+                lambda: send_refund_processed_email_task.delay(refund_group_id=group.id)
+            )
