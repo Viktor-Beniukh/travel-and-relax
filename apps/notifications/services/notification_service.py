@@ -17,15 +17,18 @@ class NotificationService:
         REMINDER_CHECKIN = "reminder_checkin"
 
     @staticmethod
-    def notify(event: str, booking):
+    def notify(event: str, **kwargs):
         if event == NotificationService.Event.BOOKING_CREATED:
-            return NotificationService._booking_created(booking=booking)
+            return NotificationService._booking_created(booking=kwargs["booking"])
 
         elif event == NotificationService.Event.BOOKING_CONFIRMED:
-            return NotificationService._booking_confirmed(booking=booking)
+            return NotificationService._booking_confirmed(booking=kwargs["booking"])
 
         elif event == NotificationService.Event.PAYMENT_SUCCESS:
-            return NotificationService._payment_success(booking=booking)
+            return NotificationService._payment_success(booking=kwargs["booking"])
+
+        elif event == NotificationService.Event.REFUND_PROCESSED:
+            return NotificationService._refund_processed(refund_group=kwargs["refund_group"])
 
         else:
             raise ValueError(f"Unknown event: {event}")
@@ -47,12 +50,32 @@ class NotificationService:
         )
 
     @staticmethod
+    def _refund_processed(refund_group):
+        return NotificationService._send_email(
+            booking=refund_group.booking,
+            event_type=NotificationLog.EventType.REFUND_PROCESSED,
+            template_service=BookingEmailService.send_refund_processed_email,
+            refund_group=refund_group,
+        )
+
+    @staticmethod
+    def _reminder_checkin(booking):
+        pass
+
+    @staticmethod
     def _payment_success(booking):
         pass
 
     @staticmethod
-    def _send_email(booking, event_type, template_service):
+    def _send_email(
+        *,
+        event_type,
+        template_service,
+        **kwargs,
+    ):
         channel = NotificationLog.Channel.EMAIL
+
+        booking = kwargs["booking"]
 
         log, created = NotificationLog.objects.get_or_create(
             booking=booking,
@@ -66,7 +89,7 @@ class NotificationService:
         if not created:
             return
 
-        template_service(booking)
+        template_service(**kwargs)
 
         log.sent_at = timezone.now()
         log.save(update_fields=["sent_at"])
