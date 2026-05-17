@@ -27,6 +27,9 @@ class NotificationService:
         elif event == NotificationService.Event.PAYMENT_SUCCESS:
             return NotificationService._payment_success(booking=kwargs["booking"])
 
+        elif event == NotificationService.Event.REMINDER_CHECKIN:
+            return NotificationService._reminder_checkin(booking=kwargs["booking"])
+
         elif event == NotificationService.Event.REFUND_PROCESSED:
             return NotificationService._refund_processed(refund_group=kwargs["refund_group"])
 
@@ -60,7 +63,11 @@ class NotificationService:
 
     @staticmethod
     def _reminder_checkin(booking):
-        pass
+        return NotificationService._send_email(
+            booking=booking,
+            event_type=NotificationLog.EventType.REMINDER_CHECKIN,
+            template_service=BookingEmailService.send_booking_reminder_check_in_email,
+        )
 
     @staticmethod
     def _payment_success(booking):

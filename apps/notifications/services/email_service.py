@@ -45,6 +45,7 @@ class BookingEmailService:
     @staticmethod
     def send_booking_created_email(**kwargs):
         booking = kwargs["booking"]
+
         return BookingEmailService._send_email(
             booking=booking,
             subject=f"Booking #{booking.id} created",
@@ -55,6 +56,7 @@ class BookingEmailService:
     @staticmethod
     def send_booking_confirmed_email(**kwargs):
         booking = kwargs["booking"]
+
         return BookingEmailService._send_email(
             booking=booking,
             subject=f"Booking #{booking.id} confirmed",
@@ -65,6 +67,7 @@ class BookingEmailService:
     @staticmethod
     def send_refund_processed_email(**kwargs):
         refund_group = kwargs["refund_group"]
+
         return BookingEmailService._send_email(
             booking=refund_group.booking,
             subject=f"Refund processed for Booking #{refund_group.booking.id}",
@@ -73,4 +76,15 @@ class BookingEmailService:
             extra_context={
                 "refund_group": refund_group,
             }
+        )
+
+    @staticmethod
+    def send_booking_reminder_check_in_email(**kwargs):
+        booking = kwargs["booking"]
+
+        return BookingEmailService._send_email(
+            booking=booking,
+            subject=f"Reminder check in for Booking #{booking.id}",
+            html_template="apps/notifications/emails/booking/booking_reminder_check_in.html",
+            text_template="apps/notifications/emails/booking/booking_reminder_check_in.txt",
         )
