@@ -69,14 +69,22 @@ def booking_confirmed_email_job(booking_id: int):
 
 
 def booking_reminders_check_in_job():
-    bookings = Booking.objects.filter(
-        status=Booking.Status.CONFIRMED,
-        check_in=timezone.localdate() + timedelta(days=3),
-    ).select_related(
-        "user",
-        "room",
-        "room__hotel",
+    bookings = list(
+        Booking.objects.filter(
+            status=Booking.Status.CONFIRMED,
+            check_in=timezone.localdate() + timedelta(days=3),
+        ).select_related(
+            "user",
+            "room",
+            "room__hotel",
+        )
     )
+
+    total_bookings = len(bookings)
+
+    success_count = 0
+    failed_count = 0
+    failed_booking_ids = []
 
     for booking in bookings:
         try:
@@ -85,12 +93,28 @@ def booking_reminders_check_in_job():
                 booking=booking
             )
 
+            success_count += 1
+
             logger.info(
                 f"Reminder check-in email sent for booking {booking.id}"
             )
 
         except Exception as e:
+            failed_count += 1
+            failed_booking_ids.append(booking.id)
+
             logger.exception(
                 f"Error sending reminder check-in email for booking {booking.id}: {e}"
             )
             continue
+
+    result = {
+        "total_bookings": total_bookings,
+        "success_count": success_count,
+        "failed_count": failed_count,
+        "failed_booking_ids": failed_booking_ids,
+    }
+
+    logger.info(f"Check-in reminder job finished: {result}")
+
+    return result

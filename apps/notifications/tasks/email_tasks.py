@@ -39,4 +39,4 @@ def send_refund_processed_email_task(refund_group_id: int):
 
 @shared_task
 def send_booking_reminders_check_in_email_task():
-    booking_reminders_check_in_job()
+    return booking_reminders_check_in_job()
