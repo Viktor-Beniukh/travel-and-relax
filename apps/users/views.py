@@ -29,6 +29,8 @@ from apps.users.services.success_url import get_success_url
 
 logger = logging.getLogger(__name__)
 
+User = get_user_model()
+
 
 def register_view(request):
     form = UserRegisterForm(request.POST or None)
@@ -314,7 +316,8 @@ def password_reset_view(request):
         if form.is_valid():
             form.save(
                 request=request,
-                email_template_name="apps/users/auth/password_reset_email.html",
+                email_template_name="apps/users/auth/password_reset_email.txt",
+                html_email_template_name="apps/users/auth/password_reset_email.html",
             )
 
             if request.htmx:
@@ -359,11 +362,15 @@ def password_reset_done_view(request):
 
 
 def password_reset_confirm_view(request, uidb64, token):
-    user_id = urlsafe_base64_decode(uidb64).decode("utf-8")
-    user = get_user_model().objects.get(pk=user_id)
     success_url = reverse_lazy("users:password_reset_complete")
 
-    if default_token_generator.check_token(user, token):
+    try:
+        user_id = urlsafe_base64_decode(uidb64).decode()
+        user = User.objects.get(pk=user_id)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user and default_token_generator.check_token(user, token):
         validlink = True
 
         if request.method == "POST":
