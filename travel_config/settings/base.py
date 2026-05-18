@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.admin_crm.apps.AdminCrmConfig",
 
     "apps.notifications.apps.NotificationsConfig",
+    "apps.blog.apps.BlogConfig",
 
     "apps.devtools.apps.DevtoolsConfig",
 
