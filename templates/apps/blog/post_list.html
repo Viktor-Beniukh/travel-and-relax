@@ -1,0 +1,32 @@
+{% load static %}
+
+<title>{{ title }}</title>
+
+<!-- Page Header Start -->
+{% include "includes/header.html" %}
+<!-- Page Header End -->
+
+<!-- Blog Start -->
+<div class="container-fluid blog py-5">
+  <div class="container py-5">
+    <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+      <h5 class="section-title px-3">Our Blog</h5>
+      <h1 class="mb-4">Popular Travel Blog</h1>
+      <p class="mb-0">
+        Explore inspiring travel stories, discover hidden destinations, and get useful tips for your next unforgettable journey.
+        Stay connected with the Travel & Relax community and share your own experiences with fellow travelers.
+      </p>
+    </div>
+
+    {% include "apps/blog/includes/posts_filter.html" %}
+
+    <div id="posts-block"
+         hx-get="{% url 'blog:posts_block' %}"
+         hx-trigger="load"
+         hx-target="this"
+         hx-swap="innerHTML">
+    </div>
+
+  </div>
+</div>
+<!-- Blog End -->

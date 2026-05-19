@@ -1,0 +1,12 @@
+<div id="post-meta" class="col-4"
+     hx-get="{% url 'blog:post_meta' post.id %}"
+     hx-trigger="refreshMeta from:body"
+     hx-swap="outerHTML">
+
+    <div class="border rounded-3 py-3">
+      <i class="fa fa-comments text-primary mb-2"></i>
+      <h6 class="mb-0">{{ post.comments_count }}</h6>
+      <small class="text-muted">Comments</small>
+    </div>
+
+</div>

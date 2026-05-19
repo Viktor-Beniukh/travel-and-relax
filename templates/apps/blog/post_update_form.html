@@ -1,0 +1,42 @@
+<title>{{ title }}</title>
+
+<!-- Page Header Start -->
+{% include "includes/header.html" %}
+<!-- Page Header End -->
+
+<!-- Blog Start -->
+<div class="container-fluid blog py-5">
+  <div class="container py-5">
+    <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+      <h5 class="section-title px-3">Edit Post</h5>
+      <h1 class="mb-4">Edit Post</h1>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-10 col-lg-6 col-xl-5">
+        <div class="bg-white shadow-lg rounded-3 p-4 p-md-5 register-card">
+
+          <form hx-post="{% url 'blog:post_update' post.slug %}"
+                hx-target="closest body"
+                hx-swap="outerHTML"
+                hx-on--after-swap="htmx:trigger('body', 'refreshNavbar'); htmx:trigger('body', 'refreshMessages');"
+                autocomplete="off"
+                novalidate
+                enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+            <!-- Button -->
+            <button type="submit"
+                    class="btn btn-primary w-100 text-white text-uppercase fw-bold rounded-pill py-3 auth-submit-btn"
+                    style="letter-spacing: 2px;">
+              <i class="fas fa-edit me-2 fs-5"></i> Edit Post
+            </button>
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

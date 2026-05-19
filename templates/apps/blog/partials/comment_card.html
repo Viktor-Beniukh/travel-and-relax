@@ -1,0 +1,92 @@
+{% load humanize %}
+{% load static %}
+
+<div id="comment-card-{{ comment.id }}" class="card border-0 shadow-sm bg-light rounded-4 p-4">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+
+    <!-- LEFT: AUTHOR -->
+    <div class="d-flex align-items-center gap-3">
+
+      <!-- AVATAR -->
+      <div class="flex-shrink-0">
+        {% if comment.author.profile.image %}
+          <img src="{{ comment.author.profile.image.url }}"
+               alt="{{ comment.author.username }}"
+               class="rounded-circle shadow-sm"
+               style="width: 55px; height: 55px; object-fit: cover;">
+        {% else %}
+          <img src="{% static 'img/default-profile-account.jpg' %}"
+               alt="Default avatar"
+               class="rounded-circle shadow-sm"
+               style="width: 55px; height: 55px; object-fit: cover;">
+        {% endif %}
+      </div>
+
+      <!-- USER INFO -->
+      <div>
+        <h6 class="mb-1 fw-bold">
+          {{ comment.author.get_full_name|default:comment.author.username }}
+        </h6>
+
+        <small class="text-muted">
+          {{ comment.created_at|naturaltime }}
+        </small>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: ACTIONS -->
+    {% if request.user == comment.author %}
+
+      <div class="d-flex align-items-center gap-2">
+
+        <!-- EDIT -->
+        <button
+            class="btn btn-sm btn-outline-primary rounded-circle d-flex align-items-center justify-content-center"
+            hx-get="{% url 'blog:comment_update' comment.id %}"
+            hx-target="#edit-comment-modal-body"
+            hx-trigger="click"
+            style="width: 36px; height: 36px;"
+            title="Edit comment">
+
+          <i class="fa fa-pen"></i>
+
+        </button>
+
+        <!-- DELETE -->
+        <form
+            hx-post="{% url 'blog:comment_delete' comment.id %}"
+            hx-target="#post-comments-block"
+            hx-swap="innerHTML"
+            hx-confirm="Delete this comment?">
+
+          {% csrf_token %}
+
+          <button
+              type="submit"
+              class="btn btn-sm btn-outline-danger rounded-circle d-flex align-items-center justify-content-center"
+              style="width: 36px; height: 36px;"
+              title="Delete comment">
+
+            <i class="fa fa-trash"></i>
+
+          </button>
+
+        </form>
+
+      </div>
+
+    {% endif %}
+
+  </div>
+
+  <!-- COMMENT -->
+  {% if comment.content %}
+    <p class="mb-0 text-muted">
+      {{ comment.content|linebreaksbr }}
+    </p>
+  {% endif %}
+
+</div>

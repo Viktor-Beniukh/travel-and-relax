@@ -1,0 +1,36 @@
+{% load static %}
+
+{% for post in posts %}
+  <div class="col-lg-4 col-md-6">
+    <div class="blog-item shadow-lg">
+      <div class="blog-img">
+        <div class="blog-img-inner">
+          {% if post.image %}
+            <img class="img-fluid w-100 rounded-top blog-post-image" src="{{ post.image.url }}" alt="{{ post.title }}">
+            <div class="blog-icon">
+              <a href="#" class="my-auto"><i class="fas fa-link fa-2x text-white"></i></a>
+            </div>
+          {% else %}
+            <img class="img-fluid w-100 rounded-top blog-post-image" src="{% static 'img/no_image_available.jpg' %}" alt="Post Image">
+          {% endif %}
+        </div>
+
+        {% include "apps/blog/partials/post_likes.html" with post=post %}
+
+      </div>
+      <div class="blog-content border border-top-0 rounded-bottom p-4">
+        <p class="mb-3">Posted By: {{ post.owner.get_full_name }} </p>
+        <a href="#" class="h4">{{ post.title }}</a>
+        <p class="my-3">{{ post.excerpt }}</p>
+        <a href="{% url 'blog:post_detail' post.slug %}"
+           hx-get="{% url 'blog:post_detail' post.slug %}"
+           hx-target="#main-content"
+           hx-push-url="true"
+           hx-swap="innerHTML"
+           class="btn btn-primary rounded-pill py-2 px-4">
+          <i class="bi bi-book-half me-2"></i> Read More
+        </a>
+      </div>
+    </div>
+  </div>
+{% endfor %}

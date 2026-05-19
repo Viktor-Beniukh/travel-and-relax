@@ -1,0 +1,12 @@
+<form method="post" id="edit-comment-form"
+      hx-post="{% url 'blog:comment_update' comment.id %}"
+      hx-target="#comment-card-{{ comment.id }}"
+      hx-swap="outerHTML">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="d-flex justify-content-end">
+    <button type="submit" class="btn btn-primary rounded-pill">
+      <i class="fas fa-edit me-1"></i> Save Changes
+    </button>
+  </div>
+</form>

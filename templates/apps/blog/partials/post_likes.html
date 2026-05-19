@@ -1,0 +1,34 @@
+<div class="blog-info d-flex align-items-center border border-start-0 border-end-0"
+    id="post-likes-{{ post.id }}">
+  <small class="flex-fill {% if not post.image %}text-primary{% endif %} text-center border-end py-2">
+    <i class="fa fa-calendar-alt text-primary me-2"></i>{{ post.published_at|date:"d M Y" }}
+  </small>
+
+  {% if request.user == post.owner or not request.user.is_authenticated %}
+
+    <div class="flex-fill text-center border-end py-2 {% if post.image %}text-white{% else %}text-primary{% endif %}">
+      <i class="fa fa-thumbs-up text-primary me-2"></i>
+      {{ post.likes_count }}
+    </div>
+
+  {% else %}
+
+    <a href="#"
+       class="post-like-btn btn-hover flex-fill text-center border-end py-2
+       {% if post.image %}text-white{% endif %}"
+       data-url="{% url 'blog:toggle_post_like' post.id %}">
+
+      <i class="fa fa-thumbs-up text-primary me-2"></i>
+
+      <span class="likes-count">
+        {{ post.likes_count }}
+      </span>
+
+    </a>
+
+  {% endif %}
+
+  <a href="#" class="btn-hover flex-fill text-center {% if post.image %}text-white{% endif %} py-2">
+    <i class="fa fa-comments text-primary me-2"></i>{{ post.comments_count }}
+  </a>
+</div>

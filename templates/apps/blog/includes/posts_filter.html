@@ -1,0 +1,22 @@
+<!-- SEARCH + FILTER -->
+<div class="container mb-5">
+  <div class="search-panel shadow-sm rounded-pill p-2">
+    <form
+      hx-get="{% url 'blog:posts_block' %}"
+      hx-target="#posts-block"
+      hx-trigger="keyup changed delay:400ms from:#post-search">
+
+        <!-- SEARCH -->
+      <div class="position-relative">
+        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+        <input
+            type="text"
+            name="search"
+            id="post-search"
+            class="form-control rounded-pill ps-5 py-3"
+            placeholder="Search posts..."
+            value="{{ search_query }}">
+      </div>
+    </form>
+  </div>
+</div>

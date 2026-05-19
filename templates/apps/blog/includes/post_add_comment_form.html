@@ -1,0 +1,37 @@
+<!-- COMMENT FORM START -->
+
+{% if request.user.is_authenticated and request.user != post.owner %}
+
+  <div class="mb-5 p-4 border rounded-3 shadow-sm bg-light">
+
+    <h5 class="mb-3">Leave a comment</h5>
+
+    <form
+        hx-post="{% url 'blog:comment_create' post.id %}"
+        hx-target="#post-comments-block"
+        hx-swap="innerHTML">
+
+      {% csrf_token %}
+
+      {{ form.as_p }}
+
+      <div class="text-end">
+        <button class="btn btn-primary px-4 rounded-pill">
+          <i class="bi bi-plus-circle me-2 fs-5"></i>
+          Add Comment
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+{% elif not request.user.is_authenticated %}
+
+  <div class="alert alert-info mb-5 text-center">
+    Please log in to leave a comment.
+  </div>
+
+{% endif %}
+
+<!-- COMMENT FORM END -->

@@ -1,0 +1,13 @@
+<div id="posts-content">
+  <div class="post-batch mt-4">
+    {% if posts %}
+      <div class="row g-4 justify-content-center" id="post-list">
+        {% include "apps/blog/partials/post_cards.html" %}
+      </div>
+    {% else %}
+      <p class="text-muted text-center fs-5">There are no posts here</p>
+    {% endif %}
+  </div>
+
+{% include "apps/blog/includes/load_more_posts_button.html" %}
+</div>
