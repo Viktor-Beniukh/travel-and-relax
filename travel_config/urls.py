@@ -31,6 +31,7 @@ urlpatterns = [
     path("bookings/", include("apps.booking.urls", namespace="booking")),
     path("payments/", include("apps.payments.urls", namespace="payments")),
     path("reviews/", include("apps.reviews.urls", namespace="reviews")),
+    path("blog/", include("apps.blog.urls", namespace="blog")),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
 if settings.DEBUG:
