@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 
 from apps.blog.services.post_image_path import post_image_file_path
+from apps.destinations.services.generate_slug import generate_unique_slug
 
 
 class Post(models.Model):
@@ -33,6 +34,14 @@ class Post(models.Model):
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = generate_unique_slug(
+                model=Post, value=self.title
+            )
+
+        super().save(*args, **kwargs)
 
 
 class Comment(models.Model):
