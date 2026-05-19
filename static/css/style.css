@@ -597,6 +597,51 @@
 .blog .blog-item .blog-img:hover .blog-img-inner img {
     transform: scale(1.2);
 }
+
+.blog-post-image {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+}
+
+.post-like-btn.liked {
+    transition: 0.3s;
+}
+
+.post-like-btn.liked span {
+    color: white !important;
+}
+
+.post-content p {
+    margin-bottom: 1.5rem;
+}
+
+.post-content img {
+    max-width: 100%;
+    border-radius: 12px;
+}
+
+.text-justify-custom {
+    text-align: justify;
+}
+
+.post-img {
+    transition: 0.5s ease;
+}
+
+.post-img:hover {
+    transform: scale(1.05);
+}
+
+.post .btn-outline-primary,
+.post .btn-outline-danger {
+    transition: 0.25s ease;
+}
+
+.post-btn .btn-outline-primary:hover,
+.post-btn .btn-outline-danger:hover {
+    transform: translateY(-2px);
+}
 /*** Blog End ***/
 
 /*** Contact Start ***/
