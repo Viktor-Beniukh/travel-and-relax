@@ -1,0 +1,75 @@
+<form
+  hx-get="{% url 'admin_crm:post_block' %}"
+  hx-target="#post-block"
+  hx-swap="innerHTML"
+  hx-trigger="submit, keyup changed delay:400ms from:input, change from:select"
+  class="row g-2 mb-4 bg-light rounded-3 p-2">
+
+    <div class="col-md-3">
+      <div class="input-group">
+        <span class="input-group-text">
+          <i class="bi bi-search"></i>
+        </span>
+
+        <input type="text"
+               name="search"
+               class="form-control"
+               value="{{ request.GET.search }}"
+               placeholder="Search...">
+
+        {% if request.GET.search %}
+          <button
+            type="button"
+            class="btn btn-sm"
+            style="background-color: lightgray; color: #454d55;"
+            hx-get="{% url 'admin_crm:post_block' %}"
+            hx-target="#post-block"
+            hx-include="closest form"
+            hx-on:click="this.closest('form').querySelector('input[name=search]').value=''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-md-2">
+      <select name="user" class="form-select">
+        <option value="">All Users</option>
+        {% for user in users %}
+          <option value="{{ user.id }}"
+            {% if request.GET.user == user.id|stringformat:"s" %}selected{% endif %}>
+            {{ user.get_full_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="is_published" class="form-select">
+        <option value="">All</option>
+        <option value="true" {% if request.GET.is_published == "true" %}selected{% endif %}>Published</option>
+        <option value="false" {% if request.GET.is_published == "false" %}selected{% endif %}>Unpublished</option>
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="sort" class="form-select">
+        <option value="" {% if not request.GET.sort %}selected{% endif %}>Default</option>
+        <option value="title_asc" {% if request.GET.sort == "title_asc" %}selected{% endif %}>Title ↑</option>
+        <option value="title_desc" {% if request.GET.sort == "title_desc" %}selected{% endif %}>Title ↓</option>
+        <option value="published_desc" {% if request.GET.sort == "published_desc" %}selected{% endif %}>Published: New → Old</option>
+        <option value="published_asc" {% if request.GET.sort == "published_asc" %}selected{% endif %}>Published: Old → New</option>
+
+      </select>
+    </div>
+
+    <div class="col-md-1">
+      <button type="button"
+              hx-get="{% url 'admin_crm:post_block' %}"
+              hx-target="#post-block"
+              class="btn btn-outline-danger rounded-pill">
+        <i class="fas fa-redo-alt me-1"></i> Clear
+      </button>
+    </div>
+
+</form>

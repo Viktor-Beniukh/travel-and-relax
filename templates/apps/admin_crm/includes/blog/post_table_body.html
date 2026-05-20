@@ -1,0 +1,7 @@
+{% for post in posts %}
+  {% include "apps/admin_crm/partials/blog/post_row.html" with post=post index=start_index|add:forloop.counter0 %}
+{% empty %}
+  <tr>
+    <td colspan="6">No posts yet</td>
+  </tr>
+{% endfor %}

@@ -1,0 +1,26 @@
+<title>{{ title }}</title>
+
+<div class="container">
+
+  <div class="mb-3">
+    <h2 class="fw-bold mb-5 text-center">Travel Blog</h2>
+  </div>
+
+  <div class="card shadow-lg">
+    <div class="card-body">
+
+      <h5 class="card-title mb-3">Posts</h5>
+
+      <div id="post-block"
+           hx-get="{% url 'admin_crm:post_block' %}"
+           hx-trigger="revealed"
+           hx-target="this"
+           hx-swap="innerHTML">
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+{% include "apps/admin_crm/includes/blog/post_modal.html" %}

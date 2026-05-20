@@ -1,0 +1,21 @@
+{% include "apps/admin_crm/includes/blog/post_filters.html" %}
+
+<div class="table-responsive">
+  <table class="table table-bordered text-center table-hover align-middle">
+    <thead class="text-white bg-primary rounded-top">
+    <tr>
+      <th>#</th>
+      <th>Title</th>
+      <th>Owner</th>
+      <th>Short Description</th>
+      <th>Published</th>
+      <th>Published Date</th>
+    </tr>
+    </thead>
+    <tbody id="post-table-body" data-start-index="{{ start_index }}">
+      {% include "apps/admin_crm/includes/blog/post_table_body.html" with posts=posts start_index=start_index %}
+    </tbody>
+  </table>
+</div>
+
+{% include "apps/admin_crm/includes/blog/post_pagination.html" %}

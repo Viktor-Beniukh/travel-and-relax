@@ -46,6 +46,7 @@ from apps.admin_crm.services.hotels_helper import (
     get_hotel_with_related
 )
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
+from apps.admin_crm.services.posts_helper import get_posts_context
 from apps.admin_crm.services.render_form_helper import (
     render_role_form_response,
     render_country_form_response,
@@ -69,6 +70,7 @@ from apps.admin_crm.services.seasonal_price_helper import (
     get_seasonal_prices_with_related
 )
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
+from apps.blog.models import Post
 from apps.booking.models import Booking
 from apps.destinations.models import (
     Country,
@@ -1850,3 +1852,62 @@ def hotel_review_delete_view(request, review_id: int):
         template_name="apps/admin_crm/includes/hotel_reviews/hotel_review_block.html",
         context=context
     )
+
+
+@admin_required
+def post_list_view(request):
+    context = {
+        "title": "Travel & Relax - Posts",
+    }
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/all_posts.html",
+        context=context
+    )
+
+
+@admin_required
+def post_block_view(request):
+    context = get_posts_context(request=request)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/blog/post_block.html",
+        context=context,
+    )
+
+
+@admin_required
+def post_detail_view(request, post_id: int):
+    post = get_object_or_404(Post, pk=post_id)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/blog/post_detail_modal.html",
+        context={"post": post},
+    )
+
+
+@admin_required
+def toggle_post_field_view(request, post_id: int, field: str):
+    allowed_fields = {
+        "is_published": "apps/admin_crm/partials/blog/post_published_cell.html",
+    }
+
+    if field not in allowed_fields:
+        return HttpResponse(status=400)
+
+    post = get_object_or_404(Post, pk=post_id)
+
+    current_value = getattr(post, field)
+    setattr(post, field, not current_value)
+    post.save(update_fields=[field])
+
+    html = render_to_string(
+        template_name=allowed_fields[field],
+        context={"post": post},
+        request=request,
+    )
+
+    return HttpResponse(html)

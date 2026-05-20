@@ -1,0 +1,20 @@
+<tr id="post-row-{{ post.id }}">
+  <td class="row-index">{{ index }}</td>
+  <td>
+    <a href="#"
+       class="text-decoration-none"
+       hx-get="{% url 'admin_crm:post_detail' post.id %}"
+       hx-target="#post-modal-body"
+       hx-trigger="click"
+       data-bs-toggle="modal"
+       data-bs-target="#postDetailModal">
+      {{ post.title }}
+    </a>
+  </td>
+  <td>{{ post.owner.get_full_name }}</td>
+  <td>{{ post.excerpt }}</td>
+
+  {% include "apps/admin_crm/partials/blog/post_published_cell.html" %}
+
+  <td>{{ post.published_at|date:"Y-m-d" }}</td>
+</tr>

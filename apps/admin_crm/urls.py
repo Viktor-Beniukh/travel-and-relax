@@ -390,4 +390,24 @@ urlpatterns = [
         views.hotel_review_delete_view,
         name="hotel_review_delete"
     ),
+    path(
+        "posts/",
+        views.post_list_view,
+        name="post_list"
+    ),
+    path(
+        "posts/<int:post_id>/",
+        views.post_detail_view,
+        name="post_detail"
+    ),
+    path(
+        "posts/block/",
+        views.post_block_view,
+        name="post_block"
+    ),
+    path(
+        "posts/<int:post_id>/toggle/<str:field>/",
+        views.toggle_post_field_view,
+        name="post_toggle",
+    ),
 ]
