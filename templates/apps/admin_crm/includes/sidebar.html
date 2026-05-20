@@ -233,8 +233,8 @@
       </a>
       <ul id="blog" class="sidebar-dropdown list-unstyled collapse ps-4" data-bs-parent="#sidebar">
         <li class="sidebar-item">
-          <a href=""
-             hx-get=""
+          <a href="{% url 'admin_crm:post_list' %}"
+             hx-get="{% url 'admin_crm:post_list' %}"
              hx-target="#crm-container"
              hx-push-url="true"
              hx-swap="innerHTML"
