@@ -8,7 +8,7 @@ def get_posts_filters_data(request):
     search_query = request.GET.get("search", "").strip()
 
     queryset = (
-        Post.objects
+        Post.objects.filter(is_published=True)
         .select_related("owner")
         .annotate(
             likes_count=Count("likes", distinct=True),
