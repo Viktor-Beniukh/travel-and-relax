@@ -225,6 +225,36 @@
       </a>
     </li>
 
+    <li class="sidebar-item">
+      <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+         data-bs-target="#blog" aria-expanded="false" aria-controls="blog">
+        <i class="bi bi-journal-text"></i>
+        <span>Blog</span>
+      </a>
+      <ul id="blog" class="sidebar-dropdown list-unstyled collapse ps-4" data-bs-parent="#sidebar">
+        <li class="sidebar-item">
+          <a href=""
+             hx-get=""
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+             <i class="bi bi-file-post-fill fs-6"></i> Posts
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href=""
+             hx-get=""
+             hx-target="#crm-container"
+             hx-push-url="true"
+             hx-swap="innerHTML"
+             class="sidebar-link">
+             <i class="fa fa-comments fs-6"></i> Comments
+          </a>
+        </li>
+      </ul>
+    </li>
+
   </ul>
   <div class="sidebar-footer">
     <a href="{% url 'users:logout' %}"
