@@ -35,6 +35,7 @@ from apps.admin_crm.forms import (
     BookingNotesForm
 )
 from apps.admin_crm.services.bookings_helper import get_bookings_context
+from apps.admin_crm.services.comments_helper import get_comments_context
 from apps.admin_crm.services.destinations_helper import get_destinations_page
 from apps.admin_crm.services.discount_helper import (
     get_discounts_context,
@@ -70,7 +71,7 @@ from apps.admin_crm.services.seasonal_price_helper import (
     get_seasonal_prices_with_related
 )
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
-from apps.blog.models import Post
+from apps.blog.models import Post, Comment
 from apps.booking.models import Booking
 from apps.destinations.models import (
     Country,
@@ -1907,6 +1908,65 @@ def toggle_post_field_view(request, post_id: int, field: str):
     html = render_to_string(
         template_name=allowed_fields[field],
         context={"post": post},
+        request=request,
+    )
+
+    return HttpResponse(html)
+
+
+@admin_required
+def comment_list_view(request):
+    context = {
+        "title": "Travel & Relax - Comments",
+    }
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/all_comments.html",
+        context=context
+    )
+
+
+@admin_required
+def comment_block_view(request):
+    context = get_comments_context(request=request)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/blog/comment_block.html",
+        context=context,
+    )
+
+
+@admin_required
+def comment_detail_view(request, comment_id: int):
+    comment = get_object_or_404(Comment, pk=comment_id)
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/blog/comment_detail_modal.html",
+        context={"comment": comment},
+    )
+
+
+@admin_required
+def toggle_comment_field_view(request, comment_id: int, field: str):
+    allowed_fields = {
+        "is_approved": "apps/admin_crm/partials/blog/comment_approved_cell.html",
+    }
+
+    if field not in allowed_fields:
+        return HttpResponse(status=400)
+
+    comment = get_object_or_404(Comment, pk=comment_id)
+
+    current_value = getattr(comment, field)
+    setattr(comment, field, not current_value)
+    comment.save(update_fields=[field])
+
+    html = render_to_string(
+        template_name=allowed_fields[field],
+        context={"comment": comment},
         request=request,
     )
 

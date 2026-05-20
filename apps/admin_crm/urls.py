@@ -410,4 +410,24 @@ urlpatterns = [
         views.toggle_post_field_view,
         name="post_toggle",
     ),
+    path(
+        "comments/",
+        views.comment_list_view,
+        name="comment_list"
+    ),
+    path(
+        "comments/<int:comment_id>/",
+        views.comment_detail_view,
+        name="comment_detail"
+    ),
+    path(
+        "comments/block/",
+        views.comment_block_view,
+        name="comment_block"
+    ),
+    path(
+        "comments/<int:comment_id>/toggle/<str:field>/",
+        views.toggle_comment_field_view,
+        name="comment_toggle",
+    ),
 ]

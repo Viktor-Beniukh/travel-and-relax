@@ -1,0 +1,7 @@
+{% for comment in comments %}
+  {% include "apps/admin_crm/partials/blog/comment_row.html" with comment=comment index=start_index|add:forloop.counter0 %}
+{% empty %}
+  <tr>
+    <td colspan="6">No comments yet</td>
+  </tr>
+{% endfor %}

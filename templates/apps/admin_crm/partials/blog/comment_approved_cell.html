@@ -1,0 +1,23 @@
+<td class="comment-approved-cell"
+    hx-post="{% url 'admin_crm:comment_toggle' comment.id 'is_approved' %}"
+    hx-target="#comment-approved-{{ comment.id }}"
+    hx-swap="outerHTML"
+    hx-trigger="click"
+    id="comment-approved-{{ comment.id }}"
+    style="cursor:pointer;">
+  {% if comment.is_approved %}
+      <span class="badge bg-success p-2">Approved</span>
+    {% else %}
+      <span class="badge bg-warning text-dark p-2">Pending</span>
+  {% endif %}
+</td>
+
+<script>
+  document.body.addEventListener('htmx:afterSwap', function(event) {
+    const el = event.target.closest('.comment-approved-cell');
+    if (el) {
+      el.classList.add('htmx-updated');
+      setTimeout(() => el.classList.remove('htmx-updated'), 2000);
+    }
+  });
+</script>

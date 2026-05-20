@@ -1,0 +1,20 @@
+<tr id="comment-row-{{ comment.id }}">
+  <td class="row-index">{{ index }}</td>
+  <td width="200">
+    <a href="#"
+       class="text-decoration-none"
+       hx-get="{% url 'admin_crm:comment_detail' comment.id %}"
+       hx-target="#comment-modal-body"
+       hx-trigger="click"
+       data-bs-toggle="modal"
+       data-bs-target="#commentDetailModal">
+      {{ comment.post.title }}
+    </a>
+  </td>
+  <td>{{ comment.content|truncatewords:25|safe }}</td>
+  <td>{{ comment.author.get_full_name }}</td>
+
+  {% include "apps/admin_crm/partials/blog/comment_approved_cell.html" %}
+
+  <td>{{ comment.created_at|date:"Y-m-d H:i" }}</td>
+</tr>
