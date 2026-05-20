@@ -1,0 +1,20 @@
+<tr id="user-post-{{ post.id }}">
+  <td>
+    <a href="{% url 'blog:post_detail' post.slug %}"
+       hx-get="{% url 'blog:post_detail' post.slug %}"
+       hx-target="#main-content"
+       hx-push-url="true"
+       hx-swap="innerHTML"
+       class="post-title">
+      <strong>{{ post.title }}</strong>
+    </a>
+  </td>
+
+  <td>
+    {{ post.excerpt }}
+  </td>
+
+  <td>
+    {{ post.published_at|date:"d M Y" }}
+  </td>
+</tr>

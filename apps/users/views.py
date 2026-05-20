@@ -15,6 +15,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import urlsafe_base64_decode
 
+from apps.blog.models import Post
 from apps.booking.models import Booking
 from apps.main.services.htmx_utils import render_with_htmx
 from apps.pricing.services.get_prices import get_currency_symbol
@@ -193,6 +194,31 @@ def user_bookings_view(request):
     return render(
         request=request,
         template_name="apps/users/partials/profile_bookings.html",
+        context=context
+    )
+
+
+@login_required
+def user_posts_view(request):
+
+    posts_qs = (
+        Post.objects
+        .filter(owner=request.user)
+        .select_related("owner")
+        .order_by("-published_at")
+    )
+
+    paginator = Paginator(posts_qs, 5)  # 5 on page
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "posts": page_obj,
+    }
+
+    return render(
+        request=request,
+        template_name="apps/users/partials/profile_posts.html",
         context=context
     )
 

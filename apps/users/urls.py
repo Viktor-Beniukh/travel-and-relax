@@ -10,6 +10,7 @@ urlpatterns = [
     path("logout/", views.logout_view, name="logout"),
     path("account/", views.profile_view, name="profile"),
     path("account/bookings/", views.user_bookings_view, name="user_bookings"),
+    path("account/posts/", views.user_posts_view, name="user_posts"),
     path("account/edit-user/", views.edit_user_view, name="edit_user"),
     path("account/edit-profile/", views.edit_profile_view, name="edit_profile"),
     path("<int:pk>/change-password/", views.password_change_view, name="password_change"),

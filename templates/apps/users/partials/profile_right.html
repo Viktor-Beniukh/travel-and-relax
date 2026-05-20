@@ -19,6 +19,14 @@
       </button>
     </li>
 
+    <li class="nav-item">
+      <button class="nav-link"
+              data-bs-toggle="tab"
+              data-bs-target="#profile-posts">
+        My Posts
+      </button>
+    </li>
+
   </ul>
 
   <!-- TAB CONTENT -->
@@ -39,6 +47,16 @@
            hx-swap="innerHTML">
       </div>
 
+    </div>
+
+    <!-- POSTS TAB (lazy load) -->
+    <div class="tab-pane fade" id="profile-posts">
+      <div id="user-posts-container"
+        hx-get="{% url 'users:user_posts' %}"
+        hx-trigger="revealed"
+        hx-target="this"
+        hx-swap="innerHTML">
+      </div>
     </div>
 
   </div>
