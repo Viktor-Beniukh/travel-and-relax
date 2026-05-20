@@ -4,7 +4,7 @@ import os
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import JsonResponse, HttpResponseNotAllowed, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
@@ -124,7 +124,11 @@ def post_update_view(request, post_slug: str):
         .select_related("owner")
         .annotate(
             likes_count=Count("likes", distinct=True),
-            comments_count=Count("post_comments", distinct=True),
+            comments_count=Count(
+                "post_comments",
+                filter=Q(post_comments__is_approved=True),
+                distinct=True
+            ),
         ),
         slug=post_slug,
         owner=request.user

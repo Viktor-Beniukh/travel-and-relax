@@ -1,4 +1,4 @@
-from django.db.models import Count
+from django.db.models import Count, Q
 
 from apps.blog.models import Post
 from apps.destinations.helpers.filter_helper import apply_search
@@ -12,7 +12,10 @@ def get_posts_filters_data(request):
         .select_related("owner")
         .annotate(
             likes_count=Count("likes", distinct=True),
-            comments_count=Count("post_comments", distinct=True),
+            comments_count=Count(
+                "post_comments",
+                filter=Q(post_comments__is_approved=True),
+                distinct=True),
         )
     )
 
