@@ -24,6 +24,14 @@
          class="nav-item nav-link main-nav-link">
         About
       </a>
+      <a href="{% url 'destinations:destination_list' %}"
+         hx-get="{% url 'destinations:destination_list' %}"
+         hx-target="#main-content"
+         hx-push-url="true"
+         hx-swap="innerHTML"
+         class="nav-item nav-link main-nav-link">
+        Destination
+      </a>
       <a href="{% url 'blog:post_list' %}"
          hx-get="{% url 'blog:post_list' %}"
          hx-target="#main-content"
