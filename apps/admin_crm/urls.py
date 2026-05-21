@@ -430,4 +430,14 @@ urlpatterns = [
         views.toggle_comment_field_view,
         name="comment_toggle",
     ),
+    path(
+        "payments/",
+        views.payment_list_view,
+        name="payment_list"
+    ),
+    path(
+        "payments/block/",
+        views.payment_block_view,
+        name="payment_block"
+    ),
 ]

@@ -1,0 +1,46 @@
+{% load humanize %}
+
+<tr id="payment-row-{{ payment.id }}">
+  <td class="row-index">{{ index }}</td>
+  <td>
+     {% if payment.booking.user %}
+       {{ payment.booking.user.get_full_name }}
+     {% elif payment.booking.full_name %}
+       {{ payment.booking.full_name }}
+     {% elif payment.booking.email %}
+       {{ payment.booking.email }}
+     {% else %}
+        —
+     {% endif %}
+  </td>
+  <td>{{ payment.booking_id }}</td>
+  <td width="400">{{ payment.reference }}</td>
+  <td>{{ payment.get_payment_type_display }}</td>
+  <td>
+    {% if payment.status == "pending" %}
+      <span class="badge bg-warning text-dark p-2">Pending</span>
+    {% elif payment.status == "succeeded" %}
+      <span class="badge bg-success p-2">Succeeded</span>
+    {% elif payment.status == "failed" %}
+      <span class="badge bg-secondary p-2">Failed</span>
+    {% elif payment.status == "refunded" %}
+      <span class="badge bg-info p-2">Refunded</span>
+    {% elif payment.status == "cancelled" %}
+      <span class="badge bg-danger p-2">Cancelled</span>
+    {% endif %}
+  </td>
+  <td class="fw-semibold">
+    {{ currency }}{{ payment.amount|floatformat:2|intcomma }}
+  </td>
+  <td>
+    {% if payment.paid_at %}
+    {{ payment.paid_at|date:"d M Y" }}<br>
+    <small class="text-muted">
+      {{ payment.paid_at|time:"H:i" }}
+    </small>
+    {% else %}
+      <span class="badge bg-danger p-2">Unpaid</span>
+    {% endif %}
+  </td>
+  <td>{{ payment.get_provider_display }}</td>
+</tr>

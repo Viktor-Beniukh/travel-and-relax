@@ -1,0 +1,7 @@
+{% for payment in payments %}
+  {% include "apps/admin_crm/partials/payments/payment_row.html" with payment=payment currency=currency index=start_index|add:forloop.counter0 %}
+{% empty %}
+  <tr>
+    <td colspan="9">No payments yet</td>
+  </tr>
+{% endfor %}

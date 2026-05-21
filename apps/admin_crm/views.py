@@ -47,6 +47,7 @@ from apps.admin_crm.services.hotels_helper import (
     get_hotel_with_related
 )
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
+from apps.admin_crm.services.payments_helper import get_payments_context
 from apps.admin_crm.services.posts_helper import get_posts_context
 from apps.admin_crm.services.render_form_helper import (
     render_role_form_response,
@@ -1971,3 +1972,34 @@ def toggle_comment_field_view(request, comment_id: int, field: str):
     )
 
     return HttpResponse(html)
+
+
+@admin_required
+def payment_list_view(request):
+    context = get_payments_context(request=request)
+
+    context.update({
+        "title": "Travel & Relax - Payments",
+        "currency": get_currency_symbol()
+    })
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/all_payments.html",
+        context=context
+    )
+
+
+@admin_required
+def payment_block_view(request):
+    context = get_payments_context(request=request)
+
+    context.update({
+        "currency": get_currency_symbol()
+    })
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/payments/payment_block.html",
+        context=context,
+    )
