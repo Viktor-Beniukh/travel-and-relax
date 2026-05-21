@@ -1,0 +1,7 @@
+{% for refund in refunds %}
+  {% include "apps/admin_crm/partials/payments/refund_row.html" with refund=refund currency=currency index=start_index|add:forloop.counter0 %}
+{% empty %}
+  <tr>
+    <td colspan="8">No refunds yet</td>
+  </tr>
+{% endfor %}

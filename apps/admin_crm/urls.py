@@ -440,4 +440,14 @@ urlpatterns = [
         views.payment_block_view,
         name="payment_block"
     ),
+    path(
+        "payments/refunds/",
+        views.refund_list_view,
+        name="refund_list"
+    ),
+    path(
+        "payments/refunds/block/",
+        views.refund_block_view,
+        name="refund_block"
+    ),
 ]

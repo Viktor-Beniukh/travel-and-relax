@@ -1,0 +1,73 @@
+<form
+  hx-get="{% url 'admin_crm:refund_block' %}"
+  hx-target="#refund-block"
+  hx-swap="innerHTML"
+  hx-trigger="submit, keyup changed delay:400ms from:input, change from:select"
+  class="row g-2 mb-4 bg-light rounded-3 p-2">
+
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text">
+          <i class="bi bi-search"></i>
+        </span>
+
+        <input type="text"
+               name="search"
+               class="form-control"
+               value="{{ request.GET.search }}"
+               placeholder="Search...">
+
+        {% if request.GET.search %}
+          <button
+            type="button"
+            class="btn btn-sm"
+            style="background-color: lightgray; color: #454d55;"
+            hx-get="{% url 'admin_crm:refund_block' %}"
+            hx-target="#refund-block"
+            hx-include="closest form"
+            hx-on:click="this.closest('form').querySelector('input[name=search]').value=''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-md-2">
+      <select name="user" class="form-select">
+        <option value="">All Users</option>
+        {% for user in users %}
+          <option value="{{ user.id }}"
+            {% if request.GET.user == user.id|stringformat:"s" %}selected{% endif %}>
+            {{ user.get_full_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="status" class="form-select">
+        <option value="">All</option>
+        <option value="processing" {% if request.GET.status == "processing" %}selected{% endif %}>Processing</option>
+        <option value="succeeded" {% if request.GET.status == "succeeded" %}selected{% endif %}>Succeeded</option>
+        <option value="failed" {% if request.GET.status == "failed" %}selected{% endif %}>Failed</option>
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="sort" class="form-select">
+        <option value="" {% if not request.GET.sort %}selected{% endif %}>Default</option>
+        <option value="created_desc" {% if request.GET.sort == "created_desc" %}selected{% endif %}>Created: New → Old</option>
+        <option value="created_asc" {% if request.GET.sort == "created_asc" %}selected{% endif %}>Created: Old → New</option>
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <button type="button"
+              hx-get="{% url 'admin_crm:refund_block' %}"
+              hx-target="#refund-block"
+              class="btn btn-outline-danger rounded-pill">
+        <i class="fas fa-redo-alt me-1"></i> Clear
+      </button>
+    </div>
+
+</form>

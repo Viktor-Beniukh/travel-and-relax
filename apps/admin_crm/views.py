@@ -49,6 +49,7 @@ from apps.admin_crm.services.hotels_helper import (
 from apps.admin_crm.services.htmx_crm_utils import render_crm_with_htmx
 from apps.admin_crm.services.payments_helper import get_payments_context
 from apps.admin_crm.services.posts_helper import get_posts_context
+from apps.admin_crm.services.refunds_helper import get_refunds_context
 from apps.admin_crm.services.render_form_helper import (
     render_role_form_response,
     render_country_form_response,
@@ -2001,5 +2002,36 @@ def payment_block_view(request):
     return render(
         request=request,
         template_name="apps/admin_crm/includes/payments/payment_block.html",
+        context=context,
+    )
+
+
+@admin_required
+def refund_list_view(request):
+    context = get_refunds_context(request=request)
+
+    context.update({
+        "title": "Travel & Relax - Refunds",
+        "currency": get_currency_symbol()
+    })
+
+    return render_crm_with_htmx(
+        request=request,
+        template_name="apps/admin_crm/pages/all_refunds.html",
+        context=context
+    )
+
+
+@admin_required
+def refund_block_view(request):
+    context = get_refunds_context(request=request)
+
+    context.update({
+        "currency": get_currency_symbol()
+    })
+
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/payments/refund_block.html",
         context=context,
     )

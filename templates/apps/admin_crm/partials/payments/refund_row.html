@@ -1,0 +1,48 @@
+{% load reason_display %}
+{% load humanize %}
+
+<tr id="refund-row-{{ refund.id }}">
+  <td class="row-index">{{ index }}</td>
+  <td>
+     {% if refund.booking.user %}
+       {{ refund.booking.user.get_full_name }}
+     {% elif refund.booking.full_name %}
+       {{ refund.booking.full_name }}
+     {% elif refund.booking.email %}
+       {{ refund.booking.email }}
+     {% else %}
+        —
+     {% endif %}
+  </td>
+  <td>{{ refund.booking_id }}</td>
+  <td>
+    {% if refund.status == "processing" %}
+      <span class="badge bg-warning text-dark p-2">Processing</span>
+    {% elif refund.status == "succeeded" %}
+      <span class="badge bg-success p-2">Succeeded</span>
+    {% elif refund.status == "failed" %}
+      <span class="badge bg-danger p-2">Failed</span>
+    {% endif %}
+  </td>
+  <td class="fw-semibold">
+    {{ currency }}{{ refund.refund_amount|floatformat:2|intcomma }}
+  </td>
+  <td>
+    {{ refund.created_at|date:"d M Y" }}<br>
+    <small class="text-muted">
+      {{ refund.created_at|time:"H:i" }}
+    </small>
+  </td>
+  <td>{{ refund.reason|refund_reason_display }}</td>
+  <td>
+    {% if refund.created_by %}
+      {% if refund.created_by.is_staff %}
+        Admin
+      {% else %}
+        Customer
+      {% endif %}
+    {% else %}
+      System
+    {% endif %}
+  </td>
+</tr>
