@@ -41,17 +41,6 @@ def about_view(request):
     )
 
 
-def blog_view(request):
-    context = {
-        "title": "Travel & Relax - Blog",
-        "page_name": "Blog"
-    }
-
-    return render_with_htmx(
-        request=request, template_name="apps/main/blog.html", context=context
-    )
-
-
 def contact_view(request):
     form = ContactForm()
 
