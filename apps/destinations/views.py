@@ -5,7 +5,10 @@ from django.urls import reverse
 
 from apps.booking.services.get_booked_ranges import get_booked_ranges
 from apps.destinations.models import Destination, Hotel, Room, Country
-from apps.destinations.services.destinations_filter_data import get_destinations_filters_data
+from apps.destinations.services.destinations_filter_data import (
+    get_destinations_queryset,
+    get_cached_destinations_queryset
+)
 from apps.destinations.services.hotel_related import get_related_hotel
 from apps.destinations.services.hotels_filter_data import get_hotels_filters_data
 from apps.destinations.services.room_related import get_related_room
@@ -16,7 +19,7 @@ from apps.pricing.services.get_prices import get_currency_symbol
 
 def get_all_destinations_view(request):
     _, search_query, country_id = (
-        get_destinations_filters_data(request=request)
+        get_destinations_queryset(request=request)
     )
 
     context = {
@@ -40,7 +43,7 @@ def get_all_destinations_view(request):
 
 def get_block_destinations_view(request):
     destinations_queryset, _, _ = (
-        get_destinations_filters_data(request=request)
+        get_cached_destinations_queryset(request=request)
     )
 
     paginator = Paginator(destinations_queryset, 3)
