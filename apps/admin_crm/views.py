@@ -36,12 +36,18 @@ from apps.admin_crm.forms import (
 )
 from apps.admin_crm.services.bookings_helper import get_bookings_context
 from apps.admin_crm.services.comments_helper import get_comments_context
-from apps.admin_crm.services.destinations_helper import get_destinations_page
+from apps.admin_crm.services.destinations_helper import (
+    get_destinations_page,
+    get_cached_destination
+)
 from apps.admin_crm.services.discount_helper import (
     get_discounts_context,
     get_discount_with_related
 )
-from apps.admin_crm.services.hotel_reviews_helper import get_hotel_reviews, get_hotel_reviews_context
+from apps.admin_crm.services.hotel_reviews_helper import (
+    get_hotel_reviews,
+    get_hotel_reviews_context
+)
 from apps.admin_crm.services.hotels_helper import (
     get_hotels_context,
     get_hotel_with_related
@@ -560,7 +566,9 @@ def toggle_destination_field_view(request, destination_id: int, field: str):
 
 @admin_required
 def destination_detail_view(request, destination_id: int):
-    destination = get_object_or_404(Destination, pk=destination_id)
+    destination = get_cached_destination(
+        destination_id=destination_id
+    )
 
     return render(
         request=request,

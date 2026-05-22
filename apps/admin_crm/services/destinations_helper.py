@@ -1,9 +1,13 @@
+import logging
+
 from django.core.cache import cache
 
 from apps.admin_crm.services.get_crm_cache_params import build_crm_cache_params
 from apps.admin_crm.services.get_pages_helper import get_filtered_page
 from apps.destinations.models import Destination
 from apps.destinations.services.cache_service import CacheService, get_version
+
+logger = logging.getLogger(__name__)
 
 
 def get_destinations_page(request):
@@ -44,3 +48,32 @@ def get_destinations_page(request):
     cache.set(cache_key, context, 300)
 
     return context
+
+
+def get_cached_destination(destination_id: int):
+    version = get_version(f"crm_destination_detail:{destination_id}")
+
+    cache_key = CacheService.key(
+        CacheService.CRM,
+        "destination_detail",
+        version,
+        destination_id
+    )
+
+    cached = cache.get(cache_key)
+
+    if cached:
+        logger.info("CACHE HIT: %s", cache_key)
+        return cached
+
+    logger.info("CACHE MISS: %s", cache_key)
+
+    destination = (
+        Destination.objects
+        .select_related("country")
+        .get(pk=destination_id)
+    )
+
+    cache.set(cache_key, destination, 600)
+
+    return destination

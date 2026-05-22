@@ -6,9 +6,19 @@ from apps.destinations.models import (
     Hotel,
     Room,
     HotelImage,
-    RoomImage
+    RoomImage, Country
 )
 from apps.destinations.services.cache_service import bump_version
+
+
+@receiver(post_save, sender=Country)
+@receiver(post_delete, sender=Country)
+def invalidate_objects_cache_by_country(sender, instance, **kwargs):
+    bump_version("destinations_version")
+    bump_version("crm_destinations")
+    bump_version("crm_destinations_select")
+    bump_version("crm_hotels")
+    bump_version("crm_rooms")
 
 
 @receiver(post_save, sender=Destination)
@@ -17,6 +27,7 @@ def invalidate_destinations_cache(sender, instance, **kwargs):
     bump_version("destinations_version")
     bump_version("crm_destinations")
     bump_version("crm_destinations_select")
+    bump_version(f"crm_destination_detail:{instance.id}")
 
 
 @receiver(post_save, sender=Hotel)
