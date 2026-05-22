@@ -15,13 +15,19 @@ from apps.destinations.services.cache_service import bump_version
 @receiver(post_delete, sender=Destination)
 def invalidate_destinations_cache(sender, instance, **kwargs):
     bump_version("destinations_version")
+    bump_version("crm_destinations")
+    bump_version("crm_destinations_select")
 
 
 @receiver(post_save, sender=Hotel)
 @receiver(post_delete, sender=Hotel)
 def invalidate_hotels_cache(sender, instance, **kwargs):
     bump_version(f"hotels_version:{instance.destination_id}")
+    bump_version(f"rooms_version:{instance.id}")
     bump_version(f"hotel_detail_version:{instance.id}")
+    bump_version("crm_hotels")
+    bump_version("crm_hotels_select")
+    bump_version(f"crm_hotel_detail:{instance.id}")
 
 
 @receiver(post_save, sender=HotelImage)
@@ -29,12 +35,16 @@ def invalidate_hotels_cache(sender, instance, **kwargs):
 def invalidate_hotels_cache_by_image(sender, instance, **kwargs):
     bump_version(f"hotels_version:{instance.hotel.destination_id}")
     bump_version(f"hotel_detail_version:{instance.hotel_id}")
+    bump_version(f"crm_hotel_detail:{instance.hotel_id}")
 
 
 @receiver(post_save, sender=Room)
 @receiver(post_delete, sender=Room)
 def invalidate_rooms_cache(sender, instance, **kwargs):
     bump_version(f"rooms_version:{instance.hotel_id}")
+    bump_version(f"room_detail_version:{instance.id}")
+    bump_version("crm_rooms")
+    bump_version(f"crm_room_detail:{instance.id}")
 
 
 @receiver(post_save, sender=RoomImage)
@@ -42,12 +52,14 @@ def invalidate_rooms_cache(sender, instance, **kwargs):
 def invalidate_rooms_cache_by_image(sender, instance, **kwargs):
     bump_version(f"rooms_version:{instance.room.hotel_id}")
     bump_version(f"room_detail_version:{instance.room_id}")
+    bump_version(f"crm_room_detail:{instance.room_id}")
 
 
 @receiver(m2m_changed, sender=Hotel.amenities.through)
 def invalidate_hotels_cache_with_amenities(sender, instance, action, pk_set, **kwargs):
     if action in ["post_add", "post_remove", "post_clear"]:
         bump_version(f"hotel_detail_version:{instance.id}")
+        bump_version(f"crm_hotel_detail:{instance.id}")
 
 
 @receiver(m2m_changed, sender=Room.amenities.through)
@@ -55,3 +67,4 @@ def invalidate_rooms_cache_with_amenities(sender, instance, action, pk_set, **kw
     if action in ["post_add", "post_remove", "post_clear"]:
         bump_version(f"room_detail_version:{instance.id}")
         bump_version(f"hotel_detail_version:{instance.hotel_id}")
+        bump_version(f"crm_room_detail:{instance.id}")

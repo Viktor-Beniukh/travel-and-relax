@@ -1,16 +1,62 @@
+import logging
+
+from django.core.cache import cache
+
+from apps.admin_crm.services.get_crm_cache_params import build_crm_cache_params
 from apps.admin_crm.services.get_pages_helper import get_filtered_page
 from apps.destinations.models import Hotel, Room
+from apps.destinations.services.cache_service import CacheService, get_version
+
+logger = logging.getLogger(__name__)
 
 
 def get_hotels():
-    return (
-        Hotel.objects.select_related("destination", "destination__country")
-        .only("id", "name", "destination__name", "destination__country__name")
+    version = get_version("crm_hotels_select")
+
+    cache_key = CacheService.key(
+        CacheService.CRM,
+        "hotels_select",
+        version
     )
+
+    cached = cache.get(cache_key)
+
+    if cached:
+        return cached
+
+    result = list(
+        Hotel.objects.select_related(
+            "destination",
+            "destination__country"
+        ).only(
+            "id",
+            "name",
+            "destination__name",
+            "destination__country__name"
+        )
+    )
+
+    cache.set(cache_key, result, 600)
+
+    return result
 
 
 def get_rooms_page(request):
-    return get_filtered_page(
+    version = get_version("crm_rooms")
+
+    cache_key = CacheService.key(
+        CacheService.CRM,
+        "rooms",
+        version,
+        build_crm_cache_params(request=request)
+    )
+
+    cached = cache.get(cache_key)
+
+    if cached:
+        return cached
+
+    context = get_filtered_page(
         request=request,
         model=Room,
         select_related=(
@@ -37,6 +83,10 @@ def get_rooms_page(request):
         default_sort="name"
     )
 
+    cache.set(cache_key, context, 300)
+
+    return context
+
 
 def get_rooms_context(request):
     return {
@@ -46,7 +96,24 @@ def get_rooms_context(request):
 
 
 def get_room_with_related(room_id):
-    return (
+    version = get_version(f"crm_room_detail:{room_id}")
+
+    cache_key = CacheService.key(
+        CacheService.CRM,
+        "room_detail",
+        version,
+        room_id
+    )
+
+    cached = cache.get(cache_key)
+
+    if cached:
+        logger.info("CACHE HIT: %s", cache_key)
+        return cached
+
+    logger.info("CACHE MISS: %s", cache_key)
+
+    room = (
         Room.objects
         .select_related(
             "hotel",
@@ -56,3 +123,7 @@ def get_room_with_related(room_id):
         .prefetch_related("images", "amenities")
         .get(id=room_id)
     )
+
+    cache.set(cache_key, room, 600)
+
+    return room
