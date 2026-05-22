@@ -9,12 +9,12 @@ from apps.destinations.services.destinations_filter_data import (
     get_destinations_queryset,
     get_cached_destinations_queryset
 )
-from apps.destinations.services.hotel_related import get_related_hotel
+from apps.destinations.services.hotel_related import get_cached_related_hotel
 from apps.destinations.services.hotels_filter_data import (
     get_hotels_filters_data,
     get_cached_hotels_queryset
 )
-from apps.destinations.services.room_related import get_related_room
+from apps.destinations.services.room_related import get_cached_related_room
 from apps.destinations.services.rooms_filter_data import (
     get_rooms_filters_data,
     get_cached_rooms_queryset
@@ -48,7 +48,7 @@ def get_all_destinations_view(request):
 
 
 def get_block_destinations_view(request):
-    destinations_queryset, _, _ = (
+    destinations_queryset = (
         get_cached_destinations_queryset(request=request)
     )
 
@@ -102,7 +102,7 @@ def get_destination_detail_view(request, destination_slug: str):
 def get_destination_hotels_view(request, destination_id: int):
     destination = get_object_or_404(Destination, id=destination_id)
 
-    hotels_queryset, _ = (
+    hotels_queryset = (
         get_cached_hotels_queryset(request=request, destination=destination)
     )
 
@@ -135,7 +135,7 @@ def get_destination_hotels_view(request, destination_id: int):
 
 
 def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
-    hotel = get_related_hotel(
+    hotel = get_cached_related_hotel(
         destination_slug=destination_slug, hotel_slug=hotel_slug
     )
 
@@ -167,7 +167,7 @@ def get_hotel_detail_view(request, destination_slug: str, hotel_slug: str):
 def get_hotel_rooms_view(request, hotel_id: int):
     hotel = get_object_or_404(Hotel, id=hotel_id)
 
-    rooms_queryset, _, _, _ = (
+    rooms_queryset = (
         get_cached_rooms_queryset(request=request, hotel=hotel)
     )
 
@@ -199,7 +199,7 @@ def get_hotel_rooms_view(request, hotel_id: int):
 
 
 def get_room_detail_view(request, destination_slug: str, hotel_slug: str, room_slug: str):
-    room = get_related_room(
+    room = get_cached_related_room(
         destination_slug=destination_slug,
         hotel_slug=hotel_slug,
         room_slug=room_slug

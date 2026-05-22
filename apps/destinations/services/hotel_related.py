@@ -1,7 +1,14 @@
+import logging
+
+from django.core.cache import cache
 from django.db.models import Prefetch, Avg, Q, Count
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 
 from apps.destinations.models import Hotel, HotelImage
+from apps.destinations.services.cache_service import CacheService, get_version
+
+logger = logging.getLogger(__name__)
 
 
 def get_related_hotel(destination_slug: str, hotel_slug: str):
@@ -42,5 +49,47 @@ def get_related_hotel(destination_slug: str, hotel_slug: str):
         destination__slug=destination_slug,
         is_active=True
     )
+
+    return hotel
+
+
+def get_cached_related_hotel(destination_slug: str, hotel_slug: str):
+    hotel_id = (
+        Hotel.objects
+        .filter(
+            slug=hotel_slug,
+            destination__slug=destination_slug,
+            is_active=True
+        )
+        .values_list("id", flat=True)
+        .first()
+    )
+
+    if not hotel_id:
+        raise Http404("Hotel does not exist")
+
+    version = get_version(f"hotel_detail_version:{hotel_id}")
+
+    cache_key = CacheService.key(
+        CacheService.FRONTEND,
+        "hotel_detail",
+        version,
+        hotel_id,
+    )
+
+    cached = cache.get(cache_key)
+
+    if cached:
+        logger.info("CACHE HIT: %s", cache_key)
+        return cached
+
+    logger.info("CACHE MISS: %s", cache_key)
+
+    hotel = get_related_hotel(
+        destination_slug=destination_slug,
+        hotel_slug=hotel_slug
+    )
+
+    cache.set(cache_key, hotel, 600)
 
     return hotel

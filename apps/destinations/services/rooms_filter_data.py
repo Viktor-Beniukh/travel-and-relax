@@ -1,3 +1,4 @@
+import hashlib
 import logging
 
 from django.core.cache import cache
@@ -57,7 +58,10 @@ def get_rooms_filters_data(request, hotel):
     return queryset, search_query, available, price
 
 
-def get_cached_rooms_queryset(request, hotel):
+def get_cached_rooms_queryset(request, hotel) -> list[Room]:
+    """
+    Returns evaluated list of rooms (cached)
+    """
     search_query = CacheService.normalize(
         request.GET.get("search", "").strip()
     )
@@ -71,16 +75,14 @@ def get_cached_rooms_queryset(request, hotel):
         "rooms",
         version,
         hotel.id,
-        search_query,
-        available,
-        price
+        hashlib.md5(f"{search_query}:{available}:{price}".encode()).hexdigest()
     )
 
     cached = cache.get(cache_key)
 
     if cached:
         logger.info("CACHE HIT: %s", cache_key)
-        return cached, search_query
+        return cached
 
     logger.info("CACHE MISS: %s", cache_key)
 
@@ -93,4 +95,4 @@ def get_cached_rooms_queryset(request, hotel):
 
     cache.set(cache_key, result, 600)
 
-    return result, search_query, available, price
+    return result

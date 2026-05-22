@@ -1,7 +1,13 @@
-from django.db.models.signals import post_save, post_delete
+from django.db.models.signals import post_save, post_delete, m2m_changed
 from django.dispatch import receiver
 
-from apps.destinations.models import Destination, Hotel, Room, HotelImage, RoomImage
+from apps.destinations.models import (
+    Destination,
+    Hotel,
+    Room,
+    HotelImage,
+    RoomImage
+)
 from apps.destinations.services.cache_service import bump_version
 
 
@@ -15,12 +21,14 @@ def invalidate_destinations_cache(sender, instance, **kwargs):
 @receiver(post_delete, sender=Hotel)
 def invalidate_hotels_cache(sender, instance, **kwargs):
     bump_version(f"hotels_version:{instance.destination_id}")
+    bump_version(f"hotel_detail_version:{instance.id}")
 
 
 @receiver(post_save, sender=HotelImage)
 @receiver(post_delete, sender=HotelImage)
 def invalidate_hotels_cache_by_image(sender, instance, **kwargs):
     bump_version(f"hotels_version:{instance.hotel.destination_id}")
+    bump_version(f"hotel_detail_version:{instance.hotel_id}")
 
 
 @receiver(post_save, sender=Room)
@@ -33,3 +41,17 @@ def invalidate_rooms_cache(sender, instance, **kwargs):
 @receiver(post_delete, sender=RoomImage)
 def invalidate_rooms_cache_by_image(sender, instance, **kwargs):
     bump_version(f"rooms_version:{instance.room.hotel_id}")
+    bump_version(f"room_detail_version:{instance.room_id}")
+
+
+@receiver(m2m_changed, sender=Hotel.amenities.through)
+def invalidate_hotels_cache_with_amenities(sender, instance, action, pk_set, **kwargs):
+    if action in ["post_add", "post_remove", "post_clear"]:
+        bump_version(f"hotel_detail_version:{instance.id}")
+
+
+@receiver(m2m_changed, sender=Room.amenities.through)
+def invalidate_rooms_cache_with_amenities(sender, instance, action, pk_set, **kwargs):
+    if action in ["post_add", "post_remove", "post_clear"]:
+        bump_version(f"room_detail_version:{instance.id}")
+        bump_version(f"hotel_detail_version:{instance.hotel_id}")

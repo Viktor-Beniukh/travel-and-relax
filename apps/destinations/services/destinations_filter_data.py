@@ -1,3 +1,4 @@
+import hashlib
 import logging
 
 from django.core.cache import cache
@@ -40,14 +41,13 @@ def get_cached_destinations_queryset(request):
         CacheService.FRONTEND,
         "destinations",
         version,
-        search_query,
-        country_id
+        hashlib.md5(f"{search_query}:{country_id}".encode()).hexdigest(),
     )
 
     cached = cache.get(cache_key)
     if cached:
         logger.info("CACHE HIT: %s", cache_key)
-        return cached, search_query, country_id
+        return cached
 
     logger.info("CACHE MISS: %s", cache_key)
 
@@ -56,4 +56,4 @@ def get_cached_destinations_queryset(request):
     result = list(queryset)
     cache.set(cache_key, result, 600)
 
-    return result, search_query, country_id
+    return result
