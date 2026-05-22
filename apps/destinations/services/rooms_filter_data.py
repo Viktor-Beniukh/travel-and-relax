@@ -1,3 +1,6 @@
+import logging
+
+from django.core.cache import cache
 from django.db.models import Prefetch
 
 from apps.destinations.models import Room, RoomImage
@@ -6,6 +9,9 @@ from apps.destinations.helpers.filter_helper import (
     apply_ordering,
     apply_boolean_filter
 )
+from apps.destinations.services.cache_service import CacheService, get_version
+
+logger = logging.getLogger(__name__)
 
 
 def get_rooms_filters_data(request, hotel):
@@ -49,3 +55,42 @@ def get_rooms_filters_data(request, hotel):
     )
 
     return queryset, search_query, available, price
+
+
+def get_cached_rooms_queryset(request, hotel):
+    search_query = CacheService.normalize(
+        request.GET.get("search", "").strip()
+    )
+    available = CacheService.normalize(request.GET.get("available"))
+    price = CacheService.normalize(request.GET.get("price"))
+
+    version = get_version(f"rooms_version:{hotel.id}")
+
+    cache_key = CacheService.key(
+        CacheService.FRONTEND,
+        "rooms",
+        version,
+        hotel.id,
+        search_query,
+        available,
+        price
+    )
+
+    cached = cache.get(cache_key)
+
+    if cached:
+        logger.info("CACHE HIT: %s", cache_key)
+        return cached, search_query
+
+    logger.info("CACHE MISS: %s", cache_key)
+
+    queryset, search_query, available, price = get_rooms_filters_data(
+        request=request,
+        hotel=hotel
+    )
+
+    result = list(queryset)
+
+    cache.set(cache_key, result, 600)
+
+    return result, search_query, available, price

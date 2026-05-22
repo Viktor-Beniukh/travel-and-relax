@@ -15,7 +15,10 @@ from apps.destinations.services.hotels_filter_data import (
     get_cached_hotels_queryset
 )
 from apps.destinations.services.room_related import get_related_room
-from apps.destinations.services.rooms_filter_data import get_rooms_filters_data
+from apps.destinations.services.rooms_filter_data import (
+    get_rooms_filters_data,
+    get_cached_rooms_queryset
+)
 from apps.main.services.htmx_utils import render_with_htmx
 from apps.pricing.services.get_prices import get_currency_symbol
 
@@ -165,7 +168,7 @@ def get_hotel_rooms_view(request, hotel_id: int):
     hotel = get_object_or_404(Hotel, id=hotel_id)
 
     rooms_queryset, _, _, _ = (
-        get_rooms_filters_data(request=request, hotel=hotel)
+        get_cached_rooms_queryset(request=request, hotel=hotel)
     )
 
     paginator = Paginator(rooms_queryset, 3)
