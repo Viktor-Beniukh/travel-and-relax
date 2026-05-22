@@ -1,7 +1,7 @@
 {% if rooms %}
   <div class="room-batch mt-4">
     <div class="row g-4 justify-content-center" id="hotel-room-list">
-      {% include "apps/destinations/partials/hotel_rooms_cards.html" %}
+      {% include "apps/destinations/partials/hotel_rooms_cards.html" with rooms=rooms %}
     </div>
   {% else %}
     <p class="text-muted text-center fs-5">There are no rooms of this hotel here</p>
