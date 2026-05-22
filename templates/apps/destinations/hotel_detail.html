@@ -144,7 +144,7 @@
 
     <div id="hotel-room-block"
          hx-get="{% url 'destinations:hotel_rooms_block' hotel.id %}"
-         hx-trigger="load"
+         hx-trigger="revealed"
          hx-target="this"
          hx-swap="innerHTML">
     </div>
@@ -157,7 +157,7 @@
     <!-- REVIEWS START -->
     <div id="hotel-review-block"
          hx-get="{% url 'reviews:hotel_review_block' hotel.id %}"
-         hx-trigger="load"
+         hx-trigger="revealed"
          hx-target="this"
          hx-swap="innerHTML">
     </div>
