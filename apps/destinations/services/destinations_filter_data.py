@@ -37,7 +37,7 @@ def get_cached_destinations_queryset(request):
     version = get_version("destinations_version")
 
     cache_key = CacheService.key(
-        "frontend",
+        CacheService.FRONTEND,
         "destinations",
         version,
         search_query,
