@@ -10,7 +10,10 @@ from apps.destinations.services.destinations_filter_data import (
     get_cached_destinations_queryset
 )
 from apps.destinations.services.hotel_related import get_related_hotel
-from apps.destinations.services.hotels_filter_data import get_hotels_filters_data
+from apps.destinations.services.hotels_filter_data import (
+    get_hotels_filters_data,
+    get_cached_hotels_queryset
+)
 from apps.destinations.services.room_related import get_related_room
 from apps.destinations.services.rooms_filter_data import get_rooms_filters_data
 from apps.main.services.htmx_utils import render_with_htmx
@@ -97,7 +100,7 @@ def get_destination_hotels_view(request, destination_id: int):
     destination = get_object_or_404(Destination, id=destination_id)
 
     hotels_queryset, _ = (
-        get_hotels_filters_data(request=request, destination=destination)
+        get_cached_hotels_queryset(request=request, destination=destination)
     )
 
     paginator = Paginator(hotels_queryset, 3)
