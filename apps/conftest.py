@@ -56,3 +56,21 @@ def room(db, hotel):
         price_per_night=Decimal("100.00"),
         is_available=True
     )
+
+
+@pytest.fixture
+def user(db, django_user_model):
+    return django_user_model.objects.create_user(
+        username="testuser",
+        email="test@test.com",
+        password="testpass123",
+    )
+
+
+@pytest.fixture
+def other_user(db, django_user_model):
+    return django_user_model.objects.create_user(
+        username="other_user",
+        email="other@test.com",
+        password="testpass123",
+    )
