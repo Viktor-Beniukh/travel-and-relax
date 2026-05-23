@@ -3,7 +3,9 @@
     <div class="blog-item shadow-lg">
       <div class="blog-img">
         <div class="blog-img-inner">
-          <img class="img-fluid w-100 rounded-top" style="max-height: 220px" src="{{ destination.image.url }}" alt="{{ destination.name }}">
+          {% if destination.image %}
+            <img class="img-fluid w-100 rounded-top" style="max-height: 220px" src="{{ destination.image.url }}" alt="{{ destination.name }}">
+          {% endif %}
           <div class="blog-icon">
             <a href="{% url 'destinations:destination_detail' destination.slug %}"
                hx-get="{% url 'destinations:destination_detail' destination.slug %}"
