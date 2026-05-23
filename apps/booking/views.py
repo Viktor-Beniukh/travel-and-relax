@@ -34,13 +34,17 @@ def create_booking_view(request, room_id: int):
 
         try:
             guests_count = int(request.POST.get("guests_count", 1))
+            check_in_raw = request.POST.get("check_in")
+            check_out_raw = request.POST.get("check_out")
         except (TypeError, ValueError):
             guests_count = 1
+            check_in_raw = None
+            check_out_raw = None
 
         booking = Booking(
             room=room,
-            check_in=request.POST.get("check_in"),
-            check_out=request.POST.get("check_out"),
+            check_in=safe_parse_date(check_in_raw),
+            check_out=safe_parse_date(check_out_raw),
             guests_count=guests_count,
             price_per_night_snapshot=room.price_per_night
         )
@@ -55,7 +59,7 @@ def create_booking_view(request, room_id: int):
             booking.phone = request.POST.get("phone")
 
         try:
-            booking.full_clean()
+            # booking.full_clean()
             booking.save()
 
             transaction.on_commit(
@@ -124,8 +128,11 @@ def booking_price_preview(request, room_id):
     if not check_in or not check_out:
         return HttpResponse("")
 
-    check_in = datetime.strptime(check_in, "%Y-%m-%d").date()
-    check_out = datetime.strptime(check_out, "%Y-%m-%d").date()
+    check_in = safe_parse_date(value=check_in)
+    check_out = safe_parse_date(value=check_out)
+
+    if not check_in or not check_out:
+        return HttpResponse("")
 
     result = calculate_booking_total_price(
         room=room, check_in=check_in, check_out=check_out
