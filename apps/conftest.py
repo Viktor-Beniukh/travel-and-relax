@@ -2,7 +2,7 @@ import pytest
 
 from decimal import Decimal
 
-from apps.destinations.models import Country, Destination, Hotel, Room
+from apps.destinations.models import Country, Destination, Hotel, Room, HotelImage
 
 
 @pytest.fixture
@@ -10,6 +10,8 @@ def country(db):
 
     return Country.objects.create(
         name="Ukraine",
+        slug="ukraine",
+        code="UA",
     )
 
 
@@ -20,6 +22,7 @@ def destination(db, country):
         name="Bukovel",
         slug="bukovel",
         country=country,
+        is_active=True,
     )
 
 
@@ -30,6 +33,16 @@ def hotel(db, destination):
         name="Test Hotel",
         slug="test-hotel",
         destination=destination,
+        is_active=True,
+    )
+
+
+@pytest.fixture
+def hotel_image(db, hotel):
+    return HotelImage.objects.create(
+        hotel=hotel,
+        is_main=True,
+        image="test.jpg",
     )
 
 
@@ -41,4 +54,5 @@ def room(db, hotel):
         capacity=3,
         hotel=hotel,
         price_per_night=Decimal("100.00"),
+        is_available=True
     )
