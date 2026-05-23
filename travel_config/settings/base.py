@@ -225,3 +225,15 @@ CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60
 
 HOME_URL = os.getenv("HOME_URL")
+
+CACHE_ROOT = BASE_DIR / "cache"
+
+if not os.path.exists(CACHE_ROOT):
+    os.makedirs(CACHE_ROOT)
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": CACHE_ROOT,
+    }
+}

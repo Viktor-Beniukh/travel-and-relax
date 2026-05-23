@@ -58,25 +58,6 @@ EMAIL_TIMEOUT = 10
 
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
 
-CACHE_ROOT = BASE_DIR / "cache"
-
-if not os.path.exists(CACHE_ROOT):
-    os.makedirs(CACHE_ROOT)
-
-if "test" in sys.argv:
-    CACHES = {
-        "default": {
-            "BACKEND": "django.core.cache.backends.dummy.DummyCache",
-        }
-    }
-else:
-    CACHES = {
-        "default": {
-            "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
-            "LOCATION": CACHE_ROOT,
-        }
-    }
-
 REDIS_SERVER_URL = os.getenv(
     "REDIS_SERVER_URL",
     "redis://localhost:6379/0"
