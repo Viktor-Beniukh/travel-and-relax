@@ -35,7 +35,11 @@ def apply_boolean_filter(queryset, value, field_name):
 
     mapping = {
         "available": True,
+        "true": True,
+        "1": True,
         "unavailable": False,
+        "false": False,
+        "0": False,
     }
 
     if value in mapping:
