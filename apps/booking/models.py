@@ -135,6 +135,9 @@ class Booking(models.Model):
         if self.guests_count > self.room.capacity:
             raise ValidationError("Guests exceed room capacity")
 
+        if not self.check_in or not self.check_out:
+            raise ValidationError("Check-in and check-out are required")
+
         if self.check_in >= self.check_out:
             raise ValidationError("Check-out must be after check-in")
 
