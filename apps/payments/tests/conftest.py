@@ -2,7 +2,7 @@ import pytest
 
 from decimal import Decimal
 
-from apps.payments.models import Payment, Refund, RefundGroup
+from apps.payments.models import Payment, Refund
 
 
 @pytest.fixture
@@ -20,14 +20,6 @@ def refund(db, booking, payment, refund_group):
         payment=payment,
         refund_group=refund_group,
         amount=Decimal("50.00")
-    )
-
-
-@pytest.fixture
-def refund_group(db, booking):
-    return RefundGroup.objects.create(
-        booking=booking,
-        refund_amount=Decimal("50.00")
     )
 
 

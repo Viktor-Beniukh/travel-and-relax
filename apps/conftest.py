@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from apps.booking.models import Booking
 from apps.destinations.models import Country, Destination, Hotel, Room, HotelImage
-from apps.payments.models import Payment
+from apps.payments.models import Payment, RefundGroup
 
 
 @pytest.fixture
@@ -106,3 +106,11 @@ def payment_factory():
             status=status,
         )
     return create_payment
+
+
+@pytest.fixture
+def refund_group(db, booking):
+    return RefundGroup.objects.create(
+        booking=booking,
+        refund_amount=Decimal("50.00")
+    )
