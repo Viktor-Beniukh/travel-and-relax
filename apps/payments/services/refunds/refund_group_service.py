@@ -4,9 +4,12 @@ from apps.payments.models import RefundGroup, Refund
 
 def update_refund_group(group):
 
-    refunds = group.refunds.all()
+    refunds = list(group.refunds.all())
 
-    if any(r.status == Refund.Status.FAILED for r in refunds):
+    if not refunds:
+        group.status = RefundGroup.Status.PROCESSING
+
+    elif any(r.status == Refund.Status.FAILED for r in refunds):
         group.status = RefundGroup.Status.FAILED
 
     elif all(r.status == Refund.Status.SUCCEEDED for r in refunds):
@@ -17,7 +20,6 @@ def update_refund_group(group):
 
     group.save(update_fields=["status", "updated_at"])
 
-    # UPDATE BOOKING
     booking = group.booking
 
     if group.status == RefundGroup.Status.SUCCEEDED:
@@ -26,9 +28,6 @@ def update_refund_group(group):
     elif group.status == RefundGroup.Status.FAILED:
         booking.payment_status = Booking.PaymentStatus.PAID
 
-    booking.save(update_fields=[
-        "payment_status",
-        "updated_at",
-    ])
+    booking.save(update_fields=["payment_status", "updated_at"])
 
     return group.status
