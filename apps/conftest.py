@@ -1,8 +1,12 @@
+from datetime import date, timedelta
+
 import pytest
 
 from decimal import Decimal
 
+from apps.booking.models import Booking
 from apps.destinations.models import Country, Destination, Hotel, Room, HotelImage
+from apps.payments.models import Payment
 
 
 @pytest.fixture
@@ -74,3 +78,31 @@ def other_user(db, django_user_model):
         email="other@test.com",
         password="testpass123",
     )
+
+
+@pytest.fixture
+def booking(db, room):
+    base = date(2026, 5, 1)
+
+    return Booking.objects.create(
+        room=room,
+        email="guest@user.com",
+        full_name="Guest User",
+        check_in=base + timedelta(days=10),
+        check_out=base + timedelta(days=13),
+        total_price=Decimal("300.00"),
+        price_per_night_snapshot=Decimal("100.00"),
+        status=Booking.Status.PENDING,
+        payment_status=Booking.PaymentStatus.PENDING,
+    )
+
+
+@pytest.fixture
+def payment_factory():
+    def create_payment(booking, amount, status=Payment.PaymentStatus.SUCCEEDED):
+        return Payment.objects.create(
+            booking=booking,
+            amount=amount,
+            status=status,
+        )
+    return create_payment

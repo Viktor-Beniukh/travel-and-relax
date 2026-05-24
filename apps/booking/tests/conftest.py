@@ -6,22 +6,6 @@ from decimal import Decimal
 
 from apps.booking.models import Booking
 from apps.destinations.models import Room
-from apps.payments.models import Payment
-
-
-@pytest.fixture
-def booking(db, room):
-    return Booking.objects.create(
-        room=room,
-        email="guest@user.com",
-        full_name="Guest User",
-        check_in=date.today(),
-        check_out=date.today() + timedelta(days=3),
-        total_price=Decimal("300.00"),
-        price_per_night_snapshot=Decimal("100.00"),
-        status=Booking.Status.PENDING,
-        payment_status=Booking.PaymentStatus.PENDING,
-    )
 
 
 @pytest.fixture
@@ -37,17 +21,6 @@ def booking_user(db, room, user):
         price_per_night_snapshot=Decimal("100.00"),
         status=Booking.Status.PENDING,
     )
-
-
-@pytest.fixture
-def payment_factory():
-    def create_payment(booking, amount, status=Payment.PaymentStatus.SUCCEEDED):
-        return Payment.objects.create(
-            booking=booking,
-            amount=amount,
-            status=status,
-        )
-    return create_payment
 
 
 @pytest.fixture
