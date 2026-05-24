@@ -4,6 +4,8 @@ import pytest
 
 from decimal import Decimal
 
+from django.utils import timezone
+
 from apps.booking.models import Booking
 from apps.destinations.models import Country, Destination, Hotel, Room, HotelImage
 from apps.payments.models import Payment, RefundGroup
@@ -11,7 +13,6 @@ from apps.payments.models import Payment, RefundGroup
 
 @pytest.fixture
 def country(db):
-
     return Country.objects.create(
         name="Ukraine",
         slug="ukraine",
@@ -21,7 +22,6 @@ def country(db):
 
 @pytest.fixture
 def destination(db, country):
-
     return Destination.objects.create(
         name="Bukovel",
         slug="bukovel",
@@ -32,7 +32,6 @@ def destination(db, country):
 
 @pytest.fixture
 def hotel(db, destination):
-
     return Hotel.objects.create(
         name="Test Hotel",
         slug="test-hotel",
@@ -105,7 +104,51 @@ def payment_factory():
             amount=amount,
             status=status,
         )
+
     return create_payment
+
+
+@pytest.fixture
+def booking_factory():
+
+    def create_booking(
+        room,
+        status=Booking.Status.CONFIRMED,
+        check_in=None,
+        check_out=None,
+    ):
+        if check_in is None:
+            check_in = timezone.localdate() + timedelta(days=10)
+
+        if check_out is None:
+            check_out = check_in + timedelta(days=3)
+
+        return Booking.objects.create(
+            room=room,
+            email="guest@user.com",
+            full_name="Guest User",
+            check_in=check_in,
+            check_out=check_out,
+            total_price=Decimal("300.00"),
+            status=status,
+        )
+
+    return create_booking
+
+
+@pytest.fixture
+def room_factory():
+    def create_room(hotel):
+        return Room.objects.create(
+            name="Test Room 2",
+            slug="test-room-2",
+            capacity=3,
+            hotel=hotel,
+            price_per_night=Decimal("100.00"),
+            is_available=True
+        )
+
+    return create_room
 
 
 @pytest.fixture
