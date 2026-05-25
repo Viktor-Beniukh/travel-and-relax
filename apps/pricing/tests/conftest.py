@@ -1,6 +1,6 @@
 import pytest
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 
@@ -48,5 +48,19 @@ def discount_fixed(db, room):
         room=room,
         discount_type=RoomDiscount.DiscountType.FIXED,
         value=Decimal("0.00"),
+        is_active=True,
+    )
+
+
+@pytest.fixture
+def discount(db, room):
+    base = date(2026, 5, 1)
+
+    return RoomDiscount.objects.create(
+        room=room,
+        discount_type=RoomDiscount.DiscountType.PERCENT,
+        date_from=base + timedelta(days=5),
+        date_to=base + timedelta(days=25),
+        value=Decimal("10.00"),
         is_active=True,
     )
