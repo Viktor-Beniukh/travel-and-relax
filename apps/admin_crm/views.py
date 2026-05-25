@@ -81,6 +81,7 @@ from apps.admin_crm.services.seasonal_price_helper import (
 from apps.admin_crm.services.subscribers_context import get_subscribers_context
 from apps.blog.models import Post, Comment
 from apps.booking.models import Booking
+from apps.booking.services.booking_service import BookingService
 from apps.destinations.models import (
     Country,
     Amenity,
@@ -1693,7 +1694,8 @@ def booking_cancel_view(request, booking_id):
     booking = get_object_or_404(Booking, pk=booking_id)
 
     try:
-        booking.change_status(
+        BookingService.change_status(
+            booking=booking,
             new_status=Booking.Status.CANCELLED,
             by_system=True,
             changed_by=request.user

@@ -8,6 +8,7 @@ from django.shortcuts import render, get_object_or_404
 from django.urls import reverse
 
 from apps.booking.models import Booking
+from apps.booking.services.booking_service import BookingService
 from apps.booking.services.constants import CALENDAR_DAYS
 from apps.booking.services.get_booked_ranges import get_booked_ranges
 from apps.booking.services.get_parse_date import safe_parse_date
@@ -199,7 +200,8 @@ def user_cancel_booking_view(request, booking_id):
     )
 
     try:
-        booking.change_status(
+        BookingService.change_status(
+            booking=booking,
             new_status=Booking.Status.CANCELLED,
             by_system=False,
             changed_by=request.user
