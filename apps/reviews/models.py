@@ -33,7 +33,8 @@ class HotelReview(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        verbose_name="Parent"
+        verbose_name="Parent",
+        related_name="replies"
     )
 
     rating = models.PositiveSmallIntegerField(
