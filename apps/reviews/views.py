@@ -10,7 +10,9 @@ from django.views.decorators.http import require_POST
 from apps.booking.models import Booking
 from apps.destinations.models import Hotel
 from apps.reviews.forms import HotelReviewForm
-from apps.reviews.models import HotelReview, HotelReaction
+from apps.reviews.models import HotelReview
+from apps.reviews.services.reaction import HotelReactionService
+from apps.reviews.services.reaction_state import HotelReactionQueryService
 
 
 @login_required
@@ -141,36 +143,15 @@ def hotel_reaction_view(request, hotel_id):
 
     is_like = reaction_type == "like"
 
-    reaction = HotelReaction.objects.filter(
+    HotelReactionService.toggle(
+        user=request.user,
+        hotel=hotel,
+        is_like=is_like
+    )
+
+    state = HotelReactionQueryService.get_state(
         user=request.user,
         hotel=hotel
-    ).first()
-
-    # no reaction -> create
-    if reaction is None:
-        HotelReaction.objects.create(
-            user=request.user,
-            hotel=hotel,
-            is_like=is_like
-        )
-
-    else:
-        # same reaction -> remove
-        if reaction.is_like == is_like:
-            reaction.delete()
-
-        # switch reaction
-        else:
-            reaction.is_like = is_like
-            reaction.save(update_fields=["is_like"])
-
-    likes_count = hotel.reactions.filter(is_like=True).count()
-    dislikes_count = hotel.reactions.filter(is_like=False).count()
-
-    user_reaction = (
-        hotel.reactions
-        .filter(user=request.user)
-        .first()
     )
 
     return render(
@@ -178,8 +159,6 @@ def hotel_reaction_view(request, hotel_id):
         template_name="apps/reviews/includes/hotel_reactions.html",
         context={
             "hotel": hotel,
-            "likes_count": likes_count,
-            "dislikes_count": dislikes_count,
-            "user_reaction": user_reaction,
+            **state
         }
     )
