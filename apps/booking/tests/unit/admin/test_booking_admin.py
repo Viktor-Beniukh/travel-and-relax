@@ -8,8 +8,7 @@ from apps.booking.models import Booking
 
 @pytest.mark.django_db
 def test_customer_returns_username(
-    booking_user,
-    admin_user
+    rf, booking_user, admin_user
 ):
     admin = BookingAdmin(Booking, Mock())
 
@@ -20,8 +19,7 @@ def test_customer_returns_username(
 
 @pytest.mark.django_db
 def test_customer_returns_email_for_guest(
-    booking,
-    admin_user
+    rf, booking, admin_user
 ):
     admin = BookingAdmin(Booking, Mock())
 
