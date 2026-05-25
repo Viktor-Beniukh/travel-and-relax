@@ -152,12 +152,12 @@ class Booking(models.Model):
 
     @property
     def has_unread_notes(self):
-        return (
-                self.last_note_update and
-                (
-                        not self.last_note_read or
-                        self.last_note_update > self.last_note_read
-                )
+        return bool(
+            self.last_note_update and
+            (
+                    not self.last_note_read or
+                    self.last_note_update > self.last_note_read
+            )
         )
 
     @property
