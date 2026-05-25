@@ -106,6 +106,21 @@ def booking(db, room):
 
 
 @pytest.fixture
+def booking_user(db, room, user):
+    return Booking.objects.create(
+        room=room,
+        user=user,
+        email="",
+        full_name="",
+        check_in=date.today() + timedelta(days=3),
+        check_out=date.today() + timedelta(days=5),
+        total_price=Decimal("300.00"),
+        price_per_night_snapshot=Decimal("100.00"),
+        status=Booking.Status.PENDING,
+    )
+
+
+@pytest.fixture
 def payment_factory():
     def create_payment(booking, amount, status=Payment.PaymentStatus.SUCCEEDED):
         return Payment.objects.create(
