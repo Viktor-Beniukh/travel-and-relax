@@ -8,7 +8,6 @@ from django.utils import timezone
 from phonenumber_field.modelfields import PhoneNumberField
 
 from apps.booking.services.room_availability import is_room_available
-from apps.booking.services.status_transition import can_transition
 from apps.destinations.models import Room
 from apps.pricing.services.calculate_booking_price import calculate_booking_total_price
 
@@ -165,105 +164,6 @@ class Booking(models.Model):
         if self.check_in and self.check_out:
             return (self.check_out - self.check_in).days
         return 0
-
-    def change_status(
-        self, new_status, *, by_system=False, changed_by=None, reason=None
-    ):
-        if self.status == new_status:
-            return
-
-        # 🔒 guard against race conditions
-        if self.status in [self.Status.EXPIRED, self.Status.COMPLETED]:
-            raise ValueError("Final status cannot be changed")
-
-        if not can_transition(self.status, new_status):
-            raise ValueError("Invalid status transition")
-
-        if new_status == self.Status.CANCELLED:
-
-            if by_system:
-                if not self.can_be_cancelled_system():
-                    raise ValueError("System cannot cancel in this state")
-            else:
-                if not self.can_user_cancel():
-                    raise ValueError("User cannot cancel booking")
-
-            self.cancelled_at = timezone.now()
-
-        old_status = self.status
-        self.status = new_status
-        self.status_reason = reason
-
-        self.save(update_fields=[
-            "status", "cancelled_at", "updated_at", "status_reason"
-        ])
-
-        self._run_status_hooks(
-            old_status=old_status,
-            new_status=new_status,
-            changed_by=changed_by
-        )
-
-    def _run_status_hooks(self, old_status, new_status, changed_by=None):
-        if old_status == self.Status.PENDING and new_status == self.Status.CONFIRMED:
-            self.on_confirmed()
-
-        if new_status == self.Status.CANCELLED:
-            self.on_cancelled(
-                old_status=old_status, changed_by=changed_by
-            )
-
-        if new_status == self.Status.COMPLETED:
-            self.on_completed()
-
-        if new_status == self.Status.EXPIRED:
-            self.on_expired()
-
-    def on_confirmed(self):
-        logger.info(f"Booking {self.id} confirmed")
-        # while empty, but then:
-        # - email
-        # - лог
-
-    def on_cancelled(self, old_status, changed_by=None):
-        from apps.payments.models import RefundGroup
-        from apps.payments.services.refunds.stripe_refunds import RefundExecutionService
-
-        logger.info(f"Booking {self.id} cancelled")
-
-        # Refund only for paid bookings
-        if old_status not in [
-            self.Status.CONFIRMED,
-            self.Status.ACTIVE,
-        ]:
-            return
-
-            # 🔥 GUARD (VERY IMPORTANT)
-        if hasattr(self, "refund_group"):
-            if self.refund_group.status in [
-                RefundGroup.Status.PROCESSING,
-                RefundGroup.Status.SUCCEEDED
-            ]:
-                return
-
-        logger.warning("REFUND EXECUTION STARTED")
-        RefundExecutionService.execute(
-            booking=self, created_by=changed_by
-        )
-
-    def on_completed(self):
-        logger.info(f"Booking {self.id} completed")
-
-        self.review_opened_at = timezone.now()
-        self.save(update_fields=["review_opened_at"])
-
-    def on_expired(self):
-        logger.info(f"Booking {self.id} expired due to unpaid balance")
-
-        # optional:
-        # - lock room availability
-        # - notify user
-        # - trigger partial refund rules
 
     def can_user_cancel(self):
         return (
