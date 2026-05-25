@@ -7,7 +7,7 @@ from decimal import Decimal
 from django.utils import timezone
 
 from apps.booking.models import Booking
-from apps.destinations.models import Country, Destination, Hotel, Room, HotelImage
+from apps.destinations.models import Country, Destination, Hotel, Room, HotelImage, RoomImage
 from apps.payments.models import Payment, RefundGroup
 
 
@@ -58,6 +58,15 @@ def room(db, hotel):
         hotel=hotel,
         price_per_night=Decimal("100.00"),
         is_available=True
+    )
+
+
+@pytest.fixture
+def room_image(db, room):
+    return RoomImage.objects.create(
+        room=room,
+        is_main=True,
+        image="test.jpg",
     )
 
 
