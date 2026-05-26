@@ -291,7 +291,6 @@ def comment_create_view(request, post_id: int):
 
     form = CommentForm(request.POST)
     if form.is_valid():
-        form.save(commit=False)
         comment = form.save(commit=False)
         comment.author = request.user
         comment.post = post_owner
