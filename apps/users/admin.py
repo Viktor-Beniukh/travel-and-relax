@@ -45,4 +45,4 @@ class ProfileAdmin(admin.ModelAdmin):
             )
         return "None"
 
-    image_show.__name__ = "Avatar"
+    image_show.short_description = "Avatar"
