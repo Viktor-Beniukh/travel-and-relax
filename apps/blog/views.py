@@ -371,10 +371,8 @@ def comment_update_view(request, comment_id: int):
 
 
 @login_required
+@require_POST
 def comment_delete_view(request, comment_id: int):
-    if request.method != "POST":
-        return HttpResponseNotAllowed(["POST"])
-
     comment = get_object_or_404(
         Comment, id=comment_id, author=request.user
     )
