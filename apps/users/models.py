@@ -79,19 +79,20 @@ class Profile(models.Model):
         return f"Profile #{self.id}: User ({self.user})"
 
     def save(
-        self,
-        *args,
-        force_insert=False,
-        force_update=False,
-        using=None,
-        update_fields=None
+            self,
+            *args,
+            force_insert=False,
+            force_update=False,
+            using=None,
+            update_fields=None,
+            **kwargs,
     ):
-        super().save()
+        super().save(*args, **kwargs)
 
-        if self.image:
-            img = Image.open(self.image.path)
-
-            if img.height > 300 or img.width > 300:
-                output_size = (300, 300)
-                img.thumbnail(output_size)
-                img.save(self.image.path)
+        if self.image and hasattr(self.image, "path"):
+            with Image.open(self.image.path) as img:
+                if img.width > 300 or img.height > 300:
+                    output_size = (300, 300)
+                    img = img.convert("RGB")
+                    img.thumbnail(output_size)
+                    img.save(self.image.path, quality=85)
