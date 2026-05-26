@@ -441,3 +441,4 @@ $RECYCLE.BIN/
 /.env.prod
 /cache/
 /logs/
+/terminal_commands.txt
