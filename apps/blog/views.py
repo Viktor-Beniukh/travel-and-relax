@@ -8,6 +8,7 @@ from django.db.models import Count, Q
 from django.http import JsonResponse, HttpResponseNotAllowed, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
+from django.views.decorators.http import require_POST
 
 from apps.blog.forms import PostForm, CommentForm
 from apps.blog.models import Post, PostLike, Comment
@@ -180,10 +181,8 @@ def post_update_view(request, post_slug: str):
 
 
 @login_required
+@require_POST
 def post_delete_view(request, post_slug: str):
-    if request.method != "POST":
-        return HttpResponseNotAllowed(["POST"])
-
     post = get_object_or_404(
         Post, slug=post_slug, owner=request.user
     )
@@ -210,14 +209,8 @@ def post_delete_view(request, post_slug: str):
 
 
 @login_required
+@require_POST
 def toggle_post_like_view(request, post_id: int):
-
-    if request.method != "POST":
-        return JsonResponse(
-            {"detail": "Method not allowed"},
-            status=405,
-        )
-
     post = get_object_or_404(Post, id=post_id)
 
     if post.owner == request.user:
