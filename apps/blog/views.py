@@ -279,6 +279,7 @@ def get_post_comments_view(request, post_id: int):
 
 
 @login_required
+@require_POST
 def comment_create_view(request, post_id: int):
     post_owner = get_object_or_404(Post, id=post_id)
 
@@ -287,9 +288,6 @@ def comment_create_view(request, post_id: int):
             {"detail": "You cannot comment your own post"},
             status=400,
         )
-
-    if request.method != "POST":
-        return HttpResponseNotAllowed(["POST"])
 
     form = CommentForm(request.POST)
     if form.is_valid():
