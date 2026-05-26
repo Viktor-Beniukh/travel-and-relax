@@ -43,7 +43,7 @@ def test_cancel_booking_calls_change_status(client, booking_user, monkeypatch):
         called["used"] = True
 
     monkeypatch.setattr(
-        "apps.booking.models.Booking.change_status",
+        "apps.booking.services.booking_service.BookingService.change_status",
         fake_change_status
     )
 
@@ -73,7 +73,7 @@ def test_cancel_booking_invalid_transition(client, booking_user, monkeypatch):
         raise ValueError("Invalid status transition")
 
     monkeypatch.setattr(
-        "apps.booking.models.Booking.change_status",
+        "apps.booking.services.booking_service.BookingService.change_status",
         raise_error
     )
 
