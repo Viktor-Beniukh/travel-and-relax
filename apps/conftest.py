@@ -89,6 +89,15 @@ def other_user(db, django_user_model):
 
 
 @pytest.fixture
+def another_user(db, django_user_model):
+    return django_user_model.objects.create_user(
+        username="test_other_user",
+        email="other_user@test.com",
+        password="outhertestpass123",
+    )
+
+
+@pytest.fixture
 def booking(db, room):
     base = date(2026, 5, 1)
 
