@@ -3,7 +3,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def get_success_url(request):
-    redirect_to = request.POST.get("next")
+    redirect_to = request.POST.get("next", "").strip()
 
     if redirect_to and url_has_allowed_host_and_scheme(
         url=redirect_to,
