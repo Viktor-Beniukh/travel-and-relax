@@ -3,6 +3,8 @@ import logging
 from django.db import transaction
 from django.utils import timezone
 
+from apps.booking.services.booking_service import BookingService
+
 logger = logging.getLogger(__name__)
 
 
@@ -33,8 +35,9 @@ class BookingRuleEngine:
                         matched_rule = True
 
                         if rule.condition(booking, now):
-                            booking.change_status(
-                                rule.to_status,
+                            BookingService.change_status(
+                                booking=booking,
+                                new_status=rule.to_status,
                                 by_system=True,
                                 reason=rule.reason
                             )
