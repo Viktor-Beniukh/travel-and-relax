@@ -44,12 +44,12 @@ class RoomDiscount(models.Model):
         return f"{self.name} ({self.room.name})"
 
     def clean(self):
-        if self.value < 0:
+        if self.value is not None and self.value < 0:
             raise ValidationError("Value cannot be negative")
 
         if (
                 self.discount_type == self.DiscountType.PERCENT
-                and self.value > 100
+                and (self.value is not None and self.value > 100)
         ):
             raise ValidationError("Percent cannot exceed 100%")
 
