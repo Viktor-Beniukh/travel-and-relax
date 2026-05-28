@@ -446,34 +446,44 @@ class RoomNotesForm(forms.ModelForm):
         }
 
 
+class RoomDiscountValidator:
+    @staticmethod
+    def validate(*, discount_type, value, date_from, date_to):
+        errors = {}
+
+        if value is not None and value < 0:
+            errors["value"] = "Value cannot be negative"
+
+        is_percent = discount_type == RoomDiscount.DiscountType.PERCENT
+
+        if is_percent and value is not None and value > 100:
+            errors["value"] = "Percent cannot exceed 100%"
+
+        if date_from and not date_to:
+            errors["date_to"] = "Date to is required if date from is set"
+
+        if date_to and not date_from:
+            errors["date_from"] = "Date from is required if date to is set"
+
+        if date_from and date_to and date_to < date_from:
+            errors["date_to"] = "Date to must be after date from."
+
+        return errors
+
+
 class BaseRoomDiscountForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
 
-        discount_type = cleaned_data.get("discount_type")
-        value = cleaned_data.get("value")
-        date_from = cleaned_data.get("date_from")
-        date_to = cleaned_data.get("date_to")
+        errors = RoomDiscountValidator.validate(
+            discount_type=cleaned_data.get("discount_type"),
+            value=cleaned_data.get("value"),
+            date_from=cleaned_data.get("date_from"),
+            date_to=cleaned_data.get("date_to"),
+        )
 
-        if value is None or discount_type is None:
-            return cleaned_data
-
-        is_percent = discount_type == RoomDiscount.DiscountType.PERCENT
-
-        if value < 0:
-            self.add_error("value", "Value cannot be negative")
-
-        if is_percent and value > 100:
-            self.add_error("value", "Percent cannot exceed 100%")
-
-        if date_from and not date_to:
-            self.add_error("date_to", "Date to is required if date from is set")
-
-        if date_to and not date_from:
-            self.add_error("date_from", "Date from is required if date to is set")
-
-        if date_from and date_to and date_to < date_from:
-            self.add_error("date_to", "Date to must be after date from.")
+        for field, error in errors.items():
+            self.add_error(field, error)
 
         return cleaned_data
 
