@@ -9,6 +9,7 @@ from django.utils import timezone
 from apps.booking.models import Booking
 from apps.destinations.models import Country, Destination, Hotel, Room, HotelImage, RoomImage
 from apps.payments.models import Payment, RefundGroup
+from apps.pricing.models import RoomDiscount
 
 
 @pytest.fixture
@@ -191,4 +192,14 @@ def refund_group(db, booking):
     return RefundGroup.objects.create(
         booking=booking,
         refund_amount=Decimal("50.00")
+    )
+
+
+@pytest.fixture
+def discount_percent(db, room):
+    return RoomDiscount.objects.create(
+        room=room,
+        discount_type=RoomDiscount.DiscountType.PERCENT,
+        value=Decimal("0.00"),
+        is_active=True,
     )

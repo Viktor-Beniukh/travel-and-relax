@@ -32,14 +32,14 @@ def seasonal_price_factory(db, room):
     return factory
 
 
-@pytest.fixture
-def discount_percent(db, room):
-    return RoomDiscount.objects.create(
-        room=room,
-        discount_type=RoomDiscount.DiscountType.PERCENT,
-        value=Decimal("0.00"),
-        is_active=True,
-    )
+# @pytest.fixture
+# def discount_percent(db, room):
+#     return RoomDiscount.objects.create(
+#         room=room,
+#         discount_type=RoomDiscount.DiscountType.PERCENT,
+#         value=Decimal("0.00"),
+#         is_active=True,
+#     )
 
 
 @pytest.fixture
