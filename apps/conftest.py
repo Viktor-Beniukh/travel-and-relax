@@ -4,12 +4,15 @@ import pytest
 
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from apps.booking.models import Booking
 from apps.destinations.models import Country, Destination, Hotel, Room, HotelImage, RoomImage
 from apps.payments.models import Payment, RefundGroup
 from apps.pricing.models import RoomDiscount
+
+User = get_user_model()
 
 
 @pytest.fixture
@@ -203,3 +206,22 @@ def discount_percent(db, room):
         value=Decimal("0.00"),
         is_active=True,
     )
+
+
+@pytest.fixture
+def user_factory():
+
+    counter = 0
+
+    def create_user(**kwargs):
+        nonlocal counter
+        counter += 1
+
+        return User.objects.create_user(
+            email=kwargs.pop("email", f"user{counter}@test.com"),
+            username=kwargs.pop("username", f"user{counter}"),
+            password=kwargs.pop("password", "testpass123"),
+            **kwargs,
+        )
+
+    return create_user
