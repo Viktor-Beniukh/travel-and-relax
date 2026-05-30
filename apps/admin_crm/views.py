@@ -34,6 +34,7 @@ from apps.admin_crm.forms import (
     SeasonalPriceEditForm,
     BookingNotesForm
 )
+from apps.admin_crm.services.amenities_context import get_amenities_context
 from apps.admin_crm.services.bookings_helper import get_bookings_context
 from apps.admin_crm.services.comments_helper import get_comments_context
 from apps.admin_crm.services.destinations_helper import (
@@ -365,6 +366,7 @@ def country_edit_view(request, country_id: int):
 
 
 @admin_required
+@require_POST
 def country_delete_view(request, country_id: int):
     if request.method == "POST":
         country = get_object_or_404(Country, pk=country_id)
@@ -379,11 +381,12 @@ def amenity_create_view(request):
     if form.is_valid():
         form.save()
 
-        amenities = Amenity.objects.all()
+        context = get_amenities_context(request=request)
+
         return render(
             request=request,
             template_name="apps/admin_crm/partials/amenities/amenities_table.html",
-            context={"amenities": amenities},
+            context=context,
         )
 
     return render(
@@ -432,6 +435,7 @@ def amenity_edit_view(request, amenity_id: int):
 
 
 @admin_required
+@require_POST
 def amenity_delete_view(request, amenity_id: int):
     if request.method == "POST":
         amenity = get_object_or_404(Amenity, pk=amenity_id)
