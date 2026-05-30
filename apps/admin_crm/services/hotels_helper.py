@@ -1,6 +1,7 @@
 import logging
 
 from django.core.cache import cache
+from django.http import Http404
 
 from apps.admin_crm.services.get_crm_cache_params import build_crm_cache_params
 from apps.admin_crm.services.get_pages_helper import get_filtered_page
@@ -102,18 +103,21 @@ def get_hotel_with_related(hotel_id):
 
     logger.info("CACHE MISS: %s", cache_key)
 
-    hotel = (
-        Hotel.objects
-        .select_related(
-            "destination",
-            "destination__country"
+    try:
+        hotel = (
+            Hotel.objects
+            .select_related(
+                "destination",
+                "destination__country"
+            )
+            .prefetch_related(
+                "images",
+                "amenities"
+            )
+            .get(id=hotel_id)
         )
-        .prefetch_related(
-            "images",
-            "amenities"
-        )
-        .get(id=hotel_id)
-    )
+    except Hotel.DoesNotExist:
+        raise Http404
 
     cache.set(cache_key, hotel, 600)
 
