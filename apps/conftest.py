@@ -39,6 +39,8 @@ def hotel(db, destination):
     return Hotel.objects.create(
         name="Test Hotel",
         slug="test-hotel",
+        address="Main Street 1",
+        stars=4,
         destination=destination,
         is_active=True,
     )
