@@ -1,9 +1,12 @@
-from datetime import date, timedelta
+import io
 
 import pytest
 
+from datetime import date, timedelta
+from PIL import Image
 from decimal import Decimal
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
@@ -47,11 +50,36 @@ def hotel(db, destination):
 
 
 @pytest.fixture
+def uploaded_image():
+    file = io.BytesIO()
+
+    image = Image.new("RGB", (100, 100), color="white")
+    image.save(file, "JPEG")
+    file.seek(0)
+
+    return SimpleUploadedFile(
+        "test.jpg",
+        file.read(),
+        content_type="image/jpeg",
+    )
+
+
+@pytest.fixture
 def hotel_image(db, hotel):
+    file = io.BytesIO()
+
+    image = Image.new("RGB", (100, 100), color="white")
+    image.save(file, "JPEG")
+    file.seek(0)
+
     return HotelImage.objects.create(
         hotel=hotel,
         is_main=True,
-        image="test.jpg",
+        image=SimpleUploadedFile(
+            "hotel.jpg",
+            file.read(),
+            content_type="image/jpeg",
+        ),
     )
 
 
