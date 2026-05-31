@@ -97,10 +97,20 @@ def room(db, hotel):
 
 @pytest.fixture
 def room_image(db, room):
+    file = io.BytesIO()
+
+    image = Image.new("RGB", (100, 100), color="white")
+    image.save(file, "JPEG")
+    file.seek(0)
+
     return RoomImage.objects.create(
         room=room,
         is_main=True,
-        image="test.jpg",
+        image=SimpleUploadedFile(
+            "room.jpg",
+            file.read(),
+            content_type="image/jpeg",
+        ),
     )
 
 
