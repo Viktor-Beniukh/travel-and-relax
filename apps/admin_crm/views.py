@@ -525,6 +525,7 @@ def destination_edit_view(request, destination_id: int):
 
 
 @admin_required
+@require_POST
 def destination_delete_view(request, destination_id: int):
     if request.method == "POST":
         destination = get_object_or_404(Destination, pk=destination_id)
@@ -685,6 +686,7 @@ def hotel_edit_view(request, hotel_id: int):
 
 
 @admin_required
+@require_POST
 def hotel_delete_view(request, hotel_id: int):
     if request.method == "POST":
         hotel = get_hotel_with_related(hotel_id=hotel_id)
@@ -887,6 +889,7 @@ def room_edit_view(request, room_id: int):
 
 
 @admin_required
+@require_POST
 def room_delete_view(request, room_id: int):
     if request.method == "POST":
         room = get_room_with_related(room_id=room_id)
@@ -1017,6 +1020,7 @@ def room_notes_edit_view(request, room_id):
 
 
 @admin_required
+@require_POST
 def room_notes_delete_view(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
 
@@ -1214,6 +1218,7 @@ def discount_edit_view(request, discount_id: int):
 
 
 @admin_required
+@require_POST
 def discount_delete_view(request, discount_id: int):
     if request.method == "POST":
         discount = get_discount_with_related(discount_id=discount_id)
@@ -1452,6 +1457,7 @@ def seasonal_price_edit_view(request, seasonal_id: int):
 
 
 @admin_required
+@require_POST
 def seasonal_price_delete_view(request, seasonal_id: int):
     if request.method == "POST":
         seasonal = get_seasonal_prices_with_related(seasonal_id=seasonal_id)
@@ -1630,6 +1636,7 @@ def booking_detail_view(request, booking_id: int):
 
 
 @admin_required
+@require_POST
 def booking_notes_delete_view(request, booking_id):
     booking = get_object_or_404(Booking, pk=booking_id)
 
@@ -1668,16 +1675,20 @@ def booking_notes_cell_view(request, booking_id):
 
 
 @admin_required
+@require_POST
 def booking_confirm_view(request, booking_id):
-    if request.method != "POST":
-        return HttpResponseBadRequest("Invalid request")
 
     booking = get_object_or_404(Booking, pk=booking_id)
 
     if booking.status != Booking.Status.PENDING:
         return HttpResponseBadRequest("Cannot confirm this booking")
 
-    booking.change_status(Booking.Status.CONFIRMED)
+    BookingService.change_status(
+        booking=booking,
+        new_status=Booking.Status.CONFIRMED,
+        by_system=True,
+        changed_by=request.user
+    )
 
     context = {
         "booking": booking,
@@ -1691,9 +1702,8 @@ def booking_confirm_view(request, booking_id):
 
 
 @admin_required
+@require_POST
 def booking_cancel_view(request, booking_id):
-    if request.method != "POST":
-        return HttpResponseBadRequest("Invalid request")
 
     booking = get_object_or_404(Booking, pk=booking_id)
 
