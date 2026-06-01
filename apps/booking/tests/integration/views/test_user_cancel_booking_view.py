@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.booking.models import Booking
 
@@ -22,6 +25,11 @@ def test_cancel_booking_only_owner(client, booking, other_user):
 
 
 def test_cancel_booking_success(client, booking_user):
+    booking_user.status = Booking.Status.PENDING
+    booking_user.check_in = timezone.now().date() + timedelta(days=5)
+    booking_user.check_out = timezone.now().date() + timedelta(days=7)
+    booking_user.save()
+
     client.force_login(booking_user.user)
 
     url = reverse("booking:user_cancel", args=[booking_user.id])
@@ -55,6 +63,11 @@ def test_cancel_booking_calls_change_status(client, booking_user, monkeypatch):
 
 
 def test_cancel_booking_returns_partial_template(client, booking_user):
+    booking_user.status = Booking.Status.PENDING
+    booking_user.check_in = timezone.now().date() + timedelta(days=5)
+    booking_user.check_out = timezone.now().date() + timedelta(days=7)
+    booking_user.save()
+
     client.force_login(booking_user.user)
 
     url = reverse("booking:user_cancel", args=[booking_user.id])
