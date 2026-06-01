@@ -1,20 +1,10 @@
+import pytest
+
 from datetime import date, timedelta
 from decimal import Decimal
 
-import pytest
-
 from apps.booking.models import Booking
 from apps.reviews.models import HotelReview, HotelReaction
-
-
-@pytest.fixture
-def hotel_review(db, booking_user, hotel, user):
-    return HotelReview.objects.create(
-        user=user,
-        booking=booking_user,
-        hotel=hotel,
-        rating=5
-    )
 
 
 @pytest.fixture

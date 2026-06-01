@@ -10,10 +10,12 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+from apps.blog.models import Post, Comment
 from apps.booking.models import Booking
 from apps.destinations.models import Country, Destination, Hotel, Room, HotelImage, RoomImage
 from apps.payments.models import Payment, RefundGroup
-from apps.pricing.models import RoomDiscount
+from apps.pricing.models import RoomDiscount, SeasonalPrice
+from apps.reviews.models import HotelReview
 
 User = get_user_model()
 
@@ -245,6 +247,17 @@ def discount_percent(db, room):
         discount_type=RoomDiscount.DiscountType.PERCENT,
         value=Decimal("0.00"),
         is_active=True,
+        priority=0
+    )
+
+
+@pytest.fixture
+def seasonal(db, room):
+    return SeasonalPrice.objects.create(
+        room=room,
+        date_from=date(2026, 7, 1),
+        date_to=date(2026, 8, 31),
+        price_multiplier=Decimal("1.50"),
     )
 
 
@@ -265,3 +278,46 @@ def user_factory():
         )
 
     return create_user
+
+
+@pytest.fixture
+def hotel_review(db, booking_user, hotel, user):
+    return HotelReview.objects.create(
+        user=user,
+        booking=booking_user,
+        hotel=hotel,
+        rating=5
+    )
+
+
+@pytest.fixture
+def post(db, user):
+    return Post.objects.create(
+        title="Test Title",
+        owner=user,
+        is_published=True
+    )
+
+
+@pytest.fixture
+def post_factory():
+    def create_post(user):
+        return Post.objects.create(
+            title="Test Post",
+            owner=user,
+            is_published=True
+        )
+
+    return create_post
+
+
+@pytest.fixture
+def post_comment_factory():
+    def create_comment(post, other_user, is_approved=False):
+        return Comment.objects.create(
+            post=post,
+            author=other_user,
+            is_approved=is_approved
+        )
+
+    return create_comment
