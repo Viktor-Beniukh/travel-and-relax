@@ -368,10 +368,9 @@ def country_edit_view(request, country_id: int):
 @admin_required
 @require_POST
 def country_delete_view(request, country_id: int):
-    if request.method == "POST":
-        country = get_object_or_404(Country, pk=country_id)
-        country.delete()
-        return HttpResponse("")
+    country = get_object_or_404(Country, pk=country_id)
+    country.delete()
+    return HttpResponse("")
 
 
 @admin_required
@@ -437,10 +436,9 @@ def amenity_edit_view(request, amenity_id: int):
 @admin_required
 @require_POST
 def amenity_delete_view(request, amenity_id: int):
-    if request.method == "POST":
-        amenity = get_object_or_404(Amenity, pk=amenity_id)
-        amenity.delete()
-        return HttpResponse("")
+    amenity = get_object_or_404(Amenity, pk=amenity_id)
+    amenity.delete()
+    return HttpResponse("")
 
 
 @admin_required
@@ -527,22 +525,21 @@ def destination_edit_view(request, destination_id: int):
 @admin_required
 @require_POST
 def destination_delete_view(request, destination_id: int):
-    if request.method == "POST":
-        destination = get_object_or_404(Destination, pk=destination_id)
+    destination = get_object_or_404(Destination, pk=destination_id)
 
-        if destination.image:
-            if os.path.isfile(destination.image.path):
-                os.remove(destination.image.path)
+    if destination.image:
+        if os.path.isfile(destination.image.path):
+            os.remove(destination.image.path)
 
-        destination.delete()
+    destination.delete()
 
-        context = get_destinations_page(request=request)
+    context = get_destinations_page(request=request)
 
-        return render(
-            request=request,
-            template_name="apps/admin_crm/includes/destinations/destination_block.html",
-            context=context
-        )
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/destinations/destination_block.html",
+        context=context
+    )
 
 
 @admin_required
@@ -688,17 +685,16 @@ def hotel_edit_view(request, hotel_id: int):
 @admin_required
 @require_POST
 def hotel_delete_view(request, hotel_id: int):
-    if request.method == "POST":
-        hotel = get_hotel_with_related(hotel_id=hotel_id)
-        hotel.delete()
+    hotel = get_hotel_with_related(hotel_id=hotel_id)
+    hotel.delete()
 
-        context = get_hotels_context(request=request)
+    context = get_hotels_context(request=request)
 
-        return render(
-            request=request,
-            template_name="apps/admin_crm/includes/hotels/hotel_block.html",
-            context=context
-        )
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/hotels/hotel_block.html",
+        context=context
+    )
 
 
 @admin_required
@@ -891,17 +887,16 @@ def room_edit_view(request, room_id: int):
 @admin_required
 @require_POST
 def room_delete_view(request, room_id: int):
-    if request.method == "POST":
-        room = get_room_with_related(room_id=room_id)
-        room.delete()
+    room = get_room_with_related(room_id=room_id)
+    room.delete()
 
-        context = get_rooms_context(request=request)
+    context = get_rooms_context(request=request)
 
-        return render(
-            request=request,
-            template_name="apps/admin_crm/includes/rooms/room_block.html",
-            context=context
-        )
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/rooms/room_block.html",
+        context=context
+    )
 
 
 @admin_required
@@ -1024,19 +1019,17 @@ def room_notes_edit_view(request, room_id):
 def room_notes_delete_view(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
 
-    if request.method == "POST":
+    if room.notes:
+        room.notes = ""
+        room.last_note_update = timezone.now()
+        room.last_note_read = timezone.now()  # so that it does not glow like unread
+        room.save(update_fields=["notes", "last_note_update", "last_note_read"])
 
-        if room.notes:
-            room.notes = ""
-            room.last_note_update = timezone.now()
-            room.last_note_read = timezone.now()  # so that it does not glow like unread
-            room.save(update_fields=["notes", "last_note_update", "last_note_read"])
-
-        return render(
-            request=request,
-            template_name="apps/admin_crm/partials/rooms/room_notes.html",
-            context={"room": room}
-        )
+    return render(
+        request=request,
+        template_name="apps/admin_crm/partials/rooms/room_notes.html",
+        context={"room": room}
+    )
 
 
 @admin_required
@@ -1220,21 +1213,20 @@ def discount_edit_view(request, discount_id: int):
 @admin_required
 @require_POST
 def discount_delete_view(request, discount_id: int):
-    if request.method == "POST":
-        discount = get_discount_with_related(discount_id=discount_id)
-        discount.delete()
+    discount = get_discount_with_related(discount_id=discount_id)
+    discount.delete()
 
-        context = get_discounts_context(request=request)
+    context = get_discounts_context(request=request)
 
-        context.update({
-            "currency": get_currency_symbol(),
-        })
+    context.update({
+        "currency": get_currency_symbol(),
+    })
 
-        return render(
-            request=request,
-            template_name="apps/admin_crm/includes/pricing/discounts/discount_block.html",
-            context=context
-        )
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/pricing/discounts/discount_block.html",
+        context=context
+    )
 
 
 @admin_required
@@ -1313,7 +1305,8 @@ def discount_priority_update_view(request, discount_id):
 
         try:
             if raw_priority is None or raw_priority.strip() == "":
-                raise ValueError("Value is required")
+                error = "Value is required"
+                raise ValueError()
 
             priority = int(raw_priority)
             if priority < 0:
@@ -1459,17 +1452,16 @@ def seasonal_price_edit_view(request, seasonal_id: int):
 @admin_required
 @require_POST
 def seasonal_price_delete_view(request, seasonal_id: int):
-    if request.method == "POST":
-        seasonal = get_seasonal_prices_with_related(seasonal_id=seasonal_id)
-        seasonal.delete()
+    seasonal = get_seasonal_prices_with_related(seasonal_id=seasonal_id)
+    seasonal.delete()
 
-        context = get_seasonal_prices_context(request=request)
+    context = get_seasonal_prices_context(request=request)
 
-        return render(
-            request=request,
-            template_name="apps/admin_crm/includes/pricing/seasonal/seasonal_block.html",
-            context=context
-        )
+    return render(
+        request=request,
+        template_name="apps/admin_crm/includes/pricing/seasonal/seasonal_block.html",
+        context=context
+    )
 
 
 @admin_required
@@ -1640,27 +1632,25 @@ def booking_detail_view(request, booking_id: int):
 def booking_notes_delete_view(request, booking_id):
     booking = get_object_or_404(Booking, pk=booking_id)
 
-    if request.method == "POST":
+    if booking.notes:
+        booking.notes = ""
+        booking.last_note_update = timezone.now()
+        booking.last_note_read = timezone.now()  # so that it does not glow like unread
+        booking.save(update_fields=["notes", "last_note_update", "last_note_read"])
 
-        if booking.notes:
-            booking.notes = ""
-            booking.last_note_update = timezone.now()
-            booking.last_note_read = timezone.now()  # so that it does not glow like unread
-            booking.save(update_fields=["notes", "last_note_update", "last_note_read"])
+    response = render(
+        request=request,
+        template_name="apps/admin_crm/partials/bookings/booking_notes_detail.html",
+        context={"booking": booking}
+    )
 
-        response = render(
-            request=request,
-            template_name="apps/admin_crm/partials/bookings/booking_notes_detail.html",
-            context={"booking": booking}
-        )
+    response["HX-Trigger"] = json.dumps({
+        "bookingNotesDeleted": {
+            "booking_id": booking.id,
+        }
+    })
 
-        response["HX-Trigger"] = json.dumps({
-            "bookingNotesDeleted": {
-                "booking_id": booking.id,
-            }
-        })
-
-        return response
+    return response
 
 
 @admin_required
@@ -1774,7 +1764,7 @@ def hotel_review_detail_view(request, review_id):
             "hotel",
             "booking",
         ).prefetch_related(
-            "hotelreview_set"
+            "replies"
         ),
         pk=review_id
     )
