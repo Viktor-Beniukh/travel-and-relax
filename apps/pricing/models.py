@@ -94,6 +94,14 @@ class SeasonalPrice(models.Model):
         return f"{self.name} ({self.room.name})"
 
     def clean(self):
+        super().clean()
+
+        if not self.room_id:
+            return
+
+        if not self.date_from or not self.date_to:
+            return
+
         if self.date_from > self.date_to:
             raise ValidationError("date_from must be before date_to")
 
