@@ -1,3 +1,5 @@
+from django.http import Http404
+
 from apps.admin_crm.services.get_pages_helper import get_filtered_page
 from apps.destinations.models import Room
 from apps.pricing.models import SeasonalPrice
@@ -59,13 +61,18 @@ def get_seasonal_prices_context(request):
 
 
 def get_seasonal_prices_with_related(seasonal_id):
-    return (
-        SeasonalPrice.objects
-        .select_related(
-            "room",
-            "room__hotel",
-            "room__hotel__destination",
-            "room__hotel__destination__country"
+    try:
+        seasonal = (
+            SeasonalPrice.objects
+            .select_related(
+                "room",
+                "room__hotel",
+                "room__hotel__destination",
+                "room__hotel__destination__country"
+            )
+            .get(id=seasonal_id)
         )
-        .get(id=seasonal_id)
-    )
+    except SeasonalPrice.DoesNotExist:
+        raise Http404
+
+    return seasonal

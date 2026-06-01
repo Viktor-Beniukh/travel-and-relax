@@ -1,3 +1,5 @@
+from django.http import Http404
+
 from apps.admin_crm.services.get_pages_helper import get_filtered_page
 from apps.destinations.models import Room
 from apps.pricing.models import RoomDiscount
@@ -62,13 +64,18 @@ def get_discounts_context(request):
 
 
 def get_discount_with_related(discount_id):
-    return (
-        RoomDiscount.objects
-        .select_related(
-            "room",
-            "room__hotel",
-            "room__hotel__destination",
-            "room__hotel__destination__country"
+    try:
+        discount = (
+            RoomDiscount.objects
+            .select_related(
+                "room",
+                "room__hotel",
+                "room__hotel__destination",
+                "room__hotel__destination__country"
+            )
+            .get(id=discount_id)
         )
-        .get(id=discount_id)
-    )
+    except RoomDiscount.DoesNotExist:
+        raise Http404
+
+    return discount
