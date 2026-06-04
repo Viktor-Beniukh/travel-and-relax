@@ -1,0 +1,36 @@
+# Virtual environment
+.venv/
+.env/
+
+# IDE, editor
+.idea/*
+
+# DB Files
+*.sqlite3
+
+# Cache Python
+__pycache__/
+
+# Logs
+logs/
+
+# Media files
+/media/
+
+# Test files
+.coverage
+.pytest_cache/
+pytest.ini
+tests/*
+tests.py
+conftest.py
+
+# Caches and temporary
+/cache/
+
+# Configuration files are local
+*.env
+.env.*
+
+terminal_commands.txt
+docker-compose.yml
