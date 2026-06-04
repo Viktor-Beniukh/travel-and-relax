@@ -46,9 +46,10 @@ services:
     command: >
       listen 
       --api-key ${STRIPE_SECRET_KEY} 
-      --forward-to web:8000/payments/webhook/stripe
+      --forward-to http://nginx/payments/webhook/stripe/
     depends_on:
-      - web
+      nginx:
+        condition: service_healthy
     networks:
       - travel-network
 
@@ -64,6 +65,11 @@ services:
       - media_content:/code/media
     depends_on:
       - web
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - travel-network
 
