@@ -138,7 +138,13 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
+STATIC_ROOT = BASE_DIR / "static"
 
 MEDIA_URL = "/media/"
 
@@ -152,7 +158,22 @@ if not os.path.exists(MEDIA_ROOT):
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-EMAIL_RECIPIENT = os.getenv("EMAIL_RECIPIENT")
+# smtp email backend
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+EMAIL_HOST = "localhost"
+EMAIL_PORT = 1025
+
+EMAIL_HOST_USER = ""
+EMAIL_HOST_PASSWORD = ""
+
+EMAIL_USE_TLS = False
+EMAIL_USE_SSL = False
+
+EMAIL_TIMEOUT = 10
+
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@example.com")
+EMAIL_RECIPIENT = os.getenv("EMAIL_RECIPIENT", "admin@example.com")
 
 # Logging
 LOGGING_DIR = BASE_DIR / "logs"
@@ -237,3 +258,18 @@ CACHES = {
         "LOCATION": CACHE_ROOT,
     }
 }
+
+REDIS_SERVER_URL = os.getenv(
+    "REDIS_SERVER_URL",
+    "redis://localhost:6379/0"
+)
+
+CELERY_BROKER_URL = os.getenv(
+    "CELERY_BROKER_URL",
+    "redis://localhost:6379/1"
+)
+
+CELERY_RESULT_BACKEND = os.getenv(
+    "CELERY_RESULT_BACKEND",
+    "redis://localhost:6379/2"
+)
