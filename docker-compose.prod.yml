@@ -1,0 +1,164 @@
+version: "3.9"
+
+services:
+
+  web:
+    build:
+      context: .
+    container_name: django_app
+    restart: always
+    volumes:
+      - static_content:/code/staticfiles
+      - media_content:/code/media
+    env_file:
+      - .env.prod
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - travel-network
+
+  db:
+    image: postgres:14-alpine
+    container_name: postgres_db
+    restart: always
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    env_file:
+      - .env.prod
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 10s
+      retries: 5
+      start_period: 10s
+      timeout: 5s
+    networks:
+      - travel-network
+
+  stripe-cli:
+    image: stripe/stripe-cli:latest
+    container_name: stripe_cli_listener
+    # Command is authenticated and starts listening to webhooks
+    command: >
+      listen 
+      --api-key ${STRIPE_SECRET_KEY} 
+      --forward-to web:8000/payments/webhook/stripe
+    depends_on:
+      - web
+    networks:
+      - travel-network
+
+  nginx:
+    build:
+      context: ./nginx
+    container_name: nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - static_content:/code/staticfiles
+      - media_content:/code/media
+    depends_on:
+      - web
+    networks:
+      - travel-network
+
+  redis:
+    image: redis:alpine
+    container_name: redis_server
+    command: redis-server
+    restart: always
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: [ "CMD", "redis-cli", "-h", "127.0.0.1", "ping" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - travel-network
+
+  maildev:
+    image: maildev/maildev
+    container_name: maildev
+    environment:
+      TZ: ${TZ}
+      MAILDEV_WEB_PORT: ${MAILDEV_WEB_PORT}
+      MAILDEV_SMTP_PORT: ${MAILDEV_SMTP_PORT}
+    ports:
+      - "8080:1080"
+      - "1025:1025"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
+    networks:
+      - travel-network
+
+  celery:
+    build:
+      context: .
+    container_name: celery
+    command: >
+      uv run celery -A travel_config worker -l INFO
+      --concurrency=1
+      --max-tasks-per-child=10
+      --time-limit=300
+      --soft-time-limit=240
+    entrypoint: [ "" ]
+    depends_on:
+      - web
+      - redis
+      - db
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    networks:
+      - travel-network
+
+  celery-beat:
+    build:
+      context: .
+    container_name: celery-beat
+    command: >
+      sh -c "uv run python manage.py migrate &&
+              uv run celery -A travel_config beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler"
+    entrypoint: [ "" ]
+    depends_on:
+      - web
+      - redis
+      - db
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    networks:
+      - travel-network
+
+  flower:
+    build:
+      context: .
+    container_name: flower
+    ports:
+      - "5555:5555"
+    command: "uv run celery -A travel_config flower --address=0.0.0.0"
+    entrypoint: [""]
+    depends_on:
+      - celery
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    networks:
+      - travel-network
+
+networks:
+  travel-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  static_content:
+  media_content:
