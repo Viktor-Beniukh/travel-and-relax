@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+  <!-- Page Header Start -->
+  {% include "includes/header.html" %}
+  <!-- Page Header End -->
+
+  <!-- Server Error 500 Start -->
+  <div class="container-fluid blog py-5">
+    <div class="container py-5">
+      <div class="mx-auto text-center mb-5" style="max-width: 900px;">
+        <h5 class="section-title px-3">500</h5>
+        <h1 class="mb-4">Server Error</h1>
+        <p class="mb-4">
+          Sorry, something went wrong on the server.
+        </p>
+        <a class="btn btn-primary rounded-pill py-3 px-5"
+           href="{% url 'main:home' %}"
+           hx-get="{% url 'main:home' %}"
+           hx-target="#main-content"
+           hx-push-url="true"
+           hx-swap="innerHTML">
+          <i class="bi bi-house me-2"></i> Go Back To Home
+        </a>
+      </div>
+    </div>
+  </div>
+
+{% endblock %}

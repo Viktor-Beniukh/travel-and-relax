@@ -38,3 +38,6 @@ if settings.DEBUG:
 
     urlpatterns += debug_toolbar_urls()
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+handler404 = "travel_config.views.custom_404"
+handler500 = "travel_config.views.custom_500"
