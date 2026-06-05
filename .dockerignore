@@ -34,3 +34,6 @@ conftest.py
 
 terminal_commands.txt
 docker-compose.yml
+
+.git/
+.github/
