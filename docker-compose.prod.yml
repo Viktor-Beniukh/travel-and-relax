@@ -46,7 +46,7 @@ services:
     command: >
       listen 
       --api-key ${STRIPE_SECRET_KEY} 
-      --forward-to http://nginx/payments/webhook/stripe/
+      --forward-to nginx/payments/webhook/stripe/
     depends_on:
       nginx:
         condition: service_healthy
