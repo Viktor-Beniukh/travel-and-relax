@@ -117,7 +117,9 @@ Docker should be installed
 - Run `docker-compose up` command, and check with `docker ps`, that services are up and running;
 - Create new admin user. Enter container `docker exec -it <container_name> bash`, and create in from there;
 
-## Automatic testing and automatic deployment
+
+
+## Automatic testing
 
 For automatic testing on GitHub, using GitHub Actions, you need to add some data to Secrets variables with corresponding values: 
 
